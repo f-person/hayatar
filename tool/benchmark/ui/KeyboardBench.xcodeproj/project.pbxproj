@@ -1,0 +1,183 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		B00000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					B00000000000000000000010 = { CreatedOnToolsVersion = 26.0; };
+					B00000000000000000000020 = { CreatedOnToolsVersion = 26.0; TestTargetID = B00000000000000000000010; };
+				};
+			};
+			buildConfigurationList = B00000000000000000000002;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = B00000000000000000000003;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B00000000000000000000004;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (B00000000000000000000010, B00000000000000000000020);
+		};
+		B00000000000000000000003 = {
+			isa = PBXGroup;
+			children = (B00000000000000000000011, B00000000000000000000021, B00000000000000000000004);
+			sourceTree = "<group>";
+		};
+		B00000000000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (B00000000000000000000012, B00000000000000000000022);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B00000000000000000000011 /* BenchHost */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = BenchHost;
+			sourceTree = "<group>";
+		};
+		B00000000000000000000021 /* BenchUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = BenchUITests;
+			sourceTree = "<group>";
+		};
+		B00000000000000000000012 /* BenchHost.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BenchHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B00000000000000000000022 /* BenchUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BenchUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B00000000000000000000013 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B00000000000000000000014 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B00000000000000000000015 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B00000000000000000000023 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B00000000000000000000024 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B00000000000000000000025 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B00000000000000000000010 /* BenchHost */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B00000000000000000000016;
+			buildPhases = (B00000000000000000000013, B00000000000000000000014, B00000000000000000000015);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (B00000000000000000000011);
+			name = BenchHost;
+			productName = BenchHost;
+			productReference = B00000000000000000000012;
+			productType = "com.apple.product-type.application";
+		};
+		B00000000000000000000020 /* BenchUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B00000000000000000000026;
+			buildPhases = (B00000000000000000000023, B00000000000000000000024, B00000000000000000000025);
+			buildRules = ();
+			dependencies = (B00000000000000000000027);
+			fileSystemSynchronizedGroups = (B00000000000000000000021);
+			name = BenchUITests;
+			productName = BenchUITests;
+			productReference = B00000000000000000000022;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		B00000000000000000000028 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B00000000000000000000001;
+			proxyType = 1;
+			remoteGlobalIDString = B00000000000000000000010;
+			remoteInfo = BenchHost;
+		};
+		B00000000000000000000027 = {
+			isa = PBXTargetDependency;
+			target = B00000000000000000000010;
+			targetProxy = B00000000000000000000028;
+		};
+		B00000000000000000000005 /* project Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B00000000000000000000006 /* project Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B00000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (B00000000000000000000005, B00000000000000000000006); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		B00000000000000000000017 /* host Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = example.keyboardbench.host;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		B00000000000000000000018 /* host Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = example.keyboardbench.host;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		B00000000000000000000016 = {isa = XCConfigurationList; buildConfigurations = (B00000000000000000000017, B00000000000000000000018); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		B00000000000000000000029 /* tests Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = example.keyboardbench.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = BenchHost;
+			};
+			name = Debug;
+		};
+		B0000000000000000000002A /* tests Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = example.keyboardbench.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = BenchHost;
+			};
+			name = Release;
+		};
+		B00000000000000000000026 = {isa = XCConfigurationList; buildConfigurations = (B00000000000000000000029, B0000000000000000000002A); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+	};
+	rootObject = B00000000000000000000001;
+}
