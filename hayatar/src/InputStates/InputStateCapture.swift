@@ -1,0 +1,175 @@
+import SwiftUI
+import UIKit
+
+/// A launch with `-inputStateCaptureKeyboard <english|armenian>` (the language to ask iOS for), optionally narrowed to the states
+/// whose id starts with `-inputStateCaptureOnly <prefix>`.
+struct InputStateCaptureRequest {
+    let keyboard: InputStateKeyboard
+    let states: [InputState]
+
+    static var fromLaunchArguments: InputStateCaptureRequest? {
+        let arguments = UserDefaults.standard
+        guard let keyboard = arguments.string(forKey: "inputStateCaptureKeyboard").flatMap(InputStateKeyboard.init(rawValue:)),
+              keyboard != .lastUsed else { return nil }
+        let idPrefix = arguments.string(forKey: "inputStateCaptureOnly") ?? ""
+        return InputStateCaptureRequest(
+            keyboard: keyboard,
+            states: InputStateCatalog.states.filter { $0.id.rawValue.hasPrefix(idPrefix) }
+        )
+    }
+}
+
+/// What the app tells the capture script, one tab-separated line on standard output each.
+private enum CaptureLine {
+    case screen(CGRect)
+    case state(InputState)
+    case ready(InputState.ID, keyboardFrame: CGRect?)
+    case finished
+    case error(String)
+
+    var fields: [String] {
+        switch self {
+        case .screen(let bounds):
+            return ["screen", "\(Int(bounds.width))", "\(Int(bounds.height))"]
+        case .state(let state):
+            return ["state", state.id.rawValue, state.section.rawValue, state.section.title, state.title, state.occurrence,
+                    state.host.name, state.traits.summary(separator: "; "), state.document.summary]
+        case .ready(let id, let keyboardFrame):
+            return ["ready", id.rawValue, keyboardFrame.map { "\(Int($0.minY))" } ?? "", keyboardFrame.map { "\(Int($0.height))" } ?? ""]
+        case .finished:
+            return ["finished"]
+        case .error(let message):
+            return ["error", message]
+        }
+    }
+}
+
+/// Steps through the requested states on its own so a script can screenshot each one: it reports a
+/// state as ready, then waits for the script's Darwin notification before leaving it.
+final class InputStateCaptureSession: ObservableObject {
+    private static let advanceNotification = "dev.fperson.hayatar.inputStateCapture.advance"
+    private static let advanceRelay = Notification.Name(advanceNotification)
+
+    let keyboard: InputStateKeyboard
+    @Published private(set) var presentedState: InputState?
+
+    private let states: [InputState]
+    private var pendingStates: ArraySlice<InputState>
+    private var keyboardFrame = CGRect.zero
+    private var generation = 0
+    private var isAwaitingAdvance = false
+    private var observers: [NSObjectProtocol] = []
+
+    private let hiddenSeconds = 0.8
+    private let settleSeconds = 1.2
+    private let firstSettleSeconds = 5.0
+    private let keyboardTimeoutSeconds = 4.0
+
+    init(request: InputStateCaptureRequest) {
+        keyboard = request.keyboard
+        states = request.states
+        pendingStates = request.states[...]
+    }
+
+    func start() {
+        guard observers.isEmpty else { return }
+        guard keyboard.inputMode != nil else {
+            emit(.error("the \(keyboard.name) keyboard is not enabled in Settings > General > Keyboard > Keyboards"))
+            return
+        }
+        emit(.screen(UIScreen.main.bounds))
+        InputStateCatalog.states.forEach { emit(.state($0)) }
+
+        let center = NotificationCenter.default
+        observers = [
+            center.addObserver(forName: UIResponder.keyboardDidChangeFrameNotification, object: nil, queue: .main) { [weak self] notification in
+                self?.keyboardFrame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? .zero
+            },
+            center.addObserver(forName: UIResponder.keyboardDidShowNotification, object: nil, queue: .main) { [weak self] _ in
+                self?.keyboardDidShow()
+            },
+            center.addObserver(forName: Self.advanceRelay, object: nil, queue: .main) { [weak self] _ in
+                self?.advance()
+            },
+        ]
+        CFNotificationCenterAddObserver(
+            CFNotificationCenterGetDarwinNotifyCenter(), nil,
+            { _, _, _, _, _ in NotificationCenter.default.post(name: InputStateCaptureSession.advanceRelay, object: nil) },
+            Self.advanceNotification as CFString, nil, .deliverImmediately
+        )
+        presentNext()
+    }
+
+    private func presentNext() {
+        guard let next = pendingStates.popFirst() else {
+            emit(.finished)
+            return
+        }
+        generation += 1
+        keyboardFrame = .zero
+        presentedState = next
+        after(currentSettleSeconds + keyboardTimeoutSeconds) { $0.reportReady() }
+    }
+
+    private func keyboardDidShow() {
+        after(currentSettleSeconds) { $0.reportReady() }
+    }
+
+    /// The first state also waits for the keyboard extension to launch and load its dictionary.
+    private var currentSettleSeconds: TimeInterval {
+        pendingStates.count == states.count - 1 ? firstSettleSeconds : settleSeconds
+    }
+
+    private func reportReady() {
+        guard let state = presentedState, !isAwaitingAdvance else { return }
+        isAwaitingAdvance = true
+        let isKeyboardVisible = keyboardFrame.height > 0 && keyboardFrame.minY < UIScreen.main.bounds.height
+        emit(.ready(state.id, keyboardFrame: isKeyboardVisible ? keyboardFrame : nil))
+    }
+
+    private func advance() {
+        guard isAwaitingAdvance else { return }
+        isAwaitingAdvance = false
+        generation += 1
+        presentedState = nil
+        after(hiddenSeconds) { $0.presentNext() }
+    }
+
+    /// Runs `action` unless the session has presented or dismissed a state in the meantime.
+    private func after(_ seconds: TimeInterval, _ action: @escaping (InputStateCaptureSession) -> Void) {
+        let scheduledGeneration = generation
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
+            guard let self, self.generation == scheduledGeneration else { return }
+            action(self)
+        }
+    }
+
+    private func emit(_ line: CaptureLine) {
+        print((["CAPTURE"] + line.fields).joined(separator: "\t"))
+        fflush(stdout)
+    }
+}
+
+struct InputStateCaptureView: View {
+    @StateObject private var session: InputStateCaptureSession
+
+    init(request: InputStateCaptureRequest) {
+        _session = StateObject(wrappedValue: InputStateCaptureSession(request: request))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            if let state = session.presentedState {
+                Text("\(state.section.title) · \(session.keyboard.name)")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                InputStateRow(state: state, keyboard: session.keyboard, focusesOnAppear: true)
+                    .id(state.id)
+            }
+            Spacer()
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onAppear { session.start() }
+    }
+}

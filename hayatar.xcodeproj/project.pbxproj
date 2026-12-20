@@ -69,6 +69,12 @@
 		02D0228E29E848EA00C34C0A /* suggestmgr.mm in Sources */ = {isa = PBXBuildFile; fileRef = 02D0226C29E848EA00C34C0A /* suggestmgr.mm */; };
 		02EE058A29D877C200C7752D /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 02EE058929D877C200C7752D /* README.md */; };
 		02EE058C29D8B84500C7752D /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02EE058B29D8B84500C7752D /* Extensions.swift */; };
+		0A5717E10000000000000001 /* InputState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000001 /* InputState.swift */; };
+		0A5717E10000000000000002 /* InputStateCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000002 /* InputStateCatalog.swift */; };
+		0A5717E10000000000000003 /* InputTraitNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000003 /* InputTraitNames.swift */; };
+		0A5717E10000000000000004 /* InputStateField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000004 /* InputStateField.swift */; };
+		0A5717E10000000000000005 /* InputStatesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000005 /* InputStatesView.swift */; };
+		0A5717E10000000000000006 /* InputStateCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000006 /* InputStateCapture.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -206,6 +212,12 @@
 		02EE058B29D8B84500C7752D /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
 		02EE490429DCC375003DDDD8 /* hayatar.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = hayatar.entitlements; sourceTree = "<group>"; };
 		02EE490529DCC39B003DDDD8 /* Armenian.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Armenian.entitlements; sourceTree = "<group>"; };
+		0A5717E00000000000000001 /* InputState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputState.swift; sourceTree = "<group>"; };
+		0A5717E00000000000000002 /* InputStateCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputStateCatalog.swift; sourceTree = "<group>"; };
+		0A5717E00000000000000003 /* InputTraitNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputTraitNames.swift; sourceTree = "<group>"; };
+		0A5717E00000000000000004 /* InputStateField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputStateField.swift; sourceTree = "<group>"; };
+		0A5717E00000000000000005 /* InputStatesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputStatesView.swift; sourceTree = "<group>"; };
+		0A5717E00000000000000006 /* InputStateCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputStateCapture.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -273,9 +285,23 @@
 				0207FDB929FC8DEF00D041B7 /* About */,
 				0207FDB429FC872A00D041B7 /* App */,
 				022D42DF29CE69C5000F71B1 /* hayatarApp.swift */,
+				0A5717E20000000000000001 /* InputStates */,
 				0207FDB329FC869900D041B7 /* Preferences */,
 			);
 			path = src;
+			sourceTree = "<group>";
+		};
+		0A5717E20000000000000001 /* InputStates */ = {
+			isa = PBXGroup;
+			children = (
+				0A5717E00000000000000001 /* InputState.swift */,
+				0A5717E00000000000000002 /* InputStateCatalog.swift */,
+				0A5717E00000000000000003 /* InputTraitNames.swift */,
+				0A5717E00000000000000004 /* InputStateField.swift */,
+				0A5717E00000000000000005 /* InputStatesView.swift */,
+				0A5717E00000000000000006 /* InputStateCapture.swift */,
+			);
+			path = InputStates;
 			sourceTree = "<group>";
 		};
 		0207FDB329FC869900D041B7 /* Preferences */ = {
@@ -622,6 +648,12 @@
 				023DDEFA2A2140D20085A3C5 /* Helpers.swift in Sources */,
 				02485AC029DFC06700244E8F /* ResetSettingsButton.swift in Sources */,
 				0207FDB629FC873F00D041B7 /* AppView.swift in Sources */,
+				0A5717E10000000000000001 /* InputState.swift in Sources */,
+				0A5717E10000000000000002 /* InputStateCatalog.swift in Sources */,
+				0A5717E10000000000000003 /* InputTraitNames.swift in Sources */,
+				0A5717E10000000000000004 /* InputStateField.swift in Sources */,
+				0A5717E10000000000000005 /* InputStatesView.swift in Sources */,
+				0A5717E10000000000000006 /* InputStateCapture.swift in Sources */,
 				022D42E229CE69C5000F71B1 /* PreferencesView.swift in Sources */,
 				02B121822A1D82D600A167BA /* ConditionalComponents.swift in Sources */,
 				022D42E029CE69C5000F71B1 /* hayatarApp.swift in Sources */,

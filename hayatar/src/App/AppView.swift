@@ -31,6 +31,13 @@ struct AppView: View {
                     Text("Preferences")
                 }
                 .tag(1)
+
+            InputStatesView()
+                .tabItem {
+                    Image(systemName: "keyboard")
+                    Text("Input States")
+                }
+                .tag(2)
         }
     }
 }

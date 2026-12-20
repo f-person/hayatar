@@ -11,7 +11,11 @@ import SwiftUI
 struct hayatarApp: App {
     var body: some Scene {
         WindowGroup {
-            AppView()
+            if let captureRequest = InputStateCaptureRequest.fromLaunchArguments {
+                InputStateCaptureView(request: captureRequest)
+            } else {
+                AppView()
+            }
         }
     }
 }
