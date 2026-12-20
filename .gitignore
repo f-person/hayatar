@@ -1,1 +1,4 @@
 .ccls-cache
+.DS_Store
+xcuserdata/
+misc/
