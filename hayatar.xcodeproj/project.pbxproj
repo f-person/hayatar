@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		020237DE29F4AAAC0024FF8B /* KeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020237DD29F4AAAC0024FF8B /* KeyboardView.swift */; };
+		0A5717E10000000000000007 /* DrawnKeysReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000007 /* DrawnKeysReport.swift */; };
 		020237E529F550490024FF8B /* martakert_hyspell.dic in Resources */ = {isa = PBXBuildFile; fileRef = 020237E229F550490024FF8B /* martakert_hyspell.dic */; };
 		020237E629F550490024FF8B /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 020237E329F550490024FF8B /* LICENSE */; };
 		020237E729F550490024FF8B /* martakert_hyspell.aff in Resources */ = {isa = PBXBuildFile; fileRef = 020237E429F550490024FF8B /* martakert_hyspell.aff */; };
@@ -128,6 +129,7 @@
 
 /* Begin PBXFileReference section */
 		020237DD29F4AAAC0024FF8B /* KeyboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardView.swift; sourceTree = "<group>"; };
+		0A5717E00000000000000007 /* DrawnKeysReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawnKeysReport.swift; sourceTree = "<group>"; };
 		020237E229F550490024FF8B /* martakert_hyspell.dic */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = martakert_hyspell.dic; sourceTree = "<group>"; };
 		020237E329F550490024FF8B /* LICENSE */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
 		020237E429F550490024FF8B /* martakert_hyspell.aff */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = martakert_hyspell.aff; sourceTree = "<group>"; };
@@ -391,6 +393,7 @@
 				0218B21D29DB63D90073A853 /* ArmenianActionHandler.swift */,
 				02519A4229E4D7E60014B4CD /* AutocompleteProvider.swift */,
 				020237DD29F4AAAC0024FF8B /* KeyboardView.swift */,
+				0A5717E00000000000000007 /* DrawnKeysReport.swift */,
 				026C77C32A11320900CDBE33 /* KeyboardAppearance.swift */,
 				02AA52A22A143D7D00447ED9 /* LayoutExtensions.swift */,
 			);
@@ -682,6 +685,7 @@
 				0288C5F829D3518500AF6638 /* ArmenianCalloutProvider.swift in Sources */,
 				02D0228729E848EA00C34C0A /* phonet.mm in Sources */,
 				020237DE29F4AAAC0024FF8B /* KeyboardView.swift in Sources */,
+				0A5717E10000000000000007 /* DrawnKeysReport.swift in Sources */,
 				02D0228529E848EA00C34C0A /* replist.mm in Sources */,
 				02D0228029E848EA00C34C0A /* filemgr.mm in Sources */,
 				0208A11D29CEF20E00905755 /* ArmenianInputSetProvider.swift in Sources */,

@@ -47,30 +47,54 @@ struct KeyboardView: View {
                         keyboardContext: keyboardContext
                     )
                     
-                    if !shouldDisplayCalloutHints {
-                        content
-                    } else if case .character(let char) = item.action,
-                              let singleCallout = layout.singleCharacterCallouts[char.lowercased()] {
-                        
-                        ZStack {
+                    Group {
+                        if !shouldDisplayCalloutHints {
                             content
-                            Text(singleCallout)
-                                .font(hintFont)
-                                .foregroundColor(Color.secondary)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                                .padding(hintPadding)
-                                // A hacky fix for the keyboardType button. If I try to render just `content`
-                                // when `isAlphabetic` is true, it will always render with `isPressed == true`.
-                                .opacity(keyboardContext.keyboardType.isAlphabetic ? 1 : 0)
+                        } else if case .character(let char) = item.action,
+                                  let singleCallout = layout.singleCharacterCallouts[char.lowercased()] {
+                            
+                            ZStack {
+                                content
+                                Text(singleCallout)
+                                    .font(hintFont)
+                                    .foregroundColor(Color.secondary)
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                                    .padding(hintPadding)
+                                    // A hacky fix for the keyboardType button. If I try to render just `content`
+                                    // when `isAlphabetic` is true, it will always render with `isPressed == true`.
+                                    .opacity(keyboardContext.keyboardType.isAlphabetic ? 1 : 0)
+                            }
+                        } else {
+                            content
                         }
-                    } else {
-                        content
                     }
+                    .reportingDrawnKey(name: drawnKeyName(of: item.action), label: drawnKeyLabel(of: item.action))
                 }
             )
         }
+        .writingDrawnKeysReport()
     }
     
+    /// The name the test script taps a key by; the same names iOS gives its own keys.
+    private func drawnKeyName(of action: KeyboardAction) -> String {
+        switch action {
+        case .character(let character): return character
+        case .backspace: return "delete"
+        case .shift: return "shift"
+        case .space: return "space"
+        case .primary: return "return"
+        case .nextKeyboard: return "globe"
+        case .keyboardType(let type):
+            return type.isAlphabetic || keyboardContext.keyboardType.isAlphabetic ? "more" : "shift"
+        default: return "other"
+        }
+    }
+
+    private func drawnKeyLabel(of action: KeyboardAction) -> String {
+        if case .character(let character) = action { return character }
+        return ""
+    }
+
     private var hintFont: Font {
         if keyboardContext.deviceType == .pad {
             return .system(size: 14)

@@ -1,0 +1,20 @@
+# name	input state id	steps (see keyboard_driver.pl in tup's ios-simulator skill)
+firstLetterIsCapital	keyboardType.default	observe type:բար
+doubleSpaceEndsSentence	keyboardType.default	type:բարի doubletap:space type:ի
+spaceThenSpaceSlowly	keyboardType.default	type:բարի tap:space wait:1.5 tap:space type:ի
+shiftAppliesToOneLetter	autocapitalization.noneEmpty	tap:shift type:աբ
+capsLockStaysUntilShift	autocapitalization.noneEmpty	doubletap:shift type:աբ tap:shift type:գ
+numbersPageLeavesAfterSpace	keyboardType.default	type:ա tap:more type:1 tap:space type:բ
+numbersPageStaysAfterDigit	keyboardType.default	tap:more type:12
+numbersAndPunctuationStartsOnNumbers	keyboardType.numbersAndPunctuation	observe type:1 tap:space
+holdDeleteRemovesLettersThenWords	documentContext.multiLineEnd	hold:delete:1 hold:delete:2 hold:delete:3
+deleteAfterSentenceEnd	autocapitalization.sentencesAfterPeriod	tap:delete tap:delete tap:delete
+returnAddsLineInTextView	realWorld.messageComposer	type:ա tap:return type:բ
+wordsCapitaliseEachWord	autocapitalization.wordsEmpty	type:ան tap:space type:բա
+allCharactersStayCapital	autocapitalization.allCharactersEmpty	type:աբ tap:space type:գ
+lowercaseInsideSentence	autocapitalization.sentencesMidSentence	type:ա
+capitalAfterArmenianFullStop	autocapitalization.sentencesAfterVerjaket	type:ա
+typingReplacesSelection	documentContext.wordSelected	type:ա
+deleteRemovesSelection	documentContext.wordSelected	tap:delete
+typingInsideWord	documentContext.insideWord	type:ա tap:space
+typingAtStartOfDocument	documentContext.startOfDocument	type:ա

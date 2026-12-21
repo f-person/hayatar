@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Measures every key of the iOS keyboards in a capture of tool/capture_input_states.sh (visible box,
+# corner radius, colours, shadow, glyph) and builds a page that compares the keyboards.
+# Usage: bash tool/measure_keyboard_metrics.sh [capture folder name]      default: iphone-18-pro-light
+#
+# Results: reference/keyboard/<simulator>-ios<version>/<keyboard>/metrics-<appearance>/<state>.tsv (tracked)
+#          misc/keyboard-metrics/<simulator>-ios<version>-<appearance>/index.html
+set -euo pipefail
+
+capture_name="${1:-iphone-18-pro-light}"
+project_directory="$(cd "$(dirname "$0")/.." && pwd)"
+capture_directory="$project_directory/misc/input-states/$capture_name"
+appearance="${capture_name##*-}"
+run_name="${capture_name%-*}-ios$(cat "$capture_directory/ios-version.txt")"
+reference_directory="$project_directory/reference/keyboard/$run_name"
+
+ssh -o BatchMode=yes builder "bash -s -- $(printf "%q %q %q %q" \
+  "$capture_directory" "$reference_directory" "$appearance" "$project_directory")" <<'REMOTE'
+set -euo pipefail
+capture_directory="$1" reference_directory="$2" appearance="$3" project_directory="$4"
+read -r screen_width _ < "$capture_directory/screen.tsv"
+bitmap="$(mktemp -d)/screenshot.bmp"
+trap 'rm -rf "$(dirname "$bitmap")"' EXIT
+
+while IFS=$'\t' read -r keyboard _ kind; do
+  [ "$kind" = system ] || continue
+  metrics_directory="$reference_directory/$keyboard/metrics-$appearance"
+  rm -rf "$metrics_directory"
+  mkdir -p "$metrics_directory"
+  for keys in "$capture_directory/$keyboard"/*.keys.tsv; do
+    state_id="$(basename "$keys" .keys.tsv)"
+    screenshot="$capture_directory/$keyboard/$state_id.png"
+    sips -s format bmp "$screenshot" --out "$bitmap" >/dev/null
+    pixel_width="$(sips -g pixelWidth "$screenshot" | awk '/pixelWidth/ { print $2 }')"
+    perl "$project_directory/tool/measure_keyboard_metrics.pl" "$bitmap" "$keys" "$((pixel_width / screen_width))" \
+      > "$metrics_directory/$state_id.tsv"
+  done
+  echo "$keyboard: $(ls "$metrics_directory" | wc -l | tr -d ' ') states measured"
+done < "$capture_directory/keyboards.tsv"
+REMOTE
+
+page_directory="$project_directory/misc/keyboard-metrics/$run_name-$appearance"
+mkdir -p "$page_directory"
+perl "$project_directory/tool/keyboard_metrics_page.pl" "$reference_directory" "$appearance" "$capture_directory/keyboards.tsv" \
+  > "$page_directory/index.html"
+echo "$page_directory/index.html"

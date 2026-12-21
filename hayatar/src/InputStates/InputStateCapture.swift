@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// A launch with `-inputStateCaptureKeyboard <english|armenian>` (the language to ask iOS for), optionally narrowed to the states
-/// whose id starts with `-inputStateCaptureOnly <prefix>`.
+/// A launch with `-inputStateCaptureKeyboard <english|armenian>` (the language to ask iOS for), optionally narrowed by
+/// `-inputStateCaptureOnly <id>` to the state with that id, or to the states whose id starts with it.
 struct InputStateCaptureRequest {
     let keyboard: InputStateKeyboard
     let states: [InputState]
@@ -11,10 +11,11 @@ struct InputStateCaptureRequest {
         let arguments = UserDefaults.standard
         guard let keyboard = arguments.string(forKey: "inputStateCaptureKeyboard").flatMap(InputStateKeyboard.init(rawValue:)),
               keyboard != .lastUsed else { return nil }
-        let idPrefix = arguments.string(forKey: "inputStateCaptureOnly") ?? ""
+        let idFilter = arguments.string(forKey: "inputStateCaptureOnly") ?? ""
+        let exactMatches = InputStateCatalog.states.filter { $0.id.rawValue == idFilter }
         return InputStateCaptureRequest(
             keyboard: keyboard,
-            states: InputStateCatalog.states.filter { $0.id.rawValue.hasPrefix(idPrefix) }
+            states: exactMatches.isEmpty ? InputStateCatalog.states.filter { $0.id.rawValue.hasPrefix(idFilter) } : exactMatches
         )
     }
 }

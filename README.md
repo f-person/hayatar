@@ -52,3 +52,28 @@ language, so the script sets that preference in the simulator before each pass (
 Armenian keyboard share the language `hy`). When the Hayatar extension crashes, iOS shows its own
 Armenian keyboard in its place: a Hayatar capture that looks like the iOS one means a crash, with a
 report in `~/Library/Logs/DiagnosticReports` on the Mac.
+
+### Recorded iOS behaviour
+
+`bash tool/record_keyboard_scenarios.sh` plays the typing scenarios of `tool/keyboard_scenarios.tsv`
+on the iOS Armenian keyboard by script and records what iOS did after every step: the field's text,
+the page shown, and every key's rectangle. The recordings in `reference/keyboard/` are what a
+rewritten keyboard is tested against. The script reads keys from the screen's accessibility tree,
+which lists the keys of iOS's own keyboards and none of a keyboard extension's; long multi-line
+text comes back shortened there.
+
+`KEYBOARD=hayatar bash tool/record_keyboard_scenarios.sh` replays the same scenarios on Hayatar and
+prints every step that differs from the iOS recording. To make its keys tappable, the keyboard keeps
+a file of the keys it drew (`Armenian/DrawnKeysReport.swift`, compiled for the simulator only) in the
+app group container, and the script reads it from the simulator's disk.
+
+### Measured iOS keyboards
+
+`bash tool/measure_keyboard_metrics.sh` measures every key of the iOS English and iOS Armenian
+keyboards in a capture: touch area, drawn box, corner radius, face and background colour, shadow,
+glyph box and colour. The tables go to `reference/keyboard/<simulator>-ios<version>/<keyboard>/metrics-<appearance>/`
+and a comparison page to `misc/keyboard-metrics/`. Touch areas come from the accessibility tree
+(recorded by the capture run); everything drawn is measured from the screenshot's pixels.
+
+The simulator scripts these tools share (build and run, the key driver, keyboard choice, screenshots)
+live in tup's `ios-simulator` skill; `tool/lib/simulator.sh` is the only place that names it.

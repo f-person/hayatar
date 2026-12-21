@@ -11,7 +11,8 @@
 #
 # english and armenian are the built-in iOS keyboards, hayatar is this app's; the script enables any that is
 # missing from the simulator's keyboard list.
-# Results: misc/input-states/<simulator>-<appearance>/ (PNG per state and keyboard, index.html)
+# Results: misc/input-states/<simulator>-<appearance>/ (PNG per state and keyboard, index.html, and for the
+# iOS keyboards a table of every key's touch area per state)
 set -euo pipefail
 
 simulator_name="${1:-iPhone 18 Pro}"
@@ -21,38 +22,24 @@ project_directory="$(cd "$(dirname "$0")/.." && pwd)"
 run_name="$(printf '%s-%s' "$simulator_name" "$appearance" | tr 'A-Z ' 'a-z-')"
 results_directory="$project_directory/misc/input-states/$run_name"
 
-[ "${SKIP_BUILD:-0}" = 1 ] || bash "$project_directory/tool/run_ios_simulator.sh" "$simulator_name"
+simulator_tools=/mnt/claude-config/skills/ios-simulator/scripts
+source "$project_directory/tool/lib/simulator.sh"
 
-ssh -o BatchMode=yes builder "bash -s -- $(printf "%q %q %q %q %q %q" \
-  "$simulator_name" "$keyboards" "$appearance" "${ONLY:-}" "$results_directory" "$project_directory")" <<'REMOTE'
+[ "${SKIP_BUILD:-0}" = 1 ] || run_app_in_simulator "$project_directory" "$simulator_name"
+staged_simulator_tools="$(stage_simulator_tools)"
+
+ssh -o BatchMode=yes builder "bash -s -- $(printf "%q %q %q %q %q %q %q" \
+  "$simulator_name" "$keyboards" "$appearance" "${ONLY:-}" "$results_directory" "$project_directory" "$staged_simulator_tools")" <<'REMOTE'
 set -euo pipefail
-simulator_name="$1" keyboards="$2" appearance="$3" only="$4" results_directory="$5" project_directory="$6"
-bundle_identifier=dev.fperson.hayatar
+simulator_name="$1" keyboards="$2" appearance="$3" only="$4" results_directory="$5" project_directory="$6" simulator_tools="$7"
+trap 'rm -rf "$simulator_tools"' EXIT
+source "$project_directory/tool/lib/simulator.sh"
 advance_notification="$bundle_identifier.inputStateCapture.advance"
 
 xcrun simctl bootstatus "$simulator_name" -b >/dev/null
-# The simulator cannot write into the shared project folder, so screenshots land here first.
-screenshot_file="$(mktemp -d)/screenshot.png"
-trap 'rm -rf "$(dirname "$screenshot_file")"' EXIT
-stop_app() { xcrun simctl terminate "$simulator_name" "$bundle_identifier" >/dev/null 2>&1 || true; }
 xcrun simctl ui "$simulator_name" appearance "$appearance"
 mkdir -p "$results_directory"
-
-# A field can only name a language; iOS then opens the keyboard it last used for that language.
-# Sets keyboard_name, keyboard_kind (system: drawn by iOS, custom: an extension) and keyboard_language (the
-# app's launch argument), and makes the keyboard that choice.
-select_keyboard() {
-  local identifier language_key
-  case "$1" in
-    english) keyboard_name="iOS English" keyboard_kind=system keyboard_language=english language_key=en_US identifier="en_US@sw=QWERTY;hw=Automatic" ;;
-    armenian) keyboard_name="iOS Armenian" keyboard_kind=system keyboard_language=armenian language_key=hy identifier="hy@sw=Armenian;hw=Automatic" ;;
-    hayatar) keyboard_name="Hayatar" keyboard_kind=custom keyboard_language=armenian language_key=hy identifier="$bundle_identifier.Armenian" ;;
-    *) echo "unknown keyboard: $1" >&2; return 1 ;;
-  esac
-  xcrun simctl spawn "$simulator_name" defaults read .GlobalPreferences AppleKeyboards | grep -qF "\"$identifier\"" \
-    || xcrun simctl spawn "$simulator_name" defaults write .GlobalPreferences AppleKeyboards -array-add "$identifier"
-  xcrun simctl spawn "$simulator_name" defaults write com.apple.keyboard.preferences KeyboardLastUsedForLanguage -dict-add "$language_key" "$identifier"
-}
+xcrun simctl getenv "$simulator_name" SIMULATOR_RUNTIME_VERSION > "$results_directory/ios-version.txt"
 
 # Puts a row into a tab-separated table: in place of the row with the same first column, or at the end.
 replace_row() {
@@ -60,6 +47,21 @@ replace_row() {
   touch "$table"
   awk -F'\t' -v key="$key" -v row="$row" '$1 == key { print row; found = 1; next } { print } END { if (!found) print row }' "$table" > "$table.new"
   mv "$table.new" "$table"
+}
+
+# Saves the table of the keys on screen; Xcode's interaction tool times out now and then, so it gets a second try.
+record_keys() {
+  local table="$1" folder attempt
+  folder="$(mktemp -d)"
+  rm -f "$table"
+  for attempt in 1 2; do
+    if perl "$simulator_tools/keyboard_driver.pl" "$simulator_name" "$folder" observe >/dev/null 2>&1 < /dev/null; then
+      cp "$folder/keys-1.tsv" "$table"
+      break
+    fi
+  done
+  rm -rf "$folder"
+  [ -f "$table" ] || echo "no key table for $table" >&2
 }
 
 capture_events() {
@@ -71,8 +73,8 @@ capture_events() {
       screen) printf '%s\n' "${line#CAPTURE$'\t'screen$'\t'}" > "$results_directory/screen.tsv" ;;
       state) printf '%s\n' "${line#CAPTURE$'\t'state$'\t'}" >> "$results_directory/states.tsv.new" ;;
       ready)
-        xcrun simctl io "$simulator_name" screenshot "$screenshot_file" >/dev/null 2>&1 || return 1
-        cp "$screenshot_file" "$screenshots_directory/$subject.png"
+        simulator_screenshot "$simulator_name" "$screenshots_directory/$subject.png" || return 1
+        [ "$keyboard_kind" != system ] || record_keys "$screenshots_directory/$subject.keys.tsv"
         replace_row "$results_directory/$keyboard.tsv" "$subject" "${line#CAPTURE$'\t'ready$'\t'}"
         echo "$keyboard $subject"
         xcrun simctl spawn "$simulator_name" notifyutil -p "$advance_notification"
