@@ -4,6 +4,7 @@
 # Usage: bash tool/measure_keyboard_metrics.sh [capture folder name]      default: iphone-18-pro-light
 #
 # Results: reference/keyboard/<simulator>-ios<version>/<keyboard>/metrics-<appearance>/<state>.tsv (tracked)
+#          .../<keyboard>/suggestion-bar-<appearance>/<state>.tsv: what is drawn above the keys (tracked)
 #          misc/keyboard-metrics/<simulator>-ios<version>-<appearance>/index.html
 set -euo pipefail
 
@@ -27,6 +28,9 @@ while IFS=$'\t' read -r keyboard _ kind; do
   metrics_directory="$reference_directory/$keyboard/metrics-$appearance"
   rm -rf "$metrics_directory"
   mkdir -p "$metrics_directory"
+  bar_directory="$reference_directory/$keyboard/suggestion-bar-$appearance"
+  rm -rf "$bar_directory"
+  mkdir -p "$bar_directory"
   for keys in "$capture_directory/$keyboard"/*.keys.tsv; do
     state_id="$(basename "$keys" .keys.tsv)"
     screenshot="$capture_directory/$keyboard/$state_id.png"
@@ -34,6 +38,10 @@ while IFS=$'\t' read -r keyboard _ kind; do
     pixel_width="$(sips -g pixelWidth "$screenshot" | awk '/pixelWidth/ { print $2 }')"
     perl "$project_directory/tool/measure_keyboard_metrics.pl" "$bitmap" "$keys" "$((pixel_width / screen_width))" \
       > "$metrics_directory/$state_id.tsv"
+    keyboard_top="$(awk -F'\t' -v id="$state_id" '$1 == id { print $2 }' "$capture_directory/$keyboard.tsv")"
+    first_row_top="$(sort -t$'\t' -k4,4n "$keys" | head -1 | cut -f4)"
+    [ -z "$keyboard_top" ] || [ -z "$first_row_top" ] || perl "$project_directory/tool/measure_suggestion_bar.pl" \
+      "$bitmap" "$keyboard_top" "$first_row_top" "$((pixel_width / screen_width))" > "$bar_directory/$state_id.tsv"
   done
   echo "$keyboard: $(ls "$metrics_directory" | wc -l | tr -d ' ') states measured"
 done < "$capture_directory/keyboards.tsv"

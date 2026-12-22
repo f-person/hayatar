@@ -1,0 +1,4 @@
+kind	x	y	width	height	colour
+band	0	573	402.00	24.00	#E2E3E8
+divider	12.00	577.00	0.67	0.33	#BABBBF
+text	387.33	577.00	2.67	1.67	#BABBBF

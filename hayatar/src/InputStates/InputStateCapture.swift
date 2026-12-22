@@ -2,10 +2,14 @@ import SwiftUI
 import UIKit
 
 /// A launch with `-inputStateCaptureKeyboard <english|armenian>` (the language to ask iOS for), optionally narrowed by
-/// `-inputStateCaptureOnly <id>` to the state with that id, or to the states whose id starts with it.
+/// `-inputStateCaptureOnly <id>` to the state with that id, or to the states whose id starts with it, and turned
+/// on its side by `-inputStateCaptureOrientation landscape`. `-inputStateCaptureBackdrop <RRGGBB>` fills the screen
+/// behind the keyboard with a colour, to show how much of it the keyboard lets through.
 struct InputStateCaptureRequest {
     let keyboard: InputStateKeyboard
     let states: [InputState]
+    let isLandscape: Bool
+    let backdrop: Color?
 
     static var fromLaunchArguments: InputStateCaptureRequest? {
         let arguments = UserDefaults.standard
@@ -15,7 +19,11 @@ struct InputStateCaptureRequest {
         let exactMatches = InputStateCatalog.states.filter { $0.id.rawValue == idFilter }
         return InputStateCaptureRequest(
             keyboard: keyboard,
-            states: exactMatches.isEmpty ? InputStateCatalog.states.filter { $0.id.rawValue.hasPrefix(idFilter) } : exactMatches
+            states: exactMatches.isEmpty ? InputStateCatalog.states.filter { $0.id.rawValue.hasPrefix(idFilter) } : exactMatches,
+            isLandscape: arguments.string(forKey: "inputStateCaptureOrientation") == "landscape",
+            backdrop: arguments.string(forKey: "inputStateCaptureBackdrop").flatMap { UInt32($0, radix: 16) }.map { rgb in
+                Color(red: Double(rgb >> 16 & 0xFF) / 255, green: Double(rgb >> 8 & 0xFF) / 255, blue: Double(rgb & 0xFF) / 255)
+            }
         )
     }
 }
@@ -55,6 +63,7 @@ final class InputStateCaptureSession: ObservableObject {
     @Published private(set) var presentedState: InputState?
 
     private let states: [InputState]
+    private let isLandscape: Bool
     private var pendingStates: ArraySlice<InputState>
     private var keyboardFrame = CGRect.zero
     private var generation = 0
@@ -65,10 +74,12 @@ final class InputStateCaptureSession: ObservableObject {
     private let settleSeconds = 1.2
     private let firstSettleSeconds = 5.0
     private let keyboardTimeoutSeconds = 4.0
+    private let rotationSeconds = 2.0
 
     init(request: InputStateCaptureRequest) {
         keyboard = request.keyboard
         states = request.states
+        isLandscape = request.isLandscape
         pendingStates = request.states[...]
     }
 
@@ -78,7 +89,6 @@ final class InputStateCaptureSession: ObservableObject {
             emit(.error("the \(keyboard.name) keyboard is not enabled in Settings > General > Keyboard > Keyboards"))
             return
         }
-        emit(.screen(UIScreen.main.bounds))
         InputStateCatalog.states.forEach { emit(.state($0)) }
 
         let center = NotificationCenter.default
@@ -98,6 +108,19 @@ final class InputStateCaptureSession: ObservableObject {
             { _, _, _, _, _ in NotificationCenter.default.post(name: InputStateCaptureSession.advanceRelay, object: nil) },
             Self.advanceNotification as CFString, nil, .deliverImmediately
         )
+        guard isLandscape else {
+            beginPresenting()
+            return
+        }
+        if #available(iOS 16.0, *) {
+            UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?
+                .requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
+        }
+        after(rotationSeconds) { $0.beginPresenting() }
+    }
+
+    private func beginPresenting() {
+        emit(.screen(UIScreen.main.bounds))
         presentNext()
     }
 
@@ -153,8 +176,10 @@ final class InputStateCaptureSession: ObservableObject {
 
 struct InputStateCaptureView: View {
     @StateObject private var session: InputStateCaptureSession
+    private let backdrop: Color?
 
     init(request: InputStateCaptureRequest) {
+        backdrop = request.backdrop
         _session = StateObject(wrappedValue: InputStateCaptureSession(request: request))
     }
 
@@ -171,6 +196,7 @@ struct InputStateCaptureView: View {
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background((backdrop ?? Color.clear).ignoresSafeArea())
         .onAppear { session.start() }
     }
 }

@@ -52,6 +52,13 @@ sub background_share {
     return max(0, min(1, $numerator / $denominator));
 }
 
+# How far a colour is from every blend of the background and the face: large for a glyph, near zero for an edge.
+sub distance_from_blends {
+    my ($colour, $background, $face) = @_;
+    my $share = background_share($colour, $background, $face);
+    return sqrt(sum(map { ($colour->[$_] - ($face->[$_] + $share * ($background->[$_] - $face->[$_]))) ** 2 } 0 .. 2));
+}
+
 sub most_frequent_colour {
     my ($left, $top, $right, $bottom) = @_;
     my %count;
@@ -119,7 +126,7 @@ while (my $row = <$keys>) {
         for my $y ($key_top + $inset .. $key_bottom - 1 - $inset) {
             for my $x ($key_left + $inset .. $key_right - 1 - $inset) {
                 my $colour = pixel($x, $y);
-                next if distance($colour, $face) < 2 * distance($background, $face) + 12;
+                next if distance_from_blends($colour, $background, $face) < 45;
                 $glyph_left = min($glyph_left, $x); $glyph_right = max($glyph_right, $x);
                 $glyph_top = min($glyph_top, $y); $glyph_bottom = max($glyph_bottom, $y);
                 $glyph = $colour if distance($colour, $face) > distance($glyph, $face);

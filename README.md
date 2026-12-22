@@ -77,3 +77,13 @@ and a comparison page to `misc/keyboard-metrics/`. Touch areas come from the acc
 
 The simulator scripts these tools share (build and run, the key driver, keyboard choice, screenshots)
 live in tup's `ios-simulator` skill; `tool/lib/simulator.sh` is the only place that names it.
+
+The capture script also takes `APPEARANCE=dark`, `ORIENTATION=landscape`, `BACKDROP=<RRGGBB>` (a colour
+behind the keyboard, to see how much of it shows through) and another simulator's name; each gets its
+own folder and, after `tool/measure_keyboard_metrics.sh <folder name>`, its own tables under
+`reference/keyboard/`, including what is drawn in the band above the keys (`suggestion-bar-<appearance>/`).
+
+`bash tool/capture_key_presses.sh` holds keys down by script while taking a burst of screenshots, on
+all three keyboards, and measures what each hold changes on screen (`misc/key-presses/`).
+
+`docs/rewrite-requirements.md` holds the decisions and measured facts the rewritten keyboard follows.

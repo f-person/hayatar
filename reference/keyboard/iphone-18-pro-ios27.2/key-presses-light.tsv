@@ -1,0 +1,19 @@
+keyboard	key	frame	x	y	width	height	changed_share	colour	second_colour
+english	ա	2	1.33	507.00	270.67	188.00	0.51	#FFFFFF	#FEFEFF
+english	shift	1	6.67	706.33	45.33	42.67	0.88	#C5C5C9	#C4C5C8
+english	delete	3	350.00	706.33	46.00	42.67	0.94	#C5C5C9	#C4C5C8
+english	space	2	6.67	598.33	389.33	204.67	0.70	#F2F2F7	#F1F2F6
+english	return	2	302.67	760.33	93.33	42.67	0.97	#C5C5C9	#C4C5C8
+english	more	2	6.67	610.33	389.33	177.33	0.18	#FFFFFF	#E2E3E8
+armenian	ա	2	3.33	619.00	72.00	98.00	0.43	#FFFFFF	#E4E4E4
+armenian	shift	2	6.67	723.00	44.00	36.67	0.86	#C5C5C9	#C4C5C8
+armenian	delete	0							
+armenian	space	2	6.67	593.00	389.33	210.00	0.71	#F2F2F7	#F1F2F6
+armenian	return	2	302.67	765.67	93.33	37.33	0.96	#C5C5C9	#C4C5C8
+armenian	more	2	14.00	593.00	376.67	198.00	0.33	#FFFFFF	#E2E3E8
+hayatar	ա	2	3.33	645.00	34.00	42.00	0.93	#ABB1BA	#ACB2BB
+hayatar	shift	4	3.33	547.67	388.00	193.33	0.08	#FEFEFE	#AEB3BC
+hayatar	delete	2	364.67	699.00	34.67	42.00	0.92	#FFFFFF	#E0E0E0
+hayatar	space	2	92.67	753.00	186.00	42.00	0.98	#ABB1BA	#606368
+hayatar	return	2	324.67	753.00	74.67	42.00	0.96	#FFFFFF	#A5A5A5
+hayatar	more	2	3.33	540.33	392.67	254.67	0.08	#FEFEFE	#FFFFFF

@@ -7,6 +7,8 @@
 #   KEYBOARDS    keyboards to capture, in page order       default: "english armenian hayatar"
 #   ONLY         recapture only states whose id starts so  default: every state (e.g. ONLY=keyboardType.)
 #   APPEARANCE   light | dark system appearance            default: light
+#   ORIENTATION  portrait | landscape                      default: portrait
+#   BACKDROP     RRGGBB colour to fill the screen behind the keyboard with   default: none
 #   SKIP_BUILD   1 = use the hayatar build already installed
 #
 # english and armenian are the built-in iOS keyboards, hayatar is this app's; the script enables any that is
@@ -19,7 +21,12 @@ simulator_name="${1:-iPhone 18 Pro}"
 keyboards="${KEYBOARDS:-english armenian hayatar}"
 appearance="${APPEARANCE:-light}"
 project_directory="$(cd "$(dirname "$0")/.." && pwd)"
-run_name="$(printf '%s-%s' "$simulator_name" "$appearance" | tr 'A-Z ' 'a-z-')"
+orientation="${ORIENTATION:-portrait}"
+run_name="$(printf '%s' "$simulator_name" | tr 'A-Z ' 'a-z-' | tr -d '()')"
+[ "$orientation" = portrait ] || run_name="$run_name-$orientation"
+backdrop="${BACKDROP:-}"
+[ -z "$backdrop" ] || run_name="$run_name-backdrop$backdrop"
+run_name="$run_name-$appearance"
 results_directory="$project_directory/misc/input-states/$run_name"
 
 simulator_tools=/mnt/claude-config/skills/ios-simulator/scripts
@@ -28,10 +35,10 @@ source "$project_directory/tool/lib/simulator.sh"
 [ "${SKIP_BUILD:-0}" = 1 ] || run_app_in_simulator "$project_directory" "$simulator_name"
 staged_simulator_tools="$(stage_simulator_tools)"
 
-ssh -o BatchMode=yes builder "bash -s -- $(printf "%q %q %q %q %q %q %q" \
-  "$simulator_name" "$keyboards" "$appearance" "${ONLY:-}" "$results_directory" "$project_directory" "$staged_simulator_tools")" <<'REMOTE'
+ssh -o BatchMode=yes builder "bash -s -- $(printf "%q %q %q %q %q %q %q %q %q" \
+  "$simulator_name" "$keyboards" "$appearance" "${ONLY:-}" "$results_directory" "$project_directory" "$staged_simulator_tools" "$orientation" "$backdrop")" <<'REMOTE'
 set -euo pipefail
-simulator_name="$1" keyboards="$2" appearance="$3" only="$4" results_directory="$5" project_directory="$6" simulator_tools="$7"
+simulator_name="$1" keyboards="$2" appearance="$3" only="$4" results_directory="$5" project_directory="$6" simulator_tools="$7" orientation="$8" backdrop="$9"
 trap 'rm -rf "$simulator_tools"' EXIT
 source "$project_directory/tool/lib/simulator.sh"
 advance_notification="$bundle_identifier.inputStateCapture.advance"
@@ -96,6 +103,8 @@ for keyboard in $keyboards; do
   replace_row "$results_directory/keyboards.tsv" "$keyboard" "$keyboard"$'\t'"$keyboard_name"$'\t'"$keyboard_kind"
   launch_arguments=(-inputStateCaptureKeyboard "$keyboard_language")
   [ -z "$only" ] || launch_arguments+=(-inputStateCaptureOnly "$only")
+  [ "$orientation" = portrait ] || launch_arguments+=(-inputStateCaptureOrientation "$orientation")
+  [ -z "$backdrop" ] || launch_arguments+=(-inputStateCaptureBackdrop "$backdrop")
 
   xcrun simctl launch --console "$simulator_name" "$bundle_identifier" "${launch_arguments[@]}" 2>&1 |
   {

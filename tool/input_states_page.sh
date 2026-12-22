@@ -126,6 +126,7 @@ HTML
 
   current_section=""
   while IFS=$'\t' read -r state_id section_id section title occurrence host traits document; do
+    [ -f "$results_directory/${keyboards[0]}/$state_id.png" ] || continue
     if [ "$section_id" != "$current_section" ]; then
       [ -z "$current_section" ] || printf '</div>\n</section>\n'
       current_section="$section_id"
