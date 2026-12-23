@@ -114,3 +114,15 @@ hold of 1 s then 2 s removing 22 letters fits a 0.5 s delay and 0.1 s repeat exa
 
 The core has no iPad metrics yet: the iPad capture holds iOS English only, and its rows differ from the phone's.
 Two touches that overlap type in the order they went down; iOS was not recorded doing this.
+
+## Suggestions (2026-12-23)
+
+The new keyboard takes suggestions from fastspell; iOS Armenian offers none, so there is no iOS behaviour to match
+beyond the band's look, which follows iOS English (51 pt band, two 1 × 24 pt dividers, text `#4A4A4C`; in dark
+`#A2A2A2` on dividers `#313133`). With suggestions switched off the band is 24 pt, as iOS Armenian's.
+
+- Left slot: the typed word, in «quotes» when the dictionary does not know it. Then the dictionary's two best.
+- Candidates take the typed word's capitals; «եւ» is looked up as «և» and written back as two letters when the
+  setting asks.
+- Tapping a suggestion replaces the word before the caret and adds a space. Nothing is corrected on its own.
+- The dictionary is asked off the main thread and only the latest question is answered.

@@ -1,0 +1,3 @@
+# name	input state id	steps: scenarios for what only Hayatar has; expected results in reference/keyboard/<run>/hayatar-only
+suggestionReplacesTheWord	correction.defaultArmenianPartialWord	tap:suggestion2 type:ա
+typedWordSuggestionKeepsTheWord	correction.defaultArmenianPartialWord	tap:suggestion1

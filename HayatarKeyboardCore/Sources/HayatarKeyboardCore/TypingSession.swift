@@ -7,6 +7,8 @@ public enum KeyEvent: Hashable, Sendable {
     case cancelled
     /// One of the pressed key's held alternatives was chosen; its release may still follow.
     case alternativeChosen(String)
+    /// A suggestion was tapped: it replaces the word it was made for and a space follows.
+    case suggestionChosen(Suggestion)
     case repeatTimerFired
 }
 
@@ -108,6 +110,10 @@ public struct TypingSession: Sendable {
         case .alternativeChosen(let text):
             guard case .characterDown = continuedGesture else { break }
             apply([.insert(text)], to: &context, &outcome)
+        case .suggestionChosen(let suggestion):
+            guard context.selected.isEmpty, context.wordBeforeCaret == suggestion.replacing else { break }
+            apply([.deleteBackward(suggestion.replacing.count), .insert(suggestion.text + " ")], to: &context, &outcome)
+            outcome.feedback = .input
         case .pressed(.shift):
             if case .shiftTapped(let last) = continuedGesture, time - last <= TypingTiming.capsLockDoubleTapInterval {
                 shift = .locked
@@ -132,7 +138,7 @@ public struct TypingSession: Sendable {
                 apply([.deleteBackward(1)], to: &context, &outcome)
                 outcome.repeatAfter = TypingTiming.deleteRepeatInterval
             } else {
-                apply([.deleteBackward(max(1, context.lengthOfWordBeforeCaret))], to: &context, &outcome)
+                apply([.deleteBackward(max(1, context.lengthOfDeletableWordBeforeCaret))], to: &context, &outcome)
                 outcome.repeatAfter = TypingTiming.wordRepeatInterval
             }
             outcome.feedback = .delete

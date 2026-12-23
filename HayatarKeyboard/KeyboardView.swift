@@ -9,7 +9,7 @@ protocol KeyboardViewDelegate: AnyObject {
 final class KeyboardView: UIView {
     weak var delegate: KeyboardViewDelegate?
 
-    private var layout: KeyboardLayout?
+    private(set) var layout: KeyboardLayout?
     private var palette = KeyboardPalette.light
     private var cornerRadius: CGFloat = 0
     private var keyLayers: [KeyID: KeyLayer] = [:]

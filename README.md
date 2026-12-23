@@ -113,3 +113,17 @@ KEYBOARDS="armenian hayatar rewrite" bash tool/capture_input_states.sh   # scree
 KEYBOARD=rewrite bash tool/record_keyboard_scenarios.sh                  # typing scenarios against iOS
 KEYBOARDS="armenian rewrite" bash tool/capture_key_presses.sh            # held keys: popup, alternatives
 ```
+
+Suggestions come from `fastspell` (a local Swift package over its C interface) reading compiled dictionaries in
+`HayatarKeyboard/Dictionaries/`. After a Hunspell dictionary or fastspell's file format changes:
+
+```sh
+bash tool/compile_dictionaries.sh
+```
+
+What only Hayatar has (suggestions) is replayed from its own table, against expected results kept in
+`reference/keyboard/<run>/hayatar-only/`:
+
+```sh
+KEYBOARD=rewrite SCENARIOS=tool/hayatar_scenarios.tsv REFERENCE=hayatar-only bash tool/record_keyboard_scenarios.sh
+```

@@ -32,7 +32,7 @@ fastspell_suggest(dictionary, "բառավան", 15, receive, context);
 fastspell_close(dictionary);
 ```
 
-A dictionary can be used from several threads at once. The library is not wired into the keyboard yet.
+A dictionary can be used from several threads at once. The rewritten keyboard (`HayatarKeyboard`) links it as a local Swift package.
 
 ## Tests
 

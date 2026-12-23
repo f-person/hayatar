@@ -10,6 +10,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     private var shownRequest: LayoutRequest?
     private var shownPalette: KeyboardPalette?
     private let keyboardView = KeyboardView()
+    private let suggestionBar = SuggestionBarView()
+    private var spellChecker: SpellChecker?
     private let click = KeyClick()
     private var heightConstraint: NSLayoutConstraint?
     private var repeatTimer: Timer?
@@ -19,6 +21,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         keyboardView.delegate = self
         keyboardView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(keyboardView)
+        view.addSubview(suggestionBar)
+        suggestionBar.onChoose = { [weak self] suggestion in
+            self?.send(.suggestionChosen(suggestion), at: ProcessInfo.processInfo.systemUptime)
+        }
         let height = view.heightAnchor.constraint(equalToConstant: 0)
         height.priority = .required - 1
         heightConstraint = height
@@ -37,6 +43,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         self.preferences = preferences
         click.playsHaptics = preferences.playsHaptics && hasFullAccess
         click.playsSounds = preferences.playsSounds && hasFullAccess
+        if spellChecker?.dictionaryChoice != preferences.suggestionDictionary || spellChecker?.yevSpelling != preferences.yevSpelling {
+            spellChecker = preferences.suggestionDictionary.flatMap { SpellChecker(dictionary: $0, yevSpelling: preferences.yevSpelling) }
+            assert(spellChecker != nil || preferences.suggestionDictionary == nil, "the chosen dictionary did not open")
+        }
+        spellChecker?.forgetLatest()
+        suggestionBar.show([])
+        suggestionBar.isHidden = spellChecker == nil
         session = nil
         followField()
     }
@@ -91,6 +104,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
             advanceToNextInputMode()
         }
         showKeys()
+        if !outcome.edits.isEmpty {
+            showSuggestions(for: textDocumentProxy.documentContext)
+        }
     }
 
     private func followField() {
@@ -105,17 +121,23 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
             session = TypingSession(configuration: preferences.typing, field: field, context: context)
         }
         showKeys()
+        showSuggestions(for: context)
     }
 
     private func showKeys() {
         guard let preferences, let session, view.bounds.width > 0 else { return }
         let screen = view.window?.screen ?? UIScreen.main
         let isLandscape = screen.bounds.width > screen.bounds.height
+        var metrics = isLandscape ? KeyMetrics.phoneLandscape : .phonePortrait
+        if preferences.suggestionDictionary == nil {
+            metrics = metrics.withoutSuggestions
+        }
+        suggestionBar.frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: CGFloat(metrics.suggestionBandHeight))
         let request = LayoutRequest(
             width: Double(view.bounds.width),
             sideInset: Double(max(view.safeAreaInsets.left, view.safeAreaInsets.right)),
             scale: Double(screen.scale),
-            metrics: isLandscape ? .phoneLandscape : .phonePortrait,
+            metrics: metrics,
             settings: preferences.settings,
             state: session.state,
             showsNextKeyboardKey: needsInputModeSwitchKey)
@@ -131,6 +153,20 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         let layout = KeyboardLayout(request)
         heightConstraint?.constant = CGFloat(layout.height)
         keyboardView.show(layout, palette: palette, cornerRadius: request.metrics.cornerRadius)
-        DrawnKeysReport.write(layout, in: keyboardView)
+        suggestionBar.apply(palette)
+        reportDrawnKeys()
+    }
+
+    private func showSuggestions(for context: DocumentContext) {
+        spellChecker?.ask(SuggestionQuery(context)) { [weak self] suggestions in
+            self?.suggestionBar.show(suggestions)
+            self?.reportDrawnKeys()
+        }
+    }
+
+    private func reportDrawnKeys() {
+        guard let layout = keyboardView.layout else { return }
+        let suggestionBoxes = suggestionBar.shownSlotFrames.map { suggestionBar.convert($0, to: keyboardView) }
+        DrawnKeysReport.write(layout, suggestionBoxes: suggestionBoxes, in: keyboardView)
     }
 }

@@ -12,6 +12,13 @@ public struct KeyMetrics: Hashable, Sendable {
     /// Width of the return key in tenths of the row.
     public var returnKeyTenths: Double
 
+    /// With the thin band iOS keeps above the keys when it has no suggestions to show.
+    public var withoutSuggestions: KeyMetrics {
+        var metrics = self
+        metrics.suggestionBandHeight = 24
+        return metrics
+    }
+
     public static let phonePortrait = KeyMetrics(
         suggestionBandHeight: 51, rowHeight: 54, keyTopInset: 1, keyHeight: 43,
         rowSideInset: 3.5, keySideInset: 3, cornerRadius: 8.12, flankShareOfRow: 0.13, returnKeyTenths: 2.5)

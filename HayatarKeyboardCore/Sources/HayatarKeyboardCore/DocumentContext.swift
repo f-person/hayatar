@@ -48,8 +48,16 @@ public struct DocumentContext: Hashable, Sendable {
         selected = ""
     }
 
+    /// Armenian question, stress and exclamation marks, which are written inside a word.
+    static let marksInsideWords: Set<Character> = ["՞", "՛", "՜"]
+
+    /// The letters right before the caret, with the marks written inside them.
+    var wordBeforeCaret: String {
+        String(beforeCaret.reversed().prefix { $0.isLetter || Self.marksInsideWords.contains($0) }.reversed())
+    }
+
     /// Characters from the caret back to the start of the word before it, spaces after that word included.
-    var lengthOfWordBeforeCaret: Int {
+    var lengthOfDeletableWordBeforeCaret: Int {
         var length = 0
         var hasReachedWord = false
         for character in beforeCaret.reversed() {

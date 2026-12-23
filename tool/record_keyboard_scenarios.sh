@@ -6,6 +6,8 @@
 #
 # Settings (environment variables, all optional):
 #   KEYBOARD     english | armenian | hayatar | rewrite                      default: armenian
+#   SCENARIOS    the scenario table, from the project folder         default: tool/keyboard_scenarios.tsv
+#                (tool/hayatar_scenarios.tsv: what only Hayatar has; compare with REFERENCE=hayatar-only)
 #   REFERENCE    the iOS keyboard Hayatar is compared with           default: armenian
 #   ONLY         record only scenarios whose name starts so         default: every scenario
 #   SKIP_BUILD   1 = use the hayatar build already installed
@@ -24,10 +26,11 @@ source "$project_directory/tool/lib/simulator.sh"
 [ "${SKIP_BUILD:-0}" = 1 ] || run_app_in_simulator "$project_directory" "$simulator_name"
 staged_simulator_tools="$(stage_simulator_tools)"
 
-ssh -o BatchMode=yes builder "bash -s -- $(printf "%q %q %q %q %q %q" \
-  "$simulator_name" "${KEYBOARD:-armenian}" "${ONLY:-}" "$project_directory" "${REFERENCE:-armenian}" "$staged_simulator_tools")" <<'REMOTE'
+ssh -o BatchMode=yes builder "bash -s -- $(printf "%q %q %q %q %q %q %q" \
+  "$simulator_name" "${KEYBOARD:-armenian}" "${ONLY:-}" "$project_directory" "${REFERENCE:-armenian}" "$staged_simulator_tools" \
+  "${SCENARIOS:-tool/keyboard_scenarios.tsv}")" <<'REMOTE'
 set -euo pipefail
-simulator_name="$1" keyboard="$2" only="$3" project_directory="$4" reference_keyboard="$5" simulator_tools="$6"
+simulator_name="$1" keyboard="$2" only="$3" project_directory="$4" reference_keyboard="$5" simulator_tools="$6" scenarios="$7"
 source "$project_directory/tool/lib/simulator.sh"
 
 xcrun simctl bootstatus "$simulator_name" -b >/dev/null
@@ -76,6 +79,6 @@ while IFS=$'\t' read -r scenario state_id steps; do
     echo "$scenario differs from $reference_keyboard:"
     diff "$reference_directory/$scenario/steps.tsv" "$scenario_directory/steps.tsv" | sed 's/^/  /' || true
   fi
-done < "$project_directory/tool/keyboard_scenarios.tsv"
+done < "$project_directory/$scenarios"
 [ "$keyboard_kind" = system ] || echo "$differing_scenarios scenarios differ from $reference_keyboard"
 REMOTE
