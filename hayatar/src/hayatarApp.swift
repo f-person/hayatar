@@ -10,7 +10,7 @@ import SwiftUI
 @main
 struct hayatarApp: App {
     init() {
-        InputStateCaptureRequest.applySuggestionsLaunchArgument()
+        InputStateCaptureRequest.applySettingsLaunchArguments()
     }
 
     var body: some Scene {

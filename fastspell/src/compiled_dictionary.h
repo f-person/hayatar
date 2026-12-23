@@ -33,6 +33,10 @@ public:
     uint32_t acceptedInAllCapitalsOnlyRoot() const { return header->allCapitalsOnlyRootNode; }
     uint32_t forbiddenRoot() const { return header->forbiddenRootNode; }
     uint32_t stemRoot() const { return header->stemRootNode; }
+    // 0 when the dictionary was compiled without counts.
+    uint32_t usedWordsRoot() const { return header->frequencyLevelRoots.count == 0 ? 0 : header->usedWordsRootNode; }
+    // 0 for a word the counted text never used, else its level from 1 (rare) to `frequencyLevelCount`.
+    unsigned frequencyLevel(const Text &word) const;
 
     const Edge *edgeFor(uint32_t node, uint8_t symbol) const {
         if (node == 0) return nullptr;

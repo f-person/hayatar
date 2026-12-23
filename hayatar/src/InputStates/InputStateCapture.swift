@@ -15,10 +15,20 @@ struct InputStateCaptureRequest {
     let backdrop: Color?
     let reportsTyping: Bool
 
-    /// Lets a script switch the keyboard's suggestions before a run: `-inputStateCaptureSuggestions on|off`.
-    static func applySuggestionsLaunchArgument() {
-        guard let choice = UserDefaults.standard.string(forKey: "inputStateCaptureSuggestions") else { return }
-        SharedDefaults(canAccessCloud: false).enableSuggestions.value = choice == "on"
+    /// Lets a script switch keyboard settings before a run: `-inputStateCaptureSuggestions on|off`,
+    /// `-inputStateCaptureLikelyLetters on|off` and `-inputStateCaptureSwipeTyping on|off`.
+    static func applySettingsLaunchArguments() {
+        let arguments = UserDefaults.standard
+        let defaults = SharedDefaults(canAccessCloud: false)
+        if let choice = arguments.string(forKey: "inputStateCaptureSuggestions") {
+            defaults.enableSuggestions.value = choice == "on"
+        }
+        if let choice = arguments.string(forKey: "inputStateCaptureLikelyLetters") {
+            defaults.favorLikelyLetters.value = choice == "on"
+        }
+        if let choice = arguments.string(forKey: "inputStateCaptureSwipeTyping") {
+            defaults.enableSwipeTyping.value = choice == "on"
+        }
     }
 
     static var fromLaunchArguments: InputStateCaptureRequest? {

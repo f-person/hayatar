@@ -3,7 +3,9 @@
 #include "word_forms.h"
 #include "word_graph_builder.h"
 #include <algorithm>
+#include <cmath>
 #include <fstream>
+#include <map>
 
 namespace fastspell {
 
@@ -62,9 +64,36 @@ uint32_t addGraph(WordGraphBuilder &builder, const WordList &words, const Text &
     return builder.finishGraph();
 }
 
+// The counted words the dictionary accepts, with their counts. A word written with a capital only because it
+// began a sentence is counted under the lowercase form the dictionary holds.
+std::map<std::string, uint64_t> usedWords(const std::string &countsPath, const WordForms &forms) {
+    std::map<std::string, uint64_t> counts;
+    std::ifstream table(countsPath);
+    if (!table) throw std::runtime_error("cannot read " + countsPath);
+    std::string row;
+    while (std::getline(table, row)) {
+        size_t tab = row.find('\t');
+        if (tab == std::string::npos) continue;
+        std::string word = row.substr(0, tab);
+        uint64_t count = std::strtoull(row.c_str() + tab + 1, nullptr, 10);
+        std::string lowercase = encodeUtf8(allLowercase(decodeUtf8(word)));
+        if (forms.accepted.contains(lowercase)) counts[lowercase] += count;
+        else if (forms.accepted.contains(word)) counts[word] += count;
+    }
+    return counts;
 }
 
-CompileReport compileDictionary(const std::string &affixPath, const std::string &dictionaryPath, const std::string &outputPath) {
+// Levels are even steps of the logarithm of the count, from 1 to the highest.
+size_t frequencyLevelOf(uint64_t count, uint64_t highestCount) {
+    if (count <= 1 || highestCount <= 1) return 1;
+    double share = std::log(double(count)) / std::log(double(highestCount));
+    return std::min(frequencyLevelCount, size_t(1 + share * double(frequencyLevelCount - 1)));
+}
+
+}
+
+CompileReport compileDictionary(const std::string &affixPath, const std::string &dictionaryPath, const std::string &outputPath,
+                                const std::string &countsPath) {
     DictionarySource source = DictionarySource::load(affixPath, dictionaryPath);
     WordForms forms = expandWordForms(source);
     Text alphabet = alphabetOf(forms);
@@ -78,6 +107,28 @@ CompileReport compileDictionary(const std::string &affixPath, const std::string 
     header.allCapitalsOnlyRootNode = addGraph(builder, forms.acceptedInAllCapitalsOnly, alphabet);
     header.forbiddenRootNode = addGraph(builder, forms.forbidden, alphabet);
     header.stemRootNode = addGraph(builder, forms.stems, alphabet);
+
+    std::vector<uint32_t> frequencyLevelRoots;
+    size_t usedWordCount = 0;
+    if (!countsPath.empty()) {
+        std::map<std::string, uint64_t> counts = usedWords(countsPath, forms);
+        usedWordCount = counts.size();
+        uint64_t highestCount = 0;
+        for (const auto &[word, count] : counts) highestCount = std::max(highestCount, count);
+        std::vector<WordList> wordsOfLevel(frequencyLevelCount);
+        WordList allUsedWords;
+        for (const auto &[word, count] : counts) {
+            Text text = decodeUtf8(word);
+            wordsOfLevel[frequencyLevelOf(count, highestCount) - 1].add(text);
+            allUsedWords.add(text);
+        }
+        for (WordList &words : wordsOfLevel) {
+            words.sortAndDeduplicate();
+            frequencyLevelRoots.push_back(addGraph(builder, words, alphabet));
+        }
+        allUsedWords.sortAndDeduplicate();
+        header.usedWordsRootNode = addGraph(builder, allUsedWords, alphabet);
+    }
 
     FileWriter writer;
     std::vector<uint32_t> edgeBits;
@@ -104,9 +155,10 @@ CompileReport compileDictionary(const std::string &affixPath, const std::string 
         replacements += replacement.replacement;
     }
     header.replacements = writer.append(replacements);
+    header.frequencyLevelRoots = writer.append(frequencyLevelRoots);
 
     writer.write(header, outputPath);
-    return CompileReport{forms.accepted.size(), builder.edges().size(), writer.byteCount()};
+    return CompileReport{forms.accepted.size(), usedWordCount, builder.edges().size(), writer.byteCount()};
 }
 
 }

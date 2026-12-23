@@ -43,7 +43,7 @@ struct ReplacementRecordHeader {
 
 struct FileHeader {
     static constexpr uint32_t expectedMagic = 0x4C505346;
-    static constexpr uint32_t currentVersion = 3;
+    static constexpr uint32_t currentVersion = 4;
 
     uint32_t magic;
     uint32_t version;
@@ -58,6 +58,13 @@ struct FileHeader {
     // Pairs of characters whose keys are neighbours.
     Section neighbouringKeys;
     Section replacements;
+    // The words of the text the dictionary was compiled with, by how much that text uses them: the root of
+    // one graph per level, the rarest first. Empty when it was compiled without counts.
+    Section frequencyLevelRoots;
+    // All the words of those graphs in one graph.
+    uint32_t usedWordsRootNode;
 };
+
+constexpr size_t frequencyLevelCount = 15;
 
 }

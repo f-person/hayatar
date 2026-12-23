@@ -1,6 +1,11 @@
 import XCTest
 @testable import HayatarKeyboardCore
 
+extension KeyEvent {
+    /// A press where the test does not care where on the keyboard the finger is.
+    static func pressed(_ role: KeyRole) -> KeyEvent { .pressed(role, at: .zero) }
+}
+
 struct Typist {
     var session: TypingSession
     var document: DocumentContext

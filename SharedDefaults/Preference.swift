@@ -40,6 +40,8 @@ public enum PreferenceKey: String, CaseIterable {
     case commaReplacement
     case colonReplacement
     case displayColon
+    case favorLikelyLetters
+    case enableSwipeTyping
     
     public var defaultValue: Any {
         switch self {
@@ -53,6 +55,10 @@ public enum PreferenceKey: String, CaseIterable {
             return ",«»—՟()՚"
         case .enableSync:
             return false
+        case .favorLikelyLetters:
+            return false
+        case .enableSwipeTyping:
+            return true
         case .enableAutocapitalization:
             return true
         case .displayCalloutHints:

@@ -8,6 +8,8 @@ protocol KeyboardViewDelegate: AnyObject {
 
 final class KeyboardView: UIView {
     weak var delegate: KeyboardViewDelegate?
+    /// How much each key of the shown layout is favoured for a tap between keys; nil goes by position alone.
+    var tapBonuses: [Double]?
 
     private(set) var layout: KeyboardLayout?
     private var palette = KeyboardPalette.light
@@ -16,7 +18,6 @@ final class KeyboardView: UIView {
     private let artwork = KeyArtwork()
 
     private var activeTouch: UITouch?
-    private var activeTouchStart = CGPoint.zero
     private var activeKeyID: KeyID?
     private var holdTimer: Timer?
     private let preview = KeyPreview()
@@ -35,7 +36,8 @@ final class KeyboardView: UIView {
     func show(_ newLayout: KeyboardLayout, palette newPalette: KeyboardPalette, cornerRadius newCornerRadius: Double) {
         withoutAnimation {
             let looksChanged = newPalette != palette || CGFloat(newCornerRadius) != cornerRadius
-            let fadeDuration = layout.flatMap { $0.surface != newLayout.surface ? TypingTiming.caretModeFadeDuration : nil }
+            let blanksOrReturnsTheKeys = layout.map { ($0.surface == .caretTrackpad) != (newLayout.surface == .caretTrackpad) } ?? false
+            let fadeDuration = blanksOrReturnsTheKeys ? TypingTiming.caretModeFadeDuration : nil
             palette = newPalette
             cornerRadius = CGFloat(newCornerRadius)
             var unusedLayers = keyLayers
@@ -60,8 +62,13 @@ final class KeyboardView: UIView {
                 keyLayers[id] = nil
             }
             layout = newLayout
+            tapBonuses = nil
             if let activeKeyID, newLayout.key(activeKeyID) == nil {
                 endContact()
+            }
+            if newLayout.surface == .swipe {
+                holdTimer?.invalidate()
+                holdTimer = nil
             }
             refreshPressedLook()
         }
@@ -87,8 +94,7 @@ final class KeyboardView: UIView {
             finishContact(at: touch.timestamp)
         }
         activeTouch = touch
-        activeTouchStart = touch.location(in: self)
-        startContact(with: key, sending: .pressed(key.role), at: touch.timestamp)
+        startContact(with: key, sending: .pressed(key.role, at: fingerPoint(of: touch)), at: touch.timestamp)
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -97,14 +103,10 @@ final class KeyboardView: UIView {
             alternatives.select(atX: touch.location(in: self).x)
             return
         }
-        let sendsTravel = showsCaretTrackpad || key(under: touch)?.id == activeKeyID
-        guard !sendsTravel else {
-            let point = touch.location(in: self)
-            let travel = FingerTravel(x: Double(point.x - activeTouchStart.x), y: Double(point.y - activeTouchStart.y))
-            delegate?.keyboardView(self, send: .dragged(travel), at: touch.timestamp)
-            return
-        }
+        // The move itself may turn the touch into a slide, after which the keys under the finger no longer matter.
+        delegate?.keyboardView(self, send: .dragged(to: fingerPoint(of: touch)), at: touch.timestamp)
         let key = key(under: touch)
+        guard layout?.surface == .keys, activeTouch == touch, key?.id != activeKeyID else { return }
         endContact()
         activeTouch = touch
         if let key {
@@ -127,9 +129,14 @@ final class KeyboardView: UIView {
 
     private var showsCaretTrackpad: Bool { layout?.surface == .caretTrackpad }
 
+    private func fingerPoint(of touch: UITouch) -> FingerPoint {
+        let point = touch.location(in: self)
+        return FingerPoint(x: Double(point.x), y: Double(point.y))
+    }
+
     private func key(under touch: UITouch) -> PlacedKey? {
         let point = touch.location(in: self)
-        return layout?.key(atX: Double(point.x), y: Double(point.y))
+        return layout?.key(atX: Double(point.x), y: Double(point.y), bonuses: tapBonuses)
     }
 
     private func startContact(with key: PlacedKey, sending event: KeyEvent, at time: TimeInterval) {
@@ -150,8 +157,8 @@ final class KeyboardView: UIView {
         endContact()
         if let chosenAlternative {
             delegate?.keyboardView(self, send: .alternativeChosen(chosenAlternative), at: time)
-        } else if let releasedKey {
-            delegate?.keyboardView(self, send: .released(releasedKey.role), at: time)
+        } else {
+            delegate?.keyboardView(self, send: releasedKey.map { .released($0.role) } ?? .liftedOffTheKeys, at: time)
         }
     }
 
@@ -161,7 +168,7 @@ final class KeyboardView: UIView {
 
     private func refreshPressedLook() {
         withoutAnimation {
-            let pressedKeyID = showsCaretTrackpad ? nil : activeKeyID
+            let pressedKeyID = layout?.surface == .keys ? activeKeyID : nil
             if let shownPressedKeyID, shownPressedKeyID != pressedKeyID, !showsCaretTrackpad,
                let key = layout?.key(shownPressedKeyID), let keyLayer = keyLayers[shownPressedKeyID] {
                 keyLayer.show(key, isPressed: false, on: .keys, palette: palette, cornerRadius: cornerRadius, artwork: artwork)

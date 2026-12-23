@@ -12,6 +12,9 @@
 #   ONLY         record only scenarios whose name starts so         default: every scenario
 #   SKIP_BUILD   1 = use the hayatar build already installed
 #
+# Besides the driver's steps a scenario may hold slide:<key>-<key>, a straight stroke of half a second from the
+# middle of one key to the middle of another (swipe typing).
+#
 # Results, per scenario, steps.tsv and keys-<step>.tsv under
 #   reference/keyboard/<simulator>-ios<version>/<keyboard>/        for an iOS keyboard (tracked)
 #   misc/keyboard-scenarios/<simulator>-ios<version>/<keyboard>/  for Hayatar
@@ -37,7 +40,8 @@ xcrun simctl bootstatus "$simulator_name" -b >/dev/null
 ios_version="$(xcrun simctl getenv "$simulator_name" SIMULATOR_RUNTIME_VERSION)"
 run_name="$(printf '%s-ios%s' "$simulator_name" "$ios_version" | tr 'A-Z ' 'a-z-')"
 console="$(mktemp)"
-trap 'stop_app; rm -rf "$console" "$simulator_tools"' EXIT
+trap 'stop_app; rm -rf "$console" "$console.steps" "$simulator_tools"' EXIT
+slide_seconds=0.5
 
 select_keyboard "$keyboard"
 reference_directory="$project_directory/reference/keyboard/$run_name/$reference_keyboard"
@@ -68,8 +72,23 @@ while IFS=$'\t' read -r scenario state_id steps; do
   scenario_directory="$results_directory/$scenario"
   rm -rf "$scenario_directory"
   mkdir -p "$scenario_directory"
-  # shellcheck disable=SC2086
-  if ! perl "$simulator_tools/keyboard_driver.pl" ${driver_options[@]+"${driver_options[@]}"} "$simulator_name" "$scenario_directory" $steps < /dev/null \
+  # A slide is drawn by a raw touch command, which the driver's wait step passes on; the table keeps the step's name.
+  driver_steps=()
+  for step in $steps; do
+    case "$step" in
+      slide:*)
+        [ -f "$scenario_directory/observed/keys-1.tsv" ] || perl "$simulator_tools/keyboard_driver.pl" ${driver_options[@]+"${driver_options[@]}"} \
+          "$simulator_name" "$scenario_directory/observed" observe < /dev/null > /dev/null
+        slide="${step#slide:}"
+        driver_steps+=("wait:0 $(perl "$project_directory/tool/caret_mode/place_touches.pl" "$scenario_directory/observed/keys-1.tsv" \
+          "t {${slide%%-*}} f {${slide#*-}} $slide_seconds")") ;;
+      *) driver_steps+=("$step") ;;
+    esac
+  done
+  rm -rf "$scenario_directory/observed"
+  printf '%s\n' $steps > "$console.steps"
+  if ! perl "$simulator_tools/keyboard_driver.pl" ${driver_options[@]+"${driver_options[@]}"} "$simulator_name" "$scenario_directory" "${driver_steps[@]}" < /dev/null \
+    | awk -F'\t' -v OFS='\t' -v names="$console.steps" 'BEGIN { while ((getline name < names) > 0) step[++count] = name } { $2 = step[$1]; print; fflush() }' \
     | tee "$scenario_directory/steps.tsv" | sed "s/^/$scenario	/"; then
     echo "$scenario stopped early on $keyboard_name" >&2
     [ "$keyboard_kind" != system ] || exit 1

@@ -1,16 +1,18 @@
 public enum KeyEvent: Hashable, Sendable {
-    case pressed(KeyRole)
+    case pressed(KeyRole, at: FingerPoint)
     /// A finger that is already down slid onto the key: nothing acts until it lifts.
     case slidOnto(KeyRole)
     case released(KeyRole)
+    /// The finger lifted where there is no key; only a slide ends this way with something written.
+    case liftedOffTheKeys
     /// The finger left the key it pressed without choosing anything.
     case cancelled
     /// One of the pressed key's held alternatives was chosen; its release may still follow.
     case alternativeChosen(String)
     /// A suggestion was tapped: it replaces the word it was made for and a space follows.
     case suggestionChosen(Suggestion)
-    /// The finger moved on the key it holds; sent only while `followsFingerTravel`.
-    case dragged(FingerTravel)
+    /// The finger that is down moved; sent only while `followsFingerTravel`.
+    case dragged(to: FingerPoint)
     /// The time asked for by the last outcome's `timerAfter` has passed with no other event.
     case timerFired
 }
@@ -27,15 +29,22 @@ public struct KeyOutcome: Hashable, Sendable {
     public var timerAfter: Double?
     public var feedback: KeyFeedback?
     public var switchesToNextKeyboard = false
+    /// A path to have read as a word; the answer comes back through `receive`.
+    public var swipeRequest: SwipeRequest?
+    /// What the band is to show from now on; nil leaves it as it is.
+    public var band: BandUpdate?
 }
 
 public struct TypingConfiguration: Hashable, Sendable {
     public var isAutocapitalizationEnabled: Bool
     public var sentenceEnd: String
+    /// Takes a shell that answers `swipeRequest`; when off, a finger that leaves its key slips onto the next.
+    public var isSwipeTypingEnabled: Bool
 
-    public init(isAutocapitalizationEnabled: Bool = true, sentenceEnd: String = "։ ") {
+    public init(isAutocapitalizationEnabled: Bool = true, sentenceEnd: String = "։ ", isSwipeTypingEnabled: Bool = false) {
         self.isAutocapitalizationEnabled = isAutocapitalizationEnabled
         self.sentenceEnd = sentenceEnd
+        self.isSwipeTypingEnabled = isSwipeTypingEnabled
     }
 }
 
@@ -63,10 +72,14 @@ public struct TypingSession: Sendable {
 
     /// The one thing in progress that a later event may continue.
     private enum Gesture: Hashable {
-        case characterDown(String)
+        /// `path` is the finger's way since it went down, while that may still become a slide.
+        case characterDown(String, path: SwipePath?)
+        /// The finger left the letters before its path became a slide; lifting here types nothing.
+        case offTheLetters(SwipePath)
+        case swiping(SwipePath, lastAsked: SwipeRequest.ID)
         case shiftTapped(at: Double)
         case spaceTyped(at: Double)
-        case spaceDown(since: Double, lastSpaceAt: Double?, travel: FingerTravel)
+        case spaceDown(since: Double, lastSpaceAt: Double?, pressedAt: FingerPoint, finger: FingerPoint)
         case movingCaret(CaretDrag)
         /// The finger lifted without having moved; the keys stay blank a moment longer.
         case caretModeStaying
@@ -74,6 +87,10 @@ public struct TypingSession: Sendable {
     }
 
     private var gesture: Gesture?
+    private var swipeRequests = SwipeRequestCounter()
+    /// The slide whose word is still being read, and the text it is to be written into.
+    private var awaitedSwipe: (request: SwipeRequest.ID, context: DocumentContext)?
+    private var swipeAftermath: SwipeAftermath?
     /// The text as last read or as the session's own edits left it: enough for an event that arrives many times a second.
     public private(set) var knownContext: DocumentContext
 
@@ -95,6 +112,7 @@ public struct TypingSession: Sendable {
     private var surface: KeyboardSurface {
         switch gesture {
         case .movingCaret, .caretModeStaying: return .caretTrackpad
+        case .swiping: return .swipe
         default: return .keys
         }
     }
@@ -102,18 +120,41 @@ public struct TypingSession: Sendable {
     /// Whether `.dragged` means anything now: the shell reads the field for every event it sends.
     public var followsFingerTravel: Bool {
         switch gesture {
-        case .spaceDown, .movingCaret: return true
+        case .spaceDown, .movingCaret, .swiping, .offTheLetters, .characterDown(_, path: .some): return true
         default: return false
         }
     }
 
     /// For a change the keyboard did not make: the caret moved, the app replaced the text.
-    public mutating func contextChanged(_ context: DocumentContext) {
-        guard context != knownContext else { return }
+    @discardableResult
+    public mutating func contextChanged(_ context: DocumentContext) -> BandUpdate? {
+        guard context != knownContext else { return nil }
+        awaitedSwipe = nil
         adopt(context)
+        if standingAftermath(before: context) == nil {
+            swipeAftermath = nil
+        }
+        return surface == .keys ? bandCatchingUp(with: context) : nil
+    }
+
+    /// The dictionary's suggestions for the word before the caret, unless the band still holds a slid word's alternatives.
+    private func bandCatchingUp(with context: DocumentContext) -> BandUpdate? {
+        standingAftermath(before: context) == nil ? .suggest(SuggestionQuery(context)) : nil
     }
 
     public mutating func handle(_ event: KeyEvent, at time: Double, context: DocumentContext) -> KeyOutcome {
+        let surfaceBefore = surface
+        var outcome = respond(to: event, at: time, context: context)
+        // While the finger moves the caret no word is looked up; the band catches up when the keys return.
+        if surface == .caretTrackpad {
+            outcome.band = nil
+        } else if surfaceBefore == .caretTrackpad {
+            outcome.band = bandCatchingUp(with: outcome.edits.isEmpty ? context : knownContext)
+        }
+        return outcome
+    }
+
+    private mutating func respond(to event: KeyEvent, at time: Double, context: DocumentContext) -> KeyOutcome {
         var outcome = KeyOutcome()
         var context = context
         let continuedGesture = gesture
@@ -121,38 +162,50 @@ public struct TypingSession: Sendable {
             moveCaret(drag, on: event, at: time, in: &context, &outcome)
             return outcome
         }
-        if case .pressed = event, continuedGesture == .caretModeStaying {
+        if case .swiping(let path, let lastAsked) = continuedGesture {
+            swipe(path, lastAsked: lastAsked, on: event, at: time, in: context, &outcome)
+            return outcome
+        }
+        if case .pressed(_, let finger) = event, continuedGesture == .caretModeStaying {
             // Measured on iOS: a finger that comes down while the keys are still blank moves the caret at once and types nothing.
-            gesture = .movingCaret(CaretDrag(from: .zero, at: time))
+            gesture = .movingCaret(CaretDrag(from: finger, at: time))
             return outcome
         }
         gesture = nil
-        if case .pressed = event, case .characterDown(let character) = continuedGesture {
-            apply([.insert(shift.typedText(character, on: page))], to: &context, &outcome)
+        if case .pressed = event, case .characterDown(let character, _) = continuedGesture {
+            type(character, in: &context, &outcome)
         }
-        if case .released(let role) = event, case .characterDown(let character) = continuedGesture, role != .character(character) {
+        if case .released(let role) = event, case .characterDown(let character, _) = continuedGesture, role != .character(character) {
             gesture = continuedGesture
         }
 
         switch event {
-        case .pressed(.character(let character)):
-            gesture = .characterDown(character)
+        case .pressed(.character(let character), let finger):
+            let canSwipe = configuration.isSwipeTypingEnabled && SwipeKey.canSpell(with: character, on: page)
+            gesture = .characterDown(character, path: canSwipe ? SwipePath(from: finger, at: time) : nil)
             outcome.feedback = .input
-        case .slidOnto(.character(let character)):
-            gesture = .characterDown(character)
-        case .slidOnto:
-            break
+        case .slidOnto(let role):
+            let path = pathThatMayBecomeASwipe(continuedGesture)
+            if case .character(let character) = role {
+                gesture = .characterDown(character, path: path)
+            } else {
+                gesture = path.map(Gesture.offTheLetters)
+            }
         case .released(.character(let character)):
-            guard continuedGesture == .characterDown(character) else { break }
-            apply([.insert(shift.typedText(character, on: page))], to: &context, &outcome)
+            guard case .characterDown(character, _) = continuedGesture else { break }
+            type(character, in: &context, &outcome)
         case .alternativeChosen(let text):
             guard case .characterDown = continuedGesture else { break }
-            apply([.insert(text)], to: &context, &outcome)
+            insertTyped(text, in: &context, &outcome)
         case .suggestionChosen(let suggestion):
             guard context.selected.isEmpty, context.wordBeforeCaret == suggestion.replacing else { break }
-            apply([.deleteBackward(suggestion.replacing.count), .insert(suggestion.text + " ")], to: &context, &outcome)
+            let written = suggestion.text + " "
+            let replacesTheSwipedWord = standingAftermath(before: context) == .word(suggestion.replacing)
+            apply(
+                [.deleteBackward(suggestion.replacing.count), .insert(written)], to: &context, &outcome,
+                leaving: replacesTheSwipedWord ? .chosenAlternative(written) : nil)
             outcome.feedback = .input
-        case .pressed(.shift):
+        case .pressed(.shift, _):
             if case .shiftTapped(let last) = continuedGesture, time - last <= TypingTiming.capsLockDoubleTapInterval {
                 shift = .locked
             } else {
@@ -162,11 +215,12 @@ public struct TypingSession: Sendable {
             outcome.feedback = .modifier
         case .released(.shift):
             if case .shiftTapped = continuedGesture { gesture = continuedGesture }
-        case .pressed(.pageSwitch(let target)):
+        case .pressed(.pageSwitch(let target), _):
             page = target
             outcome.feedback = .modifier
-        case .pressed(.delete):
-            apply([.deleteBackward(1)], to: &context, &outcome)
+        case .pressed(.delete, _):
+            // Measured on iOS: the first delete after a slide takes the whole word it wrote.
+            apply([.deleteBackward(standingAftermath(before: context)?.lengthOfFirstDelete ?? 1)], to: &context, &outcome)
             outcome.timerAfter = TypingTiming.deleteRepeatDelay
             outcome.feedback = .delete
             gesture = .deleteRepeating(count: 0)
@@ -182,31 +236,48 @@ public struct TypingSession: Sendable {
                 }
                 outcome.feedback = .delete
                 gesture = .deleteRepeating(count: count + 1)
-            case .spaceDown(_, _, let travel):
-                if travel.length <= CaretModeMetrics.travelAllowedBeforeStart {
-                    gesture = .movingCaret(CaretDrag(from: travel, at: time))
+            case .spaceDown(_, _, let pressedAt, let finger):
+                if finger.distance(from: pressedAt) <= CaretModeMetrics.travelAllowedBeforeStart {
+                    gesture = .movingCaret(CaretDrag(from: finger, at: time))
                 } else {
                     gesture = continuedGesture
                 }
             default:
                 break
             }
-        case .pressed(.space):
+        case .pressed(.space, let finger):
             var lastSpaceAt: Double?
             if case .spaceTyped(let last) = continuedGesture { lastSpaceAt = last }
-            gesture = .spaceDown(since: time, lastSpaceAt: lastSpaceAt, travel: .zero)
+            gesture = .spaceDown(since: time, lastSpaceAt: lastSpaceAt, pressedAt: finger, finger: finger)
             outcome.timerAfter = TypingTiming.caretModeHoldDelay
             outcome.feedback = .input
-        case .dragged(let travel):
+        case .dragged(let finger):
             gesture = continuedGesture
-            guard case .spaceDown(let since, let lastSpaceAt, _) = continuedGesture else { break }
-            gesture = .spaceDown(since: since, lastSpaceAt: lastSpaceAt, travel: travel)
-            if time < since + TypingTiming.caretModeHoldDelay {
-                outcome.timerAfter = since + TypingTiming.caretModeHoldDelay - time
+            switch continuedGesture {
+            case .spaceDown(let since, let lastSpaceAt, let pressedAt, _):
+                gesture = .spaceDown(since: since, lastSpaceAt: lastSpaceAt, pressedAt: pressedAt, finger: finger)
+                if time < since + TypingTiming.caretModeHoldDelay {
+                    outcome.timerAfter = since + TypingTiming.caretModeHoldDelay - time
+                }
+            case .characterDown(_, path: .some), .offTheLetters:
+                guard var path = pathThatMayBecomeASwipe(continuedGesture) else { break }
+                path.extend(to: finger, at: time)
+                if path.isASwipe {
+                    let request = swipeRequests.request(.preview, path)
+                    path.previewWasAsked()
+                    outcome.swipeRequest = request
+                    gesture = .swiping(path, lastAsked: request.id)
+                } else if case .characterDown(let character, _) = continuedGesture {
+                    gesture = .characterDown(character, path: path)
+                } else {
+                    gesture = .offTheLetters(path)
+                }
+            default:
+                break
             }
         case .released(.space):
             var lastSpaceAt: Double?
-            if case .spaceDown(_, let last, _) = continuedGesture { lastSpaceAt = last }
+            if case .spaceDown(_, let last, _, _) = continuedGesture { lastSpaceAt = last }
             if let last = lastSpaceAt, time - last <= TypingTiming.sentenceEndDoubleTapInterval,
                endsSentenceOnSecondSpace(context) {
                 apply([.deleteBackward(1), .insert(configuration.sentenceEnd)], to: &context, &outcome)
@@ -215,7 +286,7 @@ public struct TypingSession: Sendable {
                 gesture = .spaceTyped(at: time)
             }
             leaveSecondaryPage()
-        case .pressed(.returnKey), .pressed(.nextKeyboard):
+        case .pressed(.returnKey, _), .pressed(.nextKeyboard, _):
             outcome.feedback = .input
         case .released(.returnKey):
             guard state.isReturnEnabled else { break }
@@ -223,10 +294,96 @@ public struct TypingSession: Sendable {
             leaveSecondaryPage()
         case .released(.nextKeyboard):
             outcome.switchesToNextKeyboard = true
-        case .released(.delete), .released(.pageSwitch), .cancelled:
+        case .cancelled:
+            gesture = pathThatMayBecomeASwipe(continuedGesture).map(Gesture.offTheLetters)
+        case .released(.delete), .released(.pageSwitch), .liftedOffTheKeys:
             break
         }
         return outcome
+    }
+
+    private func pathThatMayBecomeASwipe(_ gesture: Gesture?) -> SwipePath? {
+        switch gesture {
+        case .characterDown(_, let path): return path
+        case .offTheLetters(let path): return path
+        default: return nil
+        }
+    }
+
+    /// While the finger draws a word nothing is typed: its path grows, and the band's candidates are asked for along the way.
+    private mutating func swipe(
+        _ path: SwipePath, lastAsked: SwipeRequest.ID, on event: KeyEvent, at time: Double, in context: DocumentContext,
+        _ outcome: inout KeyOutcome
+    ) {
+        var path = path
+        switch event {
+        case .dragged(let finger):
+            path.extend(to: finger, at: time)
+            var lastAsked = lastAsked
+            if path.isDueForPreview {
+                let request = swipeRequests.request(.preview, path)
+                path.previewWasAsked()
+                outcome.swipeRequest = request
+                lastAsked = request.id
+            }
+            gesture = .swiping(path, lastAsked: lastAsked)
+        case .released, .liftedOffTheKeys:
+            gesture = nil
+            guard !path.endsAboveTheKeyboard else {
+                outcome.band = .suggest(SuggestionQuery(context))
+                break
+            }
+            let request = swipeRequests.request(.word, path)
+            outcome.swipeRequest = request
+            awaitedSwipe = (request.id, context)
+        case .cancelled:
+            gesture = nil
+            outcome.band = .suggest(SuggestionQuery(context))
+        case .pressed, .slidOnto, .alternativeChosen, .suggestionChosen, .timerFired:
+            break
+        }
+    }
+
+    /// Takes the dictionary's reading of a path that an outcome's `swipeRequest` asked about. It ends no gesture
+    /// and calls off no timer: the answer comes when the dictionary is done, whatever the fingers do meanwhile.
+    public mutating func receive(_ answer: SwipeAnswer, context: DocumentContext) -> KeyOutcome {
+        var outcome = KeyOutcome()
+        var context = context
+        guard let awaited = awaitedSwipe, awaited.request == answer.request else {
+            if case .swiping(_, answer.request) = gesture, let candidates = SuggestionBand(swipeCandidates: answer.words) {
+                outcome.band = .show(candidates)
+            }
+            return outcome
+        }
+        awaitedSwipe = nil
+        let capitals = SwipeCapitals(shift: shiftForASwipedWord(after: context.beforeCaret), field: field)
+        guard awaited.context == context, let word = SwipedWord(spelling: answer.words, in: context, capitals: capitals) else {
+            outcome.band = .suggest(SuggestionQuery(context))
+            return outcome
+        }
+        apply(word.edits, to: &context, &outcome, leaving: word.aftermath)
+        outcome.band = .show(.suggestions(word.alternatives))
+        return outcome
+    }
+
+    /// Measured on iOS: a slide right after a sentence's end starts the next one with a capital, though the space is
+    /// still to come; a field that capitalises words does not get one this way.
+    private func shiftForASwipedWord(after beforeCaret: String) -> ShiftState {
+        guard shift == .off, field.autocapitalization == .sentences, SwipeSpacing.needsSpace(after: beforeCaret) else { return shift }
+        return automaticShift(for: DocumentContext(beforeCaret: beforeCaret + " "))
+    }
+
+    private func standingAftermath(before context: DocumentContext) -> SwipeAftermath? {
+        swipeAftermath.flatMap { $0.stands(before: context) ? $0 : nil }
+    }
+
+    private mutating func type(_ character: String, in context: inout DocumentContext, _ outcome: inout KeyOutcome) {
+        insertTyped(shift.typedText(character, on: page), in: &context, &outcome)
+    }
+
+    private mutating func insertTyped(_ text: String, in context: inout DocumentContext, _ outcome: inout KeyOutcome) {
+        let needsSpace = standingAftermath(before: context)?.partsWhatIsTypedNext == true && SwipeSpacing.startsAWord(text)
+        apply([.insert((needsSpace ? " " : "") + text)], to: &context, &outcome)
     }
 
     /// While the finger moves the caret every key is blank: only that finger's travel and its lift count.
@@ -234,14 +391,14 @@ public struct TypingSession: Sendable {
         _ drag: CaretDrag, on event: KeyEvent, at time: Double, in context: inout DocumentContext, _ outcome: inout KeyOutcome
     ) {
         switch event {
-        case .dragged(let travel):
+        case .dragged(let finger):
             var drag = drag
-            let characters = drag.charactersToMove(for: travel, at: time)
+            let characters = drag.charactersToMove(for: finger, at: time)
             gesture = .movingCaret(drag)
             if characters != 0 {
                 apply([.moveCaret(by: characters)], to: &context, &outcome)
             }
-        case .released, .cancelled:
+        case .released, .liftedOffTheKeys, .cancelled:
             if drag.returnsTheKeysAtOnce {
                 gesture = nil
             } else {
@@ -253,9 +410,15 @@ public struct TypingSession: Sendable {
         }
     }
 
-    private mutating func apply(_ edits: [Edit], to context: inout DocumentContext, _ outcome: inout KeyOutcome) {
+    /// Every edit goes through here: it ends what a slide left behind, unless `aftermath` says this edit is a slide's.
+    private mutating func apply(
+        _ edits: [Edit], to context: inout DocumentContext, _ outcome: inout KeyOutcome, leaving aftermath: SwipeAftermath? = nil
+    ) {
         outcome.edits += edits
         context = context.applying(edits)
+        awaitedSwipe = nil
+        swipeAftermath = aftermath
+        outcome.band = .suggest(SuggestionQuery(context))
         adopt(context)
     }
 

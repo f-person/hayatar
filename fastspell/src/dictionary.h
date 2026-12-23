@@ -1,4 +1,5 @@
 #pragma once
+#include "swipe.h"
 #include "text.h"
 #include <array>
 #include <memory>
@@ -20,6 +21,11 @@ public:
     bool spell(std::string_view word) const;
     // Up to `limit` suggestions, best first, in the capitalisation of `word`.
     std::vector<std::string> suggest(std::string_view word, size_t limit) const;
+    // How much the text the dictionary was compiled with uses the word: 0 never, then 1 (rare) to 15. A word
+    // written with capitals counts as its lowercase form when only that one was used.
+    unsigned frequency(std::string_view word) const;
+    // The words a finger's path over `keys` may spell, best first; see swipe.h.
+    std::vector<std::string> swipe(const std::vector<SwipeKey> &keys, const std::vector<SwipePoint> &path, size_t limit) const;
 
 private:
     explicit Dictionary(std::unique_ptr<CompiledDictionary> compiled);

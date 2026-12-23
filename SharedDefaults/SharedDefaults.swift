@@ -55,6 +55,8 @@ public class SharedDefaults {
     public lazy var commaReplacement = Preference<String>(storage: storages, key: .commaReplacement)
     public lazy var colonReplacement = Preference<String>(storage: storages, key: .colonReplacement)
     public lazy var displayColon = Preference<Bool>(storage: storages, key: .displayColon)
+    public lazy var favorLikelyLetters = Preference<Bool>(storage: storages, key: .favorLikelyLetters)
+    public lazy var enableSwipeTyping = Preference<Bool>(storage: storages, key: .enableSwipeTyping)
     
     public lazy var enableSync: Preference<Bool> = {
         var storage = storages

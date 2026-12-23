@@ -32,6 +32,27 @@ fastspell_suggest(dictionary, "բառավան", 15, receive, context);
 fastspell_close(dictionary);
 ```
 
+A dictionary compiled with a table of word counts from real text (`fastspell-compile x.aff x.dic x.fspl counts.tsv`,
+the table from `tool/corpus/count_words.py`) also knows how much each word is used, and can read a swipe:
+
+```c
+unsigned level = fastspell_frequency(dictionary, "համար");   // 0 never used in that text, then 1 (rare) to 15
+fastspell_swipe(dictionary, keys, key_count, path, point_count, 3, receive, context);
+```
+
+- **Levels of use.** The counted words the dictionary accepts are stored in fifteen more word graphs, one per level
+  (even steps of the logarithm of the count), and once more in one graph of all of them. A word's level is the
+  graph that holds it. Suggestions equally close to what was typed come in order of use.
+- **Swipe.** `src/swipe.cpp` walks the graph of used words along the finger's path: a word fits when its letters'
+  keys can be passed in order, the first where the finger came down and the last where it lifted. The cost of a
+  fit is the squared distance of each key from the point of the path given to its letter, plus, for each stretch
+  between two letters, the squared length it runs beyond the straight line between the two keys and beyond the
+  straight line between its own ends (a bend means a letter the word lacks). A word's score is its best fit less
+  a bonus per level of use. «և», which has no key, is slid as «եւ» or «եվ». On made-up paths for the 10,000 most
+  used words of Armenian Wikipedia (`bash tool/corpus/swipe_quality.sh 10000 0.25`) the intended word comes first
+  for 98.0% and within the first three for 99.9%, in about 1 ms a word; with paths twice as sloppy, 94.1% and
+  99.1%. Those paths are generated, not recorded from fingers.
+
 A dictionary can be used from several threads at once. The rewritten keyboard (`HayatarKeyboard`) links it as a local Swift package.
 
 ## Tests
@@ -45,6 +66,9 @@ A dictionary can be used from several threads at once. The rewritten keyboard (`
 | `quality` | fastspell offering the intended word less often than the reference |
 | `suggestions` | fixed expectations for suggestions, and for rejecting damaged files |
 | sanitized pass | undefined behaviour or a bad memory access in fastspell's own code |
+
+`bash fastspell/tests/run_swipe.sh` (macOS, a minute, needs no Hunspell) runs the fixed checks of levels of use and
+swipe reading on the dictionaries the keyboard ships, plainly and sanitized.
 
 `benchmark` prints load time, memory and spell-check speed. The upstream sources are expected at
 `../hunspell` next to this repository; set `HUNSPELL_SOURCE` to its `src/hunspell` folder otherwise.
@@ -80,4 +104,6 @@ covers Basic Latin, Latin-1, Greek, Cyrillic and Armenian.
 | `src/compiled_dictionary.*` | maps and validates a compiled file |
 | `src/dictionary.*` | the spelling rules |
 | `src/suggester.*` | suggestions |
+| `src/swipe.*` | reading a swipe |
+| `tools/check.cpp`, `tools/swipe_quality.cpp` | which words of a list a dictionary accepts; how well swipes are read |
 | `src/c_api.cpp` | the C bridge |

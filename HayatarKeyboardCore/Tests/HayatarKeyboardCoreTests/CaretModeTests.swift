@@ -17,7 +17,7 @@ private extension Typist {
     @discardableResult
     mutating func drag(toX x: Double, y: Double = 0, taking seconds: Double = 10) -> KeyOutcome {
         time += seconds
-        return send(.dragged(FingerTravel(x: x, y: y)))
+        return send(.dragged(to: FingerPoint(x: x, y: y)))
     }
 
     mutating func lift(_ role: KeyRole = .space) -> KeyOutcome {
@@ -107,7 +107,7 @@ final class CaretModeTests: XCTestCase {
         var typist = Typist(before: "աբգդ")
         typist.send(.pressed(.space))
         typist.time += 0.2
-        let drifting = typist.send(.dragged(FingerTravel(x: -5, y: 0)))
+        let drifting = typist.send(.dragged(to: FingerPoint(x: -5, y: 0)))
         XCTAssertEqual(drifting.timerAfter!, TypingTiming.caretModeHoldDelay - 0.2, accuracy: 1e-9)
         typist.time += drifting.timerAfter!
         typist.send(.timerFired)
@@ -119,7 +119,7 @@ final class CaretModeTests: XCTestCase {
         var typist = Typist(before: "ա")
         typist.send(.pressed(.space))
         typist.time += 0.2
-        let sliding = typist.send(.dragged(FingerTravel(x: CaretModeMetrics.travelAllowedBeforeStart + 1, y: 0)))
+        let sliding = typist.send(.dragged(to: FingerPoint(x: CaretModeMetrics.travelAllowedBeforeStart + 1, y: 0)))
         typist.time += sliding.timerAfter!
         typist.send(.timerFired)
         XCTAssertEqual(typist.surface, .keys)
@@ -131,7 +131,7 @@ final class CaretModeTests: XCTestCase {
         var typist = Typist(before: "ա")
         typist.send(.pressed(.space))
         typist.time += 0.2
-        let sliding = typist.send(.dragged(FingerTravel(x: 0, y: -CaretModeMetrics.travelAllowedBeforeStart)))
+        let sliding = typist.send(.dragged(to: FingerPoint(x: 0, y: -CaretModeMetrics.travelAllowedBeforeStart)))
         typist.time += sliding.timerAfter!
         typist.send(.timerFired)
         XCTAssertEqual(typist.surface, .caretTrackpad)
@@ -141,9 +141,9 @@ final class CaretModeTests: XCTestCase {
         var typist = Typist(before: "ա")
         typist.send(.pressed(.space))
         typist.time += 0.1
-        typist.send(.dragged(FingerTravel(x: 30, y: 0)))
+        typist.send(.dragged(to: FingerPoint(x: 30, y: 0)))
         typist.time += 0.1
-        let back = typist.send(.dragged(FingerTravel(x: 4, y: 0)))
+        let back = typist.send(.dragged(to: FingerPoint(x: 4, y: 0)))
         typist.time += back.timerAfter!
         typist.send(.timerFired)
         XCTAssertEqual(typist.surface, .caretTrackpad)
@@ -153,7 +153,7 @@ final class CaretModeTests: XCTestCase {
         var typist = Typist(before: "ա")
         typist.send(.pressed(.space))
         typist.time += TypingTiming.caretModeHoldDelay + 0.01
-        XCTAssertNil(typist.send(.dragged(FingerTravel(x: 1, y: 0))).timerAfter)
+        XCTAssertNil(typist.send(.dragged(to: FingerPoint(x: 1, y: 0))).timerAfter)
     }
 
     func testVerticalTravelMovesNothing() {

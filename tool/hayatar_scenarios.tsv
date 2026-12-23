@@ -1,3 +1,11 @@
 # name	input state id	steps: scenarios for what only Hayatar has; expected results in reference/keyboard/<run>/hayatar-only
 suggestionReplacesTheWord	correction.defaultArmenianPartialWord	tap:suggestion2 type:ա
 typedWordSuggestionKeepsTheWord	correction.defaultArmenianPartialWord	tap:suggestion1
+slideWritesAWord	autocapitalization.noneEmpty	slide:մ-ի
+slidesWriteWordsApart	autocapitalization.noneEmpty	slide:մ-ի slide:ե-ս type:ա tap:space slide:ո-ր
+slideStartsASentenceWithACapital	keyboardType.default	slide:մ-ի slide:ե-ս type:։ slide:ո-ր
+deleteTakesTheSlidWordThenOneCharacter	autocapitalization.noneEmpty	type:ա slide:մ-ի tap:delete tap:delete slide:ե-ս
+slideAlternativeReplacesTheWord	autocapitalization.noneEmpty	slide:մ-ի tap:suggestion2 type:ա
+deleteTakesAChosenAlternativeWithItsSpace	autocapitalization.noneEmpty	type:ա slide:մ-ի tap:suggestion1 tap:delete
+slideAfterTheWordBeingTyped	correction.defaultArmenianPartialWord	slide:մ-ի
+shortStrokeSlipsOntoTheNextKey	autocapitalization.noneEmpty	slide:ա-ս

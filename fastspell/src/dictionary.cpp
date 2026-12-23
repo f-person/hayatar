@@ -158,4 +158,14 @@ std::vector<std::string> Dictionary::suggest(std::string_view word, size_t limit
     return suggestWords(*compiled, word, limit);
 }
 
+std::vector<std::string> Dictionary::swipe(const std::vector<SwipeKey> &keys, const std::vector<SwipePoint> &path, size_t limit) const {
+    return readSwipe(*compiled, keys, path, limit);
+}
+
+unsigned Dictionary::frequency(std::string_view word) const {
+    Text cleaned = compiled->cleanedForLookup(decodeUtf8(word)).word;
+    unsigned level = compiled->frequencyLevel(cleaned);
+    return level != 0 ? level : compiled->frequencyLevel(allLowercase(cleaned));
+}
+
 }

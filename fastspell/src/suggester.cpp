@@ -42,6 +42,9 @@ public:
         auto lengthGap = [&](const Text &word) { return word.size() > query.size() ? word.size() - query.size() : query.size() - word.size(); };
         std::sort(ranked.begin(), ranked.end(), [&](const auto &a, const auto &b) {
             if (a.second != b.second) return a.second < b.second;
+            // Among equally close words the one more used comes first (no difference without counts).
+            unsigned useOfA = dictionary.frequencyLevel(a.first), useOfB = dictionary.frequencyLevel(b.first);
+            if (useOfA != useOfB) return useOfA > useOfB;
             return lengthGap(a.first) != lengthGap(b.first) ? lengthGap(a.first) < lengthGap(b.first) : a.first < b.first;
         });
 

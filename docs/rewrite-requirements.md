@@ -262,3 +262,147 @@ A scripted tap registers about a point right of where it is aimed, and boundarie
   from the dictionary and is not built.
 - **In a keyboard extension a touch on a fully transparent part of the view is never delivered.** The rewritten
   keyboard's view therefore carries an all but invisible background; without it, taps in the gaps typed nothing.
+
+## Word and letter counts from real text (2026-12-24)
+
+Likely-letter weighting, better suggestions and swipe typing all need to know how often words and letters are used,
+which the Hunspell dictionaries do not say. `tool/corpus/count_words.py` counts the words of a Wikimedia dump,
+`tool/corpus/report_coverage.sh` says how much of that text each compiled dictionary knows, and
+`tool/corpus/count_letter_triples.py` turns the known words into the odds of each next letter. Dumps and results stay
+under `misc/corpus/` (not tracked); the dumps are `hywiki` and `hywikisource` `-latest-pages-articles.xml.bz2` from
+`dumps.wikimedia.org`.
+
+Each dictionary needs text in its own spelling: the two reformed-spelling dictionaries reject the classical and
+Western forms that fill Wikisource, and the classical one rejects «և», «նաև» and «վրա» and so knows only half of
+Wikipedia. It will need the Western Armenian Wikipedia (`hywwiki`).
+
+Owner's direction (2026-12-24): supplementing the dictionaries with the frequent words they lack comes later, and
+ideally ends with one dictionary for `hy` and one for `hyw`.
+
+## Likely-letter weighting (2026-12-24)
+
+Off by default (`favorLikelyLetters` in the shared settings; the toggle is under Behavior in the app). When on, a tap
+between two letters leans towards the one more likely to be typed next. The odds come from
+`HayatarKeyboard/LetterOdds/hy-letter-triples.tsv`: counts of letter triples over the Armenian Wikipedia words that
+`martakert_hyspell` accepts, each word weighted by its use (`tool/corpus/`). The share of a letter is 0.7 of its share
+after the last two letters, 0.2 after the last one and 0.1 overall, so no letter is ever ruled out. The table is in
+reformed spelling, so the weighting is not applied when the classical dictionary (`wooorm_hyw`) is chosen.
+
+The rule (`KeyboardLayout.tapBonuses`): each letter key's squared distance is reduced by 2 × 60 × (ln of its share
+less the average over the letter keys), so the boundary between two neighbours moves by 60 × ln(ratio of their
+shares) ÷ their distance, at most 8 pt. Other keys are not weighed. 60 is the square of a finger's spread of
+about 8 pt: with rough English first-letter shares it brings the rule's misses on the iOS English recording from
+26 to 19 of 580, the best of the spreads tried; iOS's largest recorded shift was 9 pt. Both numbers are a starting
+point and want a try on a phone.
+
+Checked on the simulator (`LIKELY_LETTERS=on tool/measure_tap_attribution.sh`): at the start of a word every
+boundary of the four letter rows landed where the rule puts it, to the probe's step, for example «հ»|«յ» from 241
+to about 247 and «ա»|«ս» from 43 to about 47.
+
+## Swipe typing (measured 2026-12-24)
+
+Sliding a finger over the letters writes a word. iOS Armenian has no swipe typing, so iOS English 27.2 is the
+reference (iPhone 18 Pro simulator). Recorded with `tool/measure_swipe_typing.sh`: every row of
+`tool/swipe_typing/experiments.tsv` is a list of scripted touches played into one field, with the field's text read
+after each. The table is `reference/keyboard/iphone-18-pro-ios27.2/english/swipe-typing/results.tsv`; experiment
+names below are its. Films and screenshots stay under `misc/swipe-typing/`.
+
+How sure each fact is: texts are read from the field and are exact. Colours and sizes come from screenshots and are
+exact to a pixel. The device tools draw one straight stroke per touch (a second segment is refused as an invalid
+command), at an even speed, and last a little longer than asked, so nothing here says what a path with corners, a
+pause or a real finger does. iOS chose the words with its own language model («put», «put her», then «put he put»
+once a third word followed): which word a path gives is the recogniser's business and is not compared.
+
+### When a touch becomes a slide
+
+- A stroke that stays on its key types the key. One that ends on the neighbouring key types the neighbour
+  (`strokeLengthsIn0.3s`: 10 pt typed «g», 20 to 50 pt typed «h»).
+- A longer stroke is a slide. Strokes of 0.3 s from a key's centre: 50 pt typed the neighbour, 52 pt and more wrote
+  a word (`strokeLengthsFine`); 0.1 s strokes agree (50 no, 60 yes). Strokes of 1 s became slides at 45 pt already
+  (`filmCentre45pt`, and 47 pt from off the centre), and in films of long strokes the band's highlight first shows
+  when the finger is 52 to 57 pt from its press, which includes the delay of drawing. So the limit is between 43 and
+  52 pt of travel from the press, and quick strokes near it fall on either side. Three quick strokes that began left
+  of a key's centre and ended on the neighbour, 55 to 74 pt long, typed the first key's letter (`strokeTravelOrKeys`):
+  whether iOS read them as slides that spell one letter is not known.
+- Time alone starts nothing: a key without held alternatives that is held a second and then left still starts a
+  slide (`filmHoldThenSlide`). A key with held alternatives shows them after its hold delay, and the finger then
+  picks one («ę»); a stroke of 2 s from «g» did the same (`strokeLengthsIn2s`).
+- A stroke straight up from a key stays with the key for 40 pt, into the row above (`strokeUpwards`); the same
+  travel sideways gives the neighbour. Hayatar gives the key under the finger in both directions.
+- A slide may also start on the space bar, on shift (the word is then capitalised) and on delete (nothing is
+  deleted), and a stroke from the «123» key to a letter types the digit over it (`slideFrom…`).
+- A slide may end on any key or in the band and is written (`slideEnding…`). One that ended 72 pt above the keyboard
+  wrote nothing (`slideEndingAboveTheKeyboard`); where between the two the line is was not measured.
+
+### What is drawn
+
+- Nothing changes in the key area: no trail and no popup along the way. The enlarged copy of the first key shows at
+  the press and goes when the slide starts.
+- The band shows three candidates while the finger moves, rewritten as it goes, with no dividers. The middle one is
+  the likeliest, on a highlight that fills the middle third of the band: 134 × 38 pt in the 51 pt band, ends rounded
+  like a capsule, `#EBEDF0` on the `#E2E3E8` background with text `#2C2E31` in light; `#737373` on `#202020` with text
+  `#FFFFFF` in dark. The side candidates keep the band's text colour (`#4A4A4C`, `#A2A2A2`). Measured with
+  `tool/swipe_typing/measure_band.py` on screenshots taken during a 4 s slide (`bandWhileSliding`).
+- After the lift the highlight goes and the band offers three other words with its usual dividers; the word that was
+  written is not among them.
+- A field that forces a dark keyboard in light mode was not recorded.
+
+### What is written
+
+- The word, with no space after it. A space comes before it when the caret follows a letter, a digit, a full stop,
+  comma or closing bracket; none at the start of a line, after a space, after an opening quote or bracket, or after
+  a hyphen (`slideAfter…`, `punctuationAfterSlide`, `quotesAndBracketsAfterSlide`, `hyphenThenSlide`).
+- What is tapped next: a letter, a digit or an opening quote or bracket gets a space before it («put a», «put 1»,
+  «put “», «put (»); a full stop, comma, question mark, closing bracket or hyphen joins the word. The space bar types
+  its one space (`tapAfterSlide`, `digitAfterSlide`, `spaceAfterSlide`).
+- With text right after the caret the word is parted from it by a space as well, and the caret stays at the end of
+  the word, before that space (`slideAtStartOfDocument`, `slideInsideWord`). A selection is replaced
+  (`slideOverSelection`).
+- Capitals: a capital at the start of a sentence, also right after a full stop with no space yet («Hello there.» then
+  a slide gave «Hello there. Put»); with shift on; every letter in a field of capitals. A field that capitalises
+  words got «Put her», the second word lowercase. Shift switched off at a sentence start gives lowercase. Caps lock
+  could not be recorded: the scripted double tap on shift does not lock it on iOS (as in `capsLockStaysUntilShift`).
+- Delete right after a slide takes the whole word and leaves the space before it; the next delete takes one
+  character. Only the last slid word is taken whole, and only while nothing else was typed
+  (`deleteAfterSlide`, `deleteAfterTwoSlides`, `deleteAfterSlideThenTap`). A word slid in before other text loses one
+  letter (`slideAtStartOfDocument`).
+- Tapping one of the band's words replaces the slid word and adds a space; a letter typed then needs no second one.
+  Delete right after takes that word and its space together (`bandAfterSlide…`, `candidateThenDelete`).
+
+### Not measurable here
+
+Paths with corners, pauses and holding still at the end (one straight stroke per touch); haptics and sounds; a
+second finger; caps lock; the apostrophe (the screen tree gives its key no name).
+
+### What Hayatar does
+
+The rules are in the core (`TypingSession`, `SwipeTyping.swift`, numbers in `SwipeMetrics`), pinned by
+`SwipeTypingTests`. The session collects the path and hands the shell a `SwipeRequest` in its outcome; the shell asks
+`fastspell_swipe` on the dictionary's queue (`SpellChecker.read`) with the letter keys of the layout on screen and
+gives the answer to `TypingSession.receive`. Candidates are asked for again every 12 pt of path while the finger
+moves, and once more for the word when it lifts; only the latest of the former is read, the latter always.
+What the band shows is the session's decision alone (`KeyOutcome.band`): a slide's candidates, its alternatives, or
+the dictionary's suggestions for the word before the caret.
+
+- A slide starts 45 pt from the press, on a letter key of the letters page. Short of that the finger taps or slips
+  onto the neighbour as before, and held alternatives appear as before.
+- Spaces, capitals, delete, the band during and after, and the alternatives follow the measurements above. Caps lock
+  capitalises every letter, as a field of capitals does on iOS.
+- A slide whose last point is above the keyboard's top is dropped. A path the dictionary reads as nothing writes
+  nothing. An answer that arrives after the text changed is dropped.
+- Swipe typing is a setting (`enableSwipeTyping`, on by default, "Slide to type" under Behavior). It needs a
+  dictionary compiled with word counts: the keyboard asks `fastspell_frequency` for «և» and, at 0, leaves slides
+  off, which today means the classical dictionary (`wooorm_hyw`). With suggestions switched off slides still write
+  words; the 24 pt band then shows no candidates.
+- The setting's effect on a phone: `tool/hayatar_scenarios.tsv` holds the slides a straight stroke can make, with
+  expected results in `reference/keyboard/<run>/hayatar-only/`.
+
+Differences from iOS:
+
+- **Slides start on letter keys only.** iOS also starts them on the space bar, shift and delete. On Hayatar the
+  space bar is for the caret, and delete acts at the press.
+- **A stroke straight up stays with its key on iOS** for 40 pt; Hayatar gives it to the key above once it is nearer.
+- **A second finger ends the slide** and its word is written; iOS was not recorded.
+- **No haptic or sound** when a slide starts or its word lands, beyond the click of the press.
+- Which word a path gives, and that iOS may rewrite the previous word when the next arrives.
+- The band's text is 16 pt as for suggestions; iOS's size was not measured.

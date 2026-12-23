@@ -1,3 +1,5 @@
+import Foundation
+
 public struct LayoutRequest: Hashable, Sendable {
     public var width: Double
     /// Room kept clear on each side, as beside the sensor housing in landscape.
@@ -40,13 +42,41 @@ public struct KeyboardLayout: Hashable, Sendable {
         height = request.metrics.suggestionBandHeight + Double(rows.count) * request.metrics.rowHeight
     }
 
-    public func key(atX x: Double, y: Double) -> PlacedKey? {
-        tapAttribution.indexOfCell(atX: x, y: y).map { keys[$0] }
+    /// `bonuses` are those of `tapBonuses(favouring:)` for this layout, or nil to go by position alone.
+    public func key(atX x: Double, y: Double, bonuses: [Double]? = nil) -> PlacedKey? {
+        tapAttribution.indexOfCell(atX: x, y: y, bonuses: bonuses).map { keys[$0] }
+    }
+
+    /// How much each key is favoured when a tap falls between keys, from the share of each letter being typed
+    /// next. Only the letters of the letters page are weighed, around their own average, so a likely letter
+    /// gains from an unlikely neighbour and the other keys keep their place. Nil when nothing would be weighed.
+    public func tapBonuses(favouring odds: [String: Double]) -> [Double]? {
+        var logarithms: [Double?] = keys.map { key in
+            guard key.id.page == .letters, case .character(let letter) = key.role, let share = odds[letter], share > 0 else { return nil }
+            return log(share)
+        }
+        let weighed = logarithms.compactMap { $0 }
+        guard weighed.count > 1 else { return nil }
+        let average = weighed.reduce(0, +) / Double(weighed.count)
+        let limit = LikelyLetterWeighting.largestBoundaryShift * tapAttribution.narrowestCellWidth
+        for index in logarithms.indices {
+            logarithms[index] = logarithms[index].map { min(max(2 * LikelyLetterWeighting.touchVariance * ($0 - average), -limit), limit) }
+        }
+        return logarithms.map { $0 ?? 0 }
     }
 
     public func key(_ id: KeyID) -> PlacedKey? {
         keys.first { $0.id == id }
     }
+}
+
+/// Measured against iOS English (reference/keyboard/…/english/tap-attribution): a spread of about 8 pt explains
+/// its boundaries best, and its largest shift was 9 pt.
+public enum LikelyLetterWeighting {
+    /// The spread of a finger around the key it means, squared, in points.
+    public static let touchVariance = 60.0
+    /// The furthest a boundary between two letters may move from its place, in points.
+    public static let largestBoundaryShift = 8.0
 }
 
 struct KeySpecification {

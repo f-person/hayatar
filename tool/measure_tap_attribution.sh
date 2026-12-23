@@ -9,6 +9,8 @@
 #   KEYBOARDS    keyboards to measure       default: "english armenian" (also: hayatar, rewrite)
 #   SKIP_BUILD   1 = use the hayatar build already installed
 #   LIMIT        stop after this many batches, to try the tool out
+#   LIKELY_LETTERS  on | off: Hayatar's setting that favours likely letters; results then go to a folder
+#                named <keyboard>-likely-letters-<on|off>     default: the setting is left as it is
 #
 # Results, per keyboard, keys.tsv (the keys on screen), taps.tsv (x, y, result; see tap_attribution/read_taps.pl)
 # and reports.tsv (the app's lines), under
@@ -24,10 +26,10 @@ source "$project_directory/tool/lib/simulator.sh"
 [ "${SKIP_BUILD:-0}" = 1 ] || run_app_in_simulator "$project_directory" "$simulator_name"
 staged_simulator_tools="$(stage_simulator_tools)"
 
-ssh -o BatchMode=yes builder "bash -s -- $(printf "%q %q %q %q %q" \
-  "$simulator_name" "${KEYBOARDS:-english armenian}" "$project_directory" "$staged_simulator_tools" "${LIMIT:-0}")" <<'REMOTE'
+ssh -o BatchMode=yes builder "bash -s -- $(printf "%q %q %q %q %q %q" \
+  "$simulator_name" "${KEYBOARDS:-english armenian}" "$project_directory" "$staged_simulator_tools" "${LIMIT:-0}" "${LIKELY_LETTERS:-}")" <<'REMOTE'
 set -euo pipefail
-simulator_name="$1" keyboards="$2" project_directory="$3" simulator_tools="$4" limit="$5"
+simulator_name="$1" keyboards="$2" project_directory="$3" simulator_tools="$4" limit="$5" likely_letters="$6"
 source "$project_directory/tool/lib/simulator.sh"
 tools="$project_directory/tool/tap_attribution"
 state_id=realWorld.tapRecordingField
@@ -45,7 +47,7 @@ for keyboard in $keyboards; do
   if [ "$keyboard_kind" = system ]; then
     results_directory="$project_directory/reference/keyboard/$run_name/$keyboard/tap-attribution"
   else
-    results_directory="$project_directory/misc/tap-attribution/$run_name/$keyboard"
+    results_directory="$project_directory/misc/tap-attribution/$run_name/$keyboard${likely_letters:+-likely-letters-$likely_letters}"
     drawn_keys_file="$(xcrun simctl get_app_container "$simulator_name" "$bundle_identifier" groups | cut -f2 | head -1)/drawn-keys.tsv"
     driver_options=(--drawn-keys "$drawn_keys_file")
     rm -f "$drawn_keys_file"
@@ -55,7 +57,8 @@ for keyboard in $keyboards; do
     stop_app
     : > "$console"
     xcrun simctl launch --console "$simulator_name" "$bundle_identifier" \
-      -inputStateCaptureKeyboard "$keyboard_language" -inputStateCaptureOnly "$state_id" -inputStateCaptureTypingReport 1 > "$console" 2>&1 < /dev/null &
+      -inputStateCaptureKeyboard "$keyboard_language" -inputStateCaptureOnly "$state_id" -inputStateCaptureTypingReport 1 \
+      ${likely_letters:+-inputStateCaptureLikelyLetters "$likely_letters"} > "$console" 2>&1 < /dev/null &
     waited=0
     until grep -q $'^CAPTURE\tready\t'"$state_id"$'\t' "$console" || [ "$waited" -ge 30 ]; do
       sleep 1; waited=$((waited + 1))

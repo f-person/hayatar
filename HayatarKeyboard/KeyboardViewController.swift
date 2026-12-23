@@ -12,6 +12,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     private let keyboardView = KeyboardView()
     private let suggestionBar = SuggestionBarView()
     private var spellChecker: SpellChecker?
+    private var nextLetterOdds: NextLetterOdds?
     private let click = KeyClick()
     private var heightConstraint: NSLayoutConstraint?
     private var gestureTimer: Timer?
@@ -43,13 +44,19 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         self.preferences = preferences
         click.playsHaptics = preferences.playsHaptics && hasFullAccess
         click.playsSounds = preferences.playsSounds && hasFullAccess
-        if spellChecker?.dictionaryChoice != preferences.suggestionDictionary || spellChecker?.yevSpelling != preferences.yevSpelling {
-            spellChecker = preferences.suggestionDictionary.flatMap { SpellChecker(dictionary: $0, yevSpelling: preferences.yevSpelling) }
-            assert(spellChecker != nil || preferences.suggestionDictionary == nil, "the chosen dictionary did not open")
+        let neededDictionary = preferences.showsSuggestions || preferences.wantsSwipeTyping ? preferences.dictionary : nil
+        if spellChecker?.dictionaryChoice != neededDictionary || spellChecker?.yevSpelling != preferences.yevSpelling {
+            spellChecker = neededDictionary.flatMap { SpellChecker(dictionary: $0, yevSpelling: preferences.yevSpelling) }
+            assert(spellChecker != nil || neededDictionary == nil, "the chosen dictionary did not open")
+        }
+        if !preferences.favorsLikelyLetters {
+            nextLetterOdds = nil
+        } else if nextLetterOdds == nil, let table = Bundle(for: KeyboardViewController.self).url(forResource: "hy-letter-triples", withExtension: "tsv") {
+            nextLetterOdds = (try? String(contentsOf: table, encoding: .utf8)).map(NextLetterOdds.init(triplesTable:))
         }
         spellChecker?.forgetLatest()
-        suggestionBar.show([])
-        suggestionBar.isHidden = spellChecker == nil
+        show(.show(.suggestions([])))
+        suggestionBar.isHidden = !preferences.showsSuggestions
         session = nil
         followField()
     }
@@ -92,27 +99,44 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         if isDrag, !session.followsFingerTravel { return }
         gestureTimer?.invalidate()
         gestureTimer = nil
-        let wasMovingCaret = session.state.surface == .caretTrackpad
         // Reading the field takes long enough to hold up the touches of a moving finger.
         let context = isDrag ? session.knownContext : textDocumentProxy.documentContext
         let outcome = session.handle(event, at: time, context: context)
         self.session = session
-        textDocumentProxy.apply(outcome.edits, in: context)
-        if let feedback = outcome.feedback {
-            click.play(feedback)
-        }
         if let timerAfter = outcome.timerAfter {
             gestureTimer = Timer.scheduledTimer(withTimeInterval: timerAfter, repeats: false) { [weak self] _ in
                 self?.send(.timerFired, at: ProcessInfo.processInfo.systemUptime)
             }
         }
+        carryOut(outcome, in: context)
+        if !isDrag {
+            favorLikelyLetters()
+        }
+    }
+
+    private func receive(_ answer: SwipeAnswer) {
+        guard var session else { return }
+        let context = textDocumentProxy.documentContext
+        let outcome = session.receive(answer, context: context)
+        self.session = session
+        carryOut(outcome, in: context)
+    }
+
+    private func carryOut(_ outcome: KeyOutcome, in context: DocumentContext) {
+        textDocumentProxy.apply(outcome.edits, in: context)
+        if let feedback = outcome.feedback {
+            click.play(feedback)
+        }
         if outcome.switchesToNextKeyboard {
             advanceToNextInputMode()
         }
+        let isAnswerUsed = outcome.swipeRequest?.purpose == .word || preferences?.showsSuggestions == true
+        if let request = outcome.swipeRequest, isAnswerUsed, let layout = keyboardView.layout {
+            spellChecker?.read(request, over: layout.swipeKeys) { [weak self] answer in self?.receive(answer) }
+        }
         showKeys()
-        let isMovingCaret = session.state.surface == .caretTrackpad
-        if !isMovingCaret, !outcome.edits.isEmpty || wasMovingCaret {
-            showSuggestions(for: textDocumentProxy.documentContext)
+        if let band = outcome.band {
+            show(band)
         }
     }
 
@@ -121,15 +145,20 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         let field = textDocumentProxy.fieldTraits
         let context = textDocumentProxy.documentContext
         let document = textDocumentProxy.documentIdentifier
+        let band: BandUpdate?
         if session?.field == field, sessionDocument == document {
-            session?.contextChanged(context)
+            band = session?.contextChanged(context)
         } else {
+            var typing = preferences.typing
+            typing.isSwipeTypingEnabled = preferences.wantsSwipeTyping && spellChecker?.canReadSwipes == true
             sessionDocument = document
-            session = TypingSession(configuration: preferences.typing, field: field, context: context)
+            session = TypingSession(configuration: typing, field: field, context: context)
+            band = .suggest(SuggestionQuery(context))
         }
         showKeys()
-        if session?.state.surface != .caretTrackpad {
-            showSuggestions(for: context)
+        favorLikelyLetters()
+        if let band {
+            show(band)
         }
     }
 
@@ -138,7 +167,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         let screen = view.window?.screen ?? UIScreen.main
         let isLandscape = screen.bounds.width > screen.bounds.height
         var metrics = isLandscape ? KeyMetrics.phoneLandscape : .phonePortrait
-        if preferences.suggestionDictionary == nil {
+        if !preferences.showsSuggestions {
             metrics = metrics.withoutSuggestions
         }
         suggestionBar.frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: CGFloat(metrics.suggestionBandHeight))
@@ -169,10 +198,26 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         reportDrawnKeys()
     }
 
-    private func showSuggestions(for context: DocumentContext) {
-        spellChecker?.ask(SuggestionQuery(context)) { [weak self] suggestions in
-            self?.suggestionBar.show(suggestions)
-            self?.reportDrawnKeys()
+    private func favorLikelyLetters() {
+        guard let nextLetterOdds, let session, let layout = keyboardView.layout else {
+            keyboardView.tapBonuses = nil
+            return
+        }
+        keyboardView.tapBonuses = layout.tapBonuses(favouring: nextLetterOdds.odds(after: session.knownContext.beforeCaret))
+    }
+
+    private func show(_ band: BandUpdate) {
+        guard preferences?.showsSuggestions == true else { return }
+        switch band {
+        case .show(let content):
+            spellChecker?.forgetLatest()
+            suggestionBar.show(content)
+            reportDrawnKeys()
+        case .suggest(let query):
+            spellChecker?.ask(query) { [weak self] suggestions in
+                self?.suggestionBar.show(.suggestions(suggestions))
+                self?.reportDrawnKeys()
+            }
         }
     }
 

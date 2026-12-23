@@ -10,6 +10,7 @@ struct TapAttribution: Hashable, Sendable {
     }
 
     private let cores: [Core]
+    private let halfNarrowest: Double
     private let top: Double
     private let bottom: Double
 
@@ -18,21 +19,27 @@ struct TapAttribution: Hashable, Sendable {
 
     init(cells: [KeyRectangle]) {
         let halfNarrowest = (cells.map(\.width).min() ?? 0) / 2
+        self.halfNarrowest = halfNarrowest
         cores = cells.map { Core(fromX: $0.x + halfNarrowest, toX: $0.maxX - halfNarrowest, y: $0.y + $0.height / 2) }
         top = (cells.map(\.y).min() ?? 0) - Self.reachAboveTopRow
         bottom = cells.map(\.maxY).max() ?? 0
     }
 
-    func indexOfCell(atX x: Double, y: Double) -> Int? {
+    /// `bonuses`, one per cell, favour likelier keys: a key's bonus is taken off its squared distance, which moves
+    /// its boundary with a neighbour by half their difference over the distance between the two cores.
+    func indexOfCell(atX x: Double, y: Double, bonuses: [Double]? = nil) -> Int? {
         guard y >= top, y < bottom else { return nil }
-        var nearest: (index: Int, squaredDistance: Double)?
+        var nearest: (index: Int, score: Double)?
         for (index, core) in cores.enumerated() {
             let acrossDistance = x - min(max(x, core.fromX), core.toX)
-            let squaredDistance = acrossDistance * acrossDistance + (y - core.y) * (y - core.y)
-            if nearest.map({ squaredDistance < $0.squaredDistance }) ?? true {
-                nearest = (index, squaredDistance)
+            let score = acrossDistance * acrossDistance + (y - core.y) * (y - core.y) - (bonuses?[index] ?? 0)
+            if nearest.map({ score < $0.score }) ?? true {
+                nearest = (index, score)
             }
         }
         return nearest?.index
     }
+
+    /// The distance between the cores of two neighbouring letters.
+    var narrowestCellWidth: Double { halfNarrowest * 2 }
 }

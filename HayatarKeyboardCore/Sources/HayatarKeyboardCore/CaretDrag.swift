@@ -1,26 +1,9 @@
-/// How far a finger is from where it went down, in points; y grows downwards.
-public struct FingerTravel: Hashable, Sendable {
-    public var x: Double
-    public var y: Double
-
-    public init(x: Double, y: Double) {
-        self.x = x
-        self.y = y
-    }
-
-    public static let zero = FingerTravel(x: 0, y: 0)
-
-    var length: Double { distance(from: .zero) }
-
-    func distance(from other: FingerTravel) -> Double {
-        ((x - other.x) * (x - other.x) + (y - other.y) * (y - other.y)).squareRoot()
-    }
-}
-
 public enum KeyboardSurface: Hashable, Sendable {
     case keys
     /// Every key blank: the finger moves the caret.
     case caretTrackpad
+    /// A finger is drawing a word across the keys: no key looks pressed and none offers its held alternatives.
+    case swipe
 }
 
 /// Numbers measured on the iOS 27.2 keyboards, in points.
@@ -45,30 +28,30 @@ public enum CaretModeMetrics {
 
 /// Turns the finger's travel while caret mode lasts into caret steps along the text.
 struct CaretDrag: Hashable, Sendable {
-    private let start: FingerTravel
-    private var lastTravelX: Double
+    private let start: FingerPoint
+    private var lastX: Double
     private var lastTime: Double
     private var caretPoints = 0.0
     private var charactersMoved = 0
     private var furthestTravel = 0.0
 
-    init(from travel: FingerTravel, at time: Double) {
-        start = travel
-        lastTravelX = travel.x
+    init(from finger: FingerPoint, at time: Double) {
+        start = finger
+        lastX = finger.x
         lastTime = time
     }
 
     var returnsTheKeysAtOnce: Bool { furthestTravel >= CaretModeMetrics.travelThatReturnsTheKeysAtOnce }
 
     /// Characters the caret is to move now; vertical travel moves nothing, as a keyboard extension can only step along the text.
-    mutating func charactersToMove(for travel: FingerTravel, at time: Double) -> Int {
-        furthestTravel = max(furthestTravel, travel.distance(from: start))
-        let fingerPoints = travel.x - lastTravelX
+    mutating func charactersToMove(for finger: FingerPoint, at time: Double) -> Int {
+        furthestTravel = max(furthestTravel, finger.distance(from: start))
+        let fingerPoints = finger.x - lastX
         guard fingerPoints != 0 else { return 0 }
         let elapsed = time - lastTime
         let speed = elapsed > 0 ? abs(fingerPoints) / elapsed : 0
         caretPoints += fingerPoints * CaretModeMetrics.gain(atSpeed: speed)
-        lastTravelX = travel.x
+        lastX = finger.x
         lastTime = time
         let charactersWanted = Int((caretPoints / CaretModeMetrics.pointsPerCharacter).rounded())
         defer { charactersMoved = charactersWanted }

@@ -136,6 +136,20 @@ What only Hayatar has (suggestions) is replayed from its own table, against expe
 KEYBOARD=rewrite SCENARIOS=tool/hayatar_scenarios.tsv REFERENCE=hayatar-only bash tool/record_keyboard_scenarios.sh
 ```
 
+### Swipe typing
+
+```sh
+bash tool/measure_swipe_typing.sh                               # iOS English, tracked under reference/
+ONLY=deleteAfter bash tool/measure_swipe_typing.sh              # the experiments whose name starts so
+KEYBOARD=rewrite EXPERIMENTS=<table> bash tool/measure_swipe_typing.sh
+python3 tool/swipe_typing/measure_band.py <screenshot.png> <band top> <band bottom>   # on the builder
+```
+
+Each row of `tool/swipe_typing/experiments.tsv` is a list of scripted taps and straight strokes played into one
+field; the field's text after every step goes to `results.tsv`, screenshots (and for `video` rows a film with the
+band's colour per frame) to `misc/swipe-typing/`. `tool/capture_swipe_typing.sh` films a slide and keeps every frame
+as a picture. In `tool/hayatar_scenarios.tsv` a step `slide:<key>-<key>` draws a stroke between two keys.
+
 ### Which key a tap goes to
 
 ```sh

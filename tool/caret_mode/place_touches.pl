@@ -40,7 +40,7 @@ if ($wants_area) {
 }
 
 $touches =~ s{\{([^{}+-]+)(?:([+-][\d.]+),([+-]?[\d.]+))?\}}{
-    my $key = $keys{$1} or die "no key '$1' on screen\n";
+    my $key = $keys{$1} // $keys{lc $1} // $keys{uc $1} or die "no key '$1' on screen\n";
     sprintf '%.1f %.1f', $key->{x} + $key->{width} / 2 + ($2 // 0), $key->{y} + $key->{height} / 2 + ($3 // 0)
 }ge;
 print "$touches\n";

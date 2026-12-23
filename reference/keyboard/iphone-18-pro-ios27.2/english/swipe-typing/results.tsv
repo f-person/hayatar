@@ -1,0 +1,269 @@
+strokeLengthsIn0.3s	1	t {g} f {g+10,0} 0.3	lowercase	 g
+strokeLengthsIn0.3s	2	tap:return	lowercase	 g\n
+strokeLengthsIn0.3s	3	t {g} f {g+20,0} 0.3	lowercase	 g\nh
+strokeLengthsIn0.3s	4	tap:return	lowercase	 g\nh\n
+strokeLengthsIn0.3s	5	t {g} f {g+30,0} 0.3	lowercase	 g\nh\nh
+strokeLengthsIn0.3s	6	tap:return	lowercase	 g\nh\nh\n
+strokeLengthsIn0.3s	7	t {g} f {h} 0.3	lowercase	 g\nh\nh\nh
+strokeLengthsIn0.3s	8	tap:return	lowercase	 g\nh\nh\nh\n
+strokeLengthsIn0.3s	9	t {g} f {g+50,0} 0.3	lowercase	 g\nh\nh\nh\nh
+strokeLengthsIn0.3s	10	tap:return	lowercase	 g\nh\nh\nh\nh\n
+strokeLengthsIn0.3s	11	t {g} f {g+60,0} 0.3	lowercase	 g\nh\nh\nh\nh\ngo
+strokeLengthsIn0.3s	12	tap:return	lowercase	 g\nh\nh\nh\nh\ngo\n
+strokeLengthsIn0.3s	13	t {g} f {j} 0.3	lowercase	 g\nh\nh\nh\nh\ngo\ngo
+strokeLengthsIn0.3s	14	tap:return	lowercase	 g\nh\nh\nh\nh\ngo\ngo\n
+strokeLengthsIn0.3s	15	t {g} f {k} 0.3	lowercase	 g\nh\nh\nh\nh\ngo\ngo\ngo
+strokeLengthsIn2s	1	t {g} f {g+10,0} 2	lowercase	 g
+strokeLengthsIn2s	2	tap:return	lowercase	 g\n
+strokeLengthsIn2s	3	t {g} f {g+30,0} 2	lowercase	 g\nğ
+strokeLengthsIn2s	4	tap:return	lowercase	 g\nğ\n
+strokeLengthsIn2s	5	t {g} f {g+50,0} 2	lowercase	 g\nğ\nğ
+strokeLengthsIn2s	6	tap:return	lowercase	 g\nğ\nğ\n
+strokeLengthsIn2s	7	t {g} f {g+60,0} 2	lowercase	 g\nğ\nğ\nġ
+strokeLengthsIn2s	8	tap:return	lowercase	 g\nğ\nğ\nġ\n
+strokeLengthsIn2s	9	t {g} f {j} 2	lowercase	 g\nğ\nğ\nġ\nġ
+strokeLengthsIn0.1s	1	t {g} f {g+30,0} 0.1	lowercase	 h
+strokeLengthsIn0.1s	2	tap:return	lowercase	 h\n
+strokeLengthsIn0.1s	3	t {g} f {g+50,0} 0.1	lowercase	 h\nh
+strokeLengthsIn0.1s	4	tap:return	lowercase	 h\nh\n
+strokeLengthsIn0.1s	5	t {g} f {g+60,0} 0.1	lowercase	 h\nh\ngo
+strokeLengthsIn0.1s	6	tap:return	lowercase	 h\nh\ngo\n
+strokeLengthsIn0.1s	7	t {g} f {j} 0.1	lowercase	 h\nh\ngo\ngo
+strokeLengthsFine	1	t {g} f {g+52,0} 0.3	lowercase	 the
+strokeLengthsFine	2	tap:return	lowercase	 the\n
+strokeLengthsFine	3	t {g} f {g+54,0} 0.3	lowercase	 the\nthe
+strokeLengthsFine	4	tap:return	lowercase	 the\nthe\n
+strokeLengthsFine	5	t {g} f {g+56,0} 0.3	lowercase	 the\nthe\nthe
+strokeLengthsFine	6	tap:return	lowercase	 the\nthe\nthe\n
+strokeLengthsFine	7	t {g} f {g+58,0} 0.3	lowercase	 the\nthe\nthe\nthe
+strokeTravelOrKeys	1	t {g-15,0} f {g+40,0} 0.3	lowercase	 g
+strokeTravelOrKeys	2	tap:return	lowercase	 g\n
+strokeTravelOrKeys	3	t {g-15,0} f {g+50,0} 0.3	lowercase	 g\ng
+strokeTravelOrKeys	4	tap:return	lowercase	 g\ng\n
+strokeTravelOrKeys	5	t {g+15,0} f {g+62,0} 0.3	lowercase	 g\ng\nhi
+strokeTravelOrKeys	6	tap:return	lowercase	 g\ng\nhi\n
+strokeTravelOrKeys	7	t {g+15,0} f {g+70,0} 0.3	lowercase	 g\ng\nhi\nhi
+strokeTravelOrKeys	8	tap:return	lowercase	 g\ng\nhi\nhi\n
+strokeTravelOrKeys	9	t {g-18,0} f {g+56,0} 0.3	lowercase	 g\ng\nhi\nhi\ng
+strokeUpwards	1	t {g} f {g+0,-20} 0.3	lowercase	 g
+strokeUpwards	2	tap:return	lowercase	 g\n
+strokeUpwards	3	t {g} f {g+0,-40} 0.3	lowercase	 g\ng
+strokeUpwards	4	tap:return	lowercase	 g\ng\n
+strokeUpwards	5	t {g} f {t+0,0} 0.3	lowercase	 g\ng\nt
+strokeUpwards	6	tap:return	lowercase	 g\ng\nt\n
+strokeUpwards	7	t {g} f {g+0,-70} 0.3	lowercase	 g\ng\nt\nget
+strokeUpwards	8	tap:return	lowercase	 g\ng\nt\nget\n
+strokeUpwards	9	t {g+0,20} f {g+0,-45} 0.3	lowercase	 g\ng\nt\nget\nget
+strokeUpwards	10	tap:return	lowercase	 g\ng\nt\nget\nget\n
+strokeUpwards	11	t {b} f {t} 0.3	lowercase	 g\ng\nt\nget\nget\nbut
+slideAfterTypedWord	1	type:hi	lowercase	 hi
+slideAfterTypedWord	2	t {p} f {t} 0.5	lowercase	 hi put
+slideAfterTypedWord	3	t {h} f {e} 0.5	lowercase	 hi put her
+slideAfterSlide	1	t {p} f {t} 0.5	lowercase	 put
+slideAfterSlide	2	t {h} f {e} 0.5	lowercase	 put her
+slideAfterSlide	3	t {p} f {t} 0.5	lowercase	 put he put
+slideAfterSpace	1	t {p} f {t} 0.5	lowercase	Hello world put
+slideAfterDigit	1	t {p} f {t} 0.5	lowercase	Room 12 put
+slideAfterOpeningQuote	1	t {p} f {t} 0.5	lowercase	She said "put
+tapAfterSlide	1	t {p} f {t} 0.5	lowercase	 put
+tapAfterSlide	2	type:a	lowercase	 put a
+tapAfterSlide	3	type:s	lowercase	 put as
+tapAfterSlide	4	t {h} f {e} 0.5	lowercase	 put as he
+spaceAfterSlide	1	t {p} f {t} 0.5	lowercase	 put
+spaceAfterSlide	2	tap:space	lowercase	 put 
+spaceAfterSlide	3	type:a	lowercase	 put a
+spaceAfterSlide	4	t {h} f {e} 0.5	lowercase	 put a he
+spaceAfterSlide	5	tap:space	lowercase	 put a he 
+spaceAfterSlide	6	t {p} f {t} 0.5	lowercase	 put a he put
+returnAfterSlide	1	t {p} f {t} 0.5	lowercase	 put
+returnAfterSlide	2	tap:return	lowercase	 put\n
+returnAfterSlide	3	t {h} f {e} 0.5	lowercase	 put\nhe
+returnAfterSlide	4	doubletap:space	lowercase	 put\nhe. 
+returnAfterSlide	5	t {p} f {t} 0.5	lowercase	 put\nhe. put
+deleteAfterSlide	1	t {p} f {t} 0.5	lowercase	 put
+deleteAfterSlide	2	tap:delete	lowercase	 
+deleteAfterSlide	3	tap:delete	lowercase	
+deleteAfterSlide	4	tap:delete	lowercase	
+deleteAfterTwoSlides	1	t {p} f {t} 0.5	lowercase	 put
+deleteAfterTwoSlides	2	t {h} f {e} 0.5	lowercase	 put her
+deleteAfterTwoSlides	3	tap:delete	lowercase	 put 
+deleteAfterTwoSlides	4	tap:delete	lowercase	 put
+deleteAfterTwoSlides	5	tap:delete	lowercase	 pu
+deleteAfterTwoSlides	6	tap:delete	lowercase	 p
+deleteThenTypeAfterSlide	1	type:hi	lowercase	 hi
+deleteThenTypeAfterSlide	2	t {p} f {t} 0.5	lowercase	 hi put
+deleteThenTypeAfterSlide	3	tap:delete	lowercase	 hi 
+deleteThenTypeAfterSlide	4	type:a	lowercase	 hi a
+deleteThenTypeAfterSlide	5	tap:delete	lowercase	 hi 
+deleteThenTypeAfterSlide	6	tap:delete	lowercase	 hi
+deleteThenTypeAfterSlide	7	tap:delete	lowercase	 h
+deleteThenSlideAfterSlide	1	type:hi	lowercase	 hi
+deleteThenSlideAfterSlide	2	t {p} f {t} 0.5	lowercase	 hi put
+deleteThenSlideAfterSlide	3	tap:delete	lowercase	 hi 
+deleteThenSlideAfterSlide	4	t {h} f {e} 0.5	lowercase	 hi he
+deleteThenSlideAfterSlide	5	tap:space	lowercase	 hi he 
+deleteThenSlideAfterSlide	6	t {p} f {t} 0.5	lowercase	 hi he put
+deleteThenSlideAfterSlide	7	tap:delete	lowercase	 hi he 
+deleteThenSlideAfterSlide	8	tap:delete	lowercase	 hi he
+deleteAfterSlideThenTap	1	t {p} f {t} 0.5	lowercase	 put
+deleteAfterSlideThenTap	2	type:a	lowercase	 put a
+deleteAfterSlideThenTap	3	tap:delete	lowercase	 put 
+deleteAfterSlideThenTap	4	tap:delete	lowercase	 put
+deleteAfterSlideThenTap	5	tap:delete	lowercase	 pu
+capitalAtSentenceStart	1	t {p} f {t} 0.5	lowercase	Put
+capitalAtSentenceStart	2	t {h} f {e} 0.5	lowercase	Put her
+capitalAfterFullStop	1	t {p} f {t} 0.5	lowercase	Hello there. Put
+capitalAfterFullStop	2	t {h} f {e} 0.5	lowercase	Hello there. Put her
+capitalRightAfterFullStop	1	t {p} f {t} 0.5	lowercase	Hello there. Put
+capitalRightAfterFullStop	2	t {h} f {e} 0.5	lowercase	Hello there. Put her
+capitalWithShift	1	tap:shift	uppercase	
+capitalWithShift	2	t {p} f {t} 0.5	lowercase	Put
+capitalWithShift	3	t {h} f {e} 0.5	lowercase	Put her
+capitalsWithCapsLock	1	doubletap:shift	lowercase	
+capitalsWithCapsLock	2	t {p} f {t} 0.5	lowercase	put
+capitalsWithCapsLock	3	t {h} f {e} 0.5	lowercase	put her
+capitalsWithCapsLock	4	tap:shift	uppercase	put her
+capitalsWithCapsLock	5	t {p} f {t} 0.5	lowercase	put her Out
+capitalsInWordsField	1	t {p} f {t} 0.5	lowercase	Put
+capitalsInWordsField	2	t {h} f {e} 0.5	lowercase	Put her
+capitalsInAllCharactersField	1	t {p} f {t} 0.5	uppercase	PUT
+capitalsInAllCharactersField	2	t {h} f {e} 0.5	uppercase	PUT HER
+shiftOffAtSentenceStart	1	tap:shift	lowercase	
+shiftOffAtSentenceStart	2	t {p} f {t} 0.5	lowercase	put
+shiftOffAtSentenceStart	3	t {h} f {e} 0.5	lowercase	put her
+slideAtEndOfWord	1	t {p} f {t} 0.5	lowercase	Hello world put
+slideAtEndOfWord	2	tap:delete	lowercase	Hello world 
+slideAtStartOfDocument	1	t {p} f {t} 0.5	lowercase	Put hello world
+slideAtStartOfDocument	2	tap:delete	lowercase	Pu hello world
+slideInsideWord	1	t {p} f {t} 0.5	lowercase	Hello wo put rld a...
+slideInsideWord	2	tap:delete	lowercase	Hello wo pu rld ag...
+slideOverSelection	1	t {p} f {t} 0.5	lowercase	Hello put again
+slideOverSelection	2	tap:delete	lowercase	Hello  again
+slideFromSpace	1	type:a	lowercase	 a
+slideFromSpace	2	t {space} f {t} 0.3	lowercase	 a vet
+slideFromSpace	3	type:b	lowercase	 a vet b
+slideFromSpace	4	t {space} f {t} 0.2	lowercase	 a vet b vet
+slideFromShift	1	t {shift} f {t} 0.5	lowercase	 At
+slideFromShift	2	type:a	lowercase	 At a
+slideFromShift	3	t {shift} f {y} 0.5	lowercase	 At a y
+slideFromShift	4	type:b	lowercase	 At a y b
+slideFromDelete	1	type:abc	lowercase	 abc
+slideFromDelete	2	t {delete} f {t} 0.3	lowercase	 abc my
+slideFromDelete	3	type:d	lowercase	 abc my d
+slideFromNumbersKey	1	t {more} f {t} 0.5	lowercase	 5
+slideFromNumbersKey	2	type:a	lowercase	 5a
+slideEndingOnSpace	1	t {p} f {space} 0.5	lowercase	 on
+slideEndingOnSpace	2	type:a	lowercase	 on a
+slideEndingOnDelete	1	t {q} f {delete} 0.5	lowercase	 am
+slideEndingOnDelete	2	type:a	lowercase	 am a
+slideEndingOnShift	1	t {p} f {shift} 0.5	lowercase	 PS
+slideEndingOnShift	2	type:a	lowercase	 PS a
+slideEndingInTheBand	1	t {b} f {t+0,-50} 0.5	lowercase	 by
+slideEndingInTheBand	2	type:a	lowercase	 by a
+slideEndingAboveTheKeyboard	1	t {b} f {t+0,-150} 0.5	lowercase	 
+slideEndingAboveTheKeyboard	2	type:a	lowercase	 a
+slideThroughTheBand	1	t {q+0,-20} f {p+0,-20} 0.5	lowercase	 woo
+slideThroughTheBand	2	type:a	lowercase	 woo a
+bandAfterSlideThenLeftCandidate	1	t {p} f {t} 0.5	lowercase	 put
+bandAfterSlideThenLeftCandidate	2	wait:1.5	lowercase	 put
+bandAfterSlideThenLeftCandidate	3	t {q+45,-52}	lowercase	 out 
+bandAfterSlideThenLeftCandidate	4	wait:1.5	lowercase	 out 
+bandAfterSlideThenLeftCandidate	5	t {h} f {e} 0.5	lowercase	 out here
+bandAfterSlideThenMiddleCandidate	1	t {p} f {t} 0.5	lowercase	 put
+bandAfterSlideThenMiddleCandidate	2	wait:1.5	lowercase	 put
+bandAfterSlideThenMiddleCandidate	3	t {t+20,-52}	lowercase	 pot 
+bandAfterSlideThenMiddleCandidate	4	wait:1.5	lowercase	 pot 
+bandAfterSlideThenMiddleCandidate	5	tap:delete	lowercase	 
+candidateThenDelete	1	t {p} f {t} 0.5	lowercase	 put
+candidateThenDelete	2	t {p-45,-52}	lowercase	 pit 
+candidateThenDelete	3	wait:1	lowercase	 pit 
+candidateThenDelete	4	tap:delete	lowercase	 
+candidateThenDelete	5	wait:1	lowercase	 
+candidateThenDelete	6	tap:delete	lowercase	
+filmSlideAcrossTopRowIn1s	1	t {p} f {q} 1	lowercase	 POW
+filmSlideAcrossTopRowIn1s	2	wait:1	lowercase	 POW
+filmStrokeLengths	1	t {p} f {p-15,0} 0.3	lowercase	 p
+filmStrokeLengths	2	tap:return	lowercase	 p\n
+filmStrokeLengths	3	t {p} f {p-25,0} 0.3	lowercase	 p\np
+filmStrokeLengths	4	tap:return	lowercase	 p\np\n
+filmStrokeLengths	5	t {p} f {p-35,0} 0.3	lowercase	 p\np\no
+filmStrokeLengths	6	tap:return	lowercase	 p\np\no\n
+filmStrokeLengths	7	t {p} f {p-45,0} 0.3	lowercase	 p\np\no\no
+filmStrokeLengths	8	tap:return	lowercase	 p\np\no\no\n
+filmStrokeLengths	9	t {p} f {p-55,0} 0.3	lowercase	 p\np\no\no\no pop
+filmStrokeLengths	10	tap:return	lowercase	 p\np\no\no\no pop\n
+filmStrokeLengths	11	t {p} f {p-65,0} 0.3	lowercase	 p\np\no\no\no pop\npop
+filmHoldThenSlide	1	drag {p} {t} 1 0.5	lowercase	 put
+filmHoldThenSlide	2	wait:1	lowercase	 put
+filmHoldThenSlide	3	tap:return	lowercase	 put\n
+filmHoldThenSlide	4	drag {e} {p} 1 0.5	lowercase	 put\nę
+filmHoldThenSlide	5	wait:1	lowercase	 put\nę
+filmTapThenCandidates	1	t {p} f {t} 0.5	lowercase	 put
+filmTapThenCandidates	2	wait:1	lowercase	 put
+filmTapThenCandidates	3	type:a	lowercase	 put a
+filmTapThenCandidates	4	wait:1	lowercase	 put a
+filmTapThenCandidates	5	tap:space	lowercase	 put a 
+filmTapThenCandidates	6	wait:1	lowercase	 put a 
+filmSlideAcrossTopRowIn2s	1	t {p} f {q} 2	lowercase	 POW
+filmSlideAcrossTopRowIn2s	2	wait:1	lowercase	 POW
+punctuationAfterSlide	1	t {p} f {t} 0.5	lowercase	 put
+punctuationAfterSlide	2	tap:more	other	 put
+punctuationAfterSlide	3	type:.	other	 put.
+punctuationAfterSlide	4	tap:more	lowercase	 put.
+punctuationAfterSlide	5	t {h} f {e} 0.5	lowercase	 put. he
+punctuationAfterSlide	6	tap:more	other	 put. he
+punctuationAfterSlide	7	type:,	other	 put. he,
+punctuationAfterSlide	8	tap:more	lowercase	 put. he,
+punctuationAfterSlide	9	t {p} f {t} 0.5	lowercase	 put. he, put
+punctuationAfterSlide	10	tap:more	other	 put. he, put
+punctuationAfterSlide	11	type:?	other	 put. he, put?
+punctuationAfterSlide	12	tap:more	lowercase	 put. he, put?
+punctuationAfterSlide	13	type:a	lowercase	 put. he, put?a
+quotesAndBracketsAfterSlide	1	t {p} f {t} 0.5	lowercase	 put
+quotesAndBracketsAfterSlide	2	tap:more	other	 put
+quotesAndBracketsAfterSlide	3	type:"	other	 put “
+quotesAndBracketsAfterSlide	4	tap:more	lowercase	 put “
+quotesAndBracketsAfterSlide	5	t {h} f {e} 0.5	lowercase	 put “he
+quotesAndBracketsAfterSlide	6	tap:more	other	 put “he
+quotesAndBracketsAfterSlide	7	type:)	other	 put “he)
+quotesAndBracketsAfterSlide	8	tap:more	lowercase	 put “he)
+quotesAndBracketsAfterSlide	9	t {p} f {t} 0.5	lowercase	 put “he) put
+quotesAndBracketsAfterSlide	10	tap:more	other	 put “he) put
+quotesAndBracketsAfterSlide	11	type:(	other	 put “he) put (
+quotesAndBracketsAfterSlide	12	tap:more	lowercase	 put “he) put (
+quotesAndBracketsAfterSlide	13	t {h} f {e} 0.5	lowercase	 put “he) put (he
+quotesAndBracketsAfterSlide	14	tap:more	other	 put “he) put (he
+quotesAndBracketsAfterSlide	15	type:-	other	 put “he) put (he-
+quotesAndBracketsAfterSlide	16	tap:more	lowercase	 put “he) put (he-
+quotesAndBracketsAfterSlide	17	t {p} f {t} 0.5	lowercase	 put “he) put (he-...
+quotesAndBracketsAfterSlide	18	tap:more	other	 put “he) put (he-...
+quotesAndBracketsAfterSlide	19	type::	other	 put “he) put (he-...
+quotesAndBracketsAfterSlide	20	tap:more	lowercase	 put “he) put (he-...
+quotesAndBracketsAfterSlide	21	t {h} f {e} 0.5	lowercase	 put “he) put (he-...
+digitAfterSlide	1	t {p} f {t} 0.5	lowercase	 put
+digitAfterSlide	2	tap:more	other	 put
+digitAfterSlide	3	type:1	other	 put 1
+digitAfterSlide	4	tap:more	lowercase	 put 1
+digitAfterSlide	5	t {h} f {e} 0.5	lowercase	 put 1 he
+digitAfterSlide	6	tap:shift	uppercase	 put 1 he
+digitAfterSlide	7	type:a	lowercase	 put 1 he A
+bandWhileSliding	1	t {p} f {t} 4	lowercase	 put
+bandWhileSliding	2	wait:1	lowercase	 put
+bandAfterSlideThenRightCandidate	1	t {p} f {t} 0.5	lowercase	 put
+bandAfterSlideThenRightCandidate	2	wait:1.5	lowercase	 put
+bandAfterSlideThenRightCandidate	3	t {p-45,-52}	lowercase	 pot 
+bandAfterSlideThenRightCandidate	4	wait:1.5	lowercase	 pot 
+bandAfterSlideThenRightCandidate	5	type:a	lowercase	 pot a
+filmOffCentre65ptEnding50FromCentre	1	t {p+15,0} f {p-50,0} 1	lowercase	 pop
+filmOffCentre65ptEnding50FromCentre	2	wait:1	lowercase	 pop
+filmOffCentre47ptEnding62FromCentre	1	t {p-15,0} f {p-62,0} 1	lowercase	 Pop
+filmOffCentre47ptEnding62FromCentre	2	wait:1	lowercase	 Pop
+filmCentre45pt	1	t {p} f {p-45,0} 1	lowercase	 Pop
+filmCentre45pt	2	wait:1	lowercase	 Pop
+filmCentre55pt	1	t {p} f {p-55,0} 1	lowercase	 Pop
+filmCentre55pt	2	wait:1	lowercase	 Pop
+hyphenThenSlide	1	t {p} f {t} 0.5	lowercase	 put
+hyphenThenSlide	2	tap:more	other	 put
+hyphenThenSlide	3	type:-	other	 put-
+hyphenThenSlide	4	tap:more	lowercase	 put-
+hyphenThenSlide	5	t {h} f {e} 0.5	lowercase	 put-he

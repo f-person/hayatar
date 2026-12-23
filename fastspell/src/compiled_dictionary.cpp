@@ -32,7 +32,8 @@ CompiledDictionary::~CompiledDictionary() {
 
 bool CompiledDictionary::validateAndIndex() {
     if (header->magic != FileHeader::expectedMagic || header->version != FileHeader::currentVersion) return false;
-    for (Section section : {header->edges, header->alphabet, header->ignoredCharacters, header->neighbouringKeys, header->replacements}) {
+    for (Section section : {header->edges, header->alphabet, header->ignoredCharacters, header->neighbouringKeys, header->replacements,
+                            header->frequencyLevelRoots}) {
         if ((uint64_t(section.offset) + section.count) * sizeof(uint32_t) > mappingBytes) return false;
     }
 
@@ -46,6 +47,11 @@ bool CompiledDictionary::validateAndIndex() {
     if (edgeCount == 0 || !edges[edgeCount - 1].isLast()) return false;
     for (uint32_t root : {header->rootNode, header->allCapitalsOnlyRootNode, header->forbiddenRootNode, header->stemRootNode}) {
         if (root >= edgeCount) return false;
+    }
+    size_t levelCount = header->frequencyLevelRoots.count;
+    if (levelCount != 0 && (levelCount != frequencyLevelCount || header->usedWordsRootNode >= edgeCount)) return false;
+    for (size_t level = 0; level < levelCount; level++) {
+        if (sectionData(header->frequencyLevelRoots)[level] >= edgeCount) return false;
     }
     for (uint32_t i = 1; i < edgeCount; i++) {
         uint8_t symbol = edges[i].symbol();
@@ -112,6 +118,14 @@ bool CompiledDictionary::contains(uint32_t root, const Text &word) const {
         node = edge->target();
     }
     return endsWord;
+}
+
+unsigned CompiledDictionary::frequencyLevel(const Text &word) const {
+    const uint32_t *roots = sectionData(header->frequencyLevelRoots);
+    for (size_t level = header->frequencyLevelRoots.count; level > 0; level--) {
+        if (contains(roots[level - 1], word)) return unsigned(level);
+    }
+    return 0;
 }
 
 CleanedWord CompiledDictionary::cleanedForLookup(const Text &input) const {
