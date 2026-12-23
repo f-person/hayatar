@@ -29,6 +29,7 @@ final class KeyboardView: UIView {
         // iOS does not deliver touches on fully transparent parts of a keyboard extension, such as the gaps between keys.
         backgroundColor = UIColor(white: 1, alpha: 0.001)
         layer.addSublayer(preview.layer)
+        layer.addSublayer(swipeTrail.layer)
     }
 
     required init?(coder: NSCoder) { fatalError("built in code") }
@@ -69,7 +70,15 @@ final class KeyboardView: UIView {
             if newLayout.surface == .swipe {
                 holdTimer?.invalidate()
                 holdTimer = nil
+                // The trail starts where the finger came down, not where the touch became a slide.
+                if !isDrawingTrail {
+                    isDrawingTrail = true
+                    touchPath.forEach { swipeTrail.add($0.point, at: $0.time) }
+                }
+            } else {
+                isDrawingTrail = false
             }
+            swipeTrail.apply(palette)
             refreshPressedLook()
         }
     }
@@ -87,6 +96,11 @@ final class KeyboardView: UIView {
 
     // MARK: Touches
 
+    /// Where the finger now down has been, kept so that a slide's trail can begin at its first point.
+    private var touchPath: [(point: CGPoint, time: TimeInterval)] = []
+    private var isDrawingTrail = false
+    private let swipeTrail = SwipeTrail()
+
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         let isMovingCaret = showsCaretTrackpad && activeTouch != nil
         guard !isMovingCaret, let touch = touches.first, let key = key(under: touch) else { return }
@@ -94,6 +108,7 @@ final class KeyboardView: UIView {
             finishContact(at: touch.timestamp)
         }
         activeTouch = touch
+        touchPath = [(touch.location(in: self), touch.timestamp)]
         startContact(with: key, sending: .pressed(key.role, at: fingerPoint(of: touch)), at: touch.timestamp)
     }
 
@@ -103,8 +118,12 @@ final class KeyboardView: UIView {
             alternatives.select(atX: touch.location(in: self).x)
             return
         }
+        touchPath.append((touch.location(in: self), touch.timestamp))
         // The move itself may turn the touch into a slide, after which the keys under the finger no longer matter.
         delegate?.keyboardView(self, send: .dragged(to: fingerPoint(of: touch)), at: touch.timestamp)
+        if isDrawingTrail {
+            swipeTrail.add(touch.location(in: self), at: touch.timestamp)
+        }
         let key = key(under: touch)
         guard layout?.surface == .keys, activeTouch == touch, key?.id != activeKeyID else { return }
         endContact()

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0A5717F00000000000000073 /* SwipeTrail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000072 /* SwipeTrail.swift */; };
 		0A5717F00000000000000071 /* hayatar_hy.fspl in Resources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000070 /* hayatar_hy.fspl */; };
 		0A5717F00000000000000061 /* hy-letter-triples.tsv in Resources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000060 /* hy-letter-triples.tsv */; };
 		0A5717F00000000000000051 /* SpellChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000050 /* SpellChecker.swift */; };
@@ -103,6 +104,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0A5717F00000000000000072 /* SwipeTrail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeTrail.swift; sourceTree = "<group>"; };
 		0A5717F00000000000000070 /* hayatar_hy.fspl */ = {isa = PBXFileReference; lastKnownFileType = file; path = hayatar_hy.fspl; sourceTree = "<group>"; };
 		0A5717F00000000000000060 /* hy-letter-triples.tsv */ = {isa = PBXFileReference; lastKnownFileType = text; path = "hy-letter-triples.tsv"; sourceTree = "<group>"; };
 		0A5717F00000000000000050 /* SpellChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpellChecker.swift; sourceTree = "<group>"; };
@@ -202,6 +204,7 @@
 			children = (
 				0A5717F00000000000000062 /* LetterOdds */,
 				0A5717F00000000000000050 /* SpellChecker.swift */,
+				0A5717F00000000000000072 /* SwipeTrail.swift */,
 				0A5717F00000000000000052 /* SuggestionBarView.swift */,
 				0A5717F00000000000000043 /* Dictionaries */,
 				0A5717F00000000000000020 /* KeyboardViewController.swift */,
@@ -492,6 +495,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0A5717F00000000000000051 /* SpellChecker.swift in Sources */,
+				0A5717F00000000000000073 /* SwipeTrail.swift in Sources */,
 				0A5717F00000000000000053 /* SuggestionBarView.swift in Sources */,
 				0A5717F00000000000000030 /* KeyboardViewController.swift in Sources */,
 				0A5717F00000000000000031 /* KeyboardView.swift in Sources */,

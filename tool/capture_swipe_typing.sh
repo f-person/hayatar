@@ -10,7 +10,7 @@
 #   SECONDS_PER_WORD  how long each slide lasts                  default: 2
 #   APPEARANCE   light | dark                                    default: light
 #
-# Results: misc/swipe-typing/<keyboard>-<appearance>/<word>/ with frames/<n>.jpg (a third of full size),
+# Results: misc/swipe-typing/<keyboard>-<appearance>/<word>/ with video.mov, frames/<n>.jpg (a third of full size),
 # frames.tsv (time and colours per frame, as tool/caret_mode/video_frames.swift prints them) and text.txt
 # (the field's text afterwards).
 set -euo pipefail
@@ -76,6 +76,7 @@ for word in $words; do
   # shellcheck disable=SC2086
   FRAMES="$work/frames" "$work/video_frames" "$work/video.mov" "$screen_width" $geometry 2>/dev/null > "$word_directory/frames.tsv"
   cp -R "$work/frames" "$word_directory/frames"
+  cp "$work/video.mov" "$word_directory/video.mov"
   echo "$keyboard $word: $(ls "$word_directory/frames" | wc -l | tr -d ' ') frames, text: $(cat "$word_directory/text.txt")"
 done
 REMOTE

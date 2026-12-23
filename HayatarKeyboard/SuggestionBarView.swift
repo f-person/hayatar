@@ -12,10 +12,15 @@ final class SuggestionBarView: UIView {
     private var palette = KeyboardPalette.light
     private var showsSwipeCandidates = false
 
-    /// iOS draws them 24 pt tall in its 51 pt band; a shorter band keeps 4 pt clear above and below.
-    private var dividerHeight: CGFloat { min(24, max(0, bounds.height - 8)) }
-    /// Measured on iOS English 27.2: the highlight fills the middle third of the band and is rounded like a capsule.
-    private var highlightHeight: CGFloat { min(38, max(0, bounds.height - 6)) }
+    /// Measured on iOS English 27.2: suggestions are the system font at 17 pt, their baseline 31.3 pt below the
+    /// keyboard's top edge, which is 13.3 pt into this view (iOS draws the 18 pt above it).
+    private static let font = UIFont.systemFont(ofSize: 17)
+    private static let baseline: CGFloat = 13.3
+    /// The middle of the lowercase letters, which the dividers and the highlight are centred on.
+    private var middleOfText: CGFloat { Self.baseline - Self.font.xHeight / 2 }
+    /// iOS draws the dividers 24 pt tall and the highlight 38 pt, in a band that reaches above this view.
+    private var dividerHeight: CGFloat { min(24, 2 * (middleOfText - 1)) }
+    private var highlightHeight: CGFloat { max(0, bounds.height - 3) }
     private static let likeliestSlot = 1
 
     override init(frame: CGRect) {
@@ -27,7 +32,7 @@ final class SuggestionBarView: UIView {
         layer.addSublayer(swipeHighlight)
         for label in labels {
             label.textAlignment = .center
-            label.font = .systemFont(ofSize: 16)
+            label.font = Self.font
             label.adjustsFontSizeToFitWidth = true
             label.minimumScaleFactor = 0.6
             addSubview(label)
@@ -89,18 +94,18 @@ final class SuggestionBarView: UIView {
         super.layoutSubviews()
         let slotWidth = bounds.width / CGFloat(labels.count)
         for (index, label) in labels.enumerated() {
-            label.frame = CGRect(x: CGFloat(index) * slotWidth, y: 0, width: slotWidth, height: bounds.height).insetBy(dx: 6, dy: 0)
+            label.frame = CGRect(
+                x: CGFloat(index) * slotWidth, y: Self.baseline - Self.font.ascender, width: slotWidth, height: Self.font.lineHeight
+            ).insetBy(dx: 6, dy: 0)
         }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         swipeHighlight.frame = CGRect(
-            x: CGFloat(Self.likeliestSlot) * slotWidth, y: (bounds.height - highlightHeight) / 2,
-            width: slotWidth, height: highlightHeight)
+            x: CGFloat(Self.likeliestSlot) * slotWidth, y: 1, width: slotWidth, height: highlightHeight)
         swipeHighlight.cornerRadius = highlightHeight / 2
         for (index, divider) in dividers.enumerated() {
             divider.frame = CGRect(
-                x: CGFloat(index + 1) * slotWidth - 1, y: (bounds.height - dividerHeight) / 2,
-                width: 1, height: dividerHeight)
+                x: CGFloat(index + 1) * slotWidth - 1, y: middleOfText - dividerHeight / 2, width: 1, height: dividerHeight)
         }
         CATransaction.commit()
     }

@@ -424,8 +424,11 @@ a long press on the globe key, and anything only a phone shows (haptics, the mem
 - **iOS draws an 18 pt strip above a keyboard extension's view**, inside the keyboard's frame (measured on iOS
   27.2: the frame starts 18 pt above the extension's view; the extension cannot see or draw in it, and nothing it
   can read at run time tells it the strip is there). With a 51 pt band of its own Hayatar's keys began 70 pt below
-  the keyboard's top edge, where iOS English's begin 52 pt below. The band is therefore 18 pt shorter on iOS 26 and
-  later (33 pt with suggestions, 6 pt without); iOS 26 was not measured and is taken to match 27.
+  the keyboard's top edge, where iOS English's begin 52 pt below.
+- **The band is only as tall as a line of suggestions needs** (owner, 2026-12-24): 24 pt with suggestions, 6 pt
+  without. The suggestions are as on iOS English, measured from its «the / they / there»: the system font at
+  17 pt, baseline 31.3 pt below the keyboard's top edge, which is 13.3 pt into the extension's view. iOS leaves
+  20 pt between that text and its keys; Hayatar leaves about 7, so its keys start 10 pt higher than iOS's.
 - **The popup over a pressed top-row key** has no room above the keys any more and cannot leave the view: it comes
   down onto the upper part of its key, a little smaller. The alternatives menu of a top-row key does the same.
 - **Reading `textDocumentProxy.documentIdentifier` stops the extension when the field is not connected yet**,
@@ -435,3 +438,11 @@ a long press on the globe key, and anything only a phone shows (haptics, the mem
 - **The keys are drawn before anything slow**: the settings kept on the device are read first; the settings in
   iCloud (asking takes about 0.3 s) and the dictionary (0.1 s) follow from a background queue. On a simulator
   that had finished starting, the keys were there within half a second of the keyboard sliding up.
+
+## The trail behind a sliding finger (owner, 2026-12-24)
+
+A slide leaves a line that fades behind the finger, as the owner sees on iOS on a phone. In the simulator iOS
+English drew none for a scripted stroke (the earlier note above), so nothing of iOS's trail could be measured:
+Hayatar's is chosen by eye (`SwipeTrail`: 8 pt wide at the finger thinning to 2 pt, grey, gone after 0.55 s) and
+wants comparing with a screen recording from a phone. It is drawn as one ribbon cut across into bands of falling
+opacity that share their edges; strokes laid end to end overlapped at their joins and showed as dots.

@@ -103,13 +103,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         }
     }
 
-    /// What iOS draws above a keyboard extension's view, inside the keyboard's frame, since the keyboard got its
-    /// rounded top: 18 pt on iOS 27.2 (measured; iOS 26 has the same design and is taken to match). The
-    /// extension cannot see or draw in it.
-    private static var systemStripAboveTheKeyboard: Double {
-        if #available(iOS 26, *) { return 18 }
-        return 0
-    }
+    /// The band above the keys is as tall as a line of suggestions needs and no taller: the text sits where iOS
+    /// English has it (at the very top of this view, since iOS draws 18 pt of its own above an extension), with a
+    /// little room below it. iOS itself leaves 20 pt more between its suggestions and its keys.
+    private static let bandHeightWithSuggestions = 24.0
+    private static let bandHeightWithoutSuggestions = 6.0
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
@@ -217,10 +215,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         let screen = view.window?.screen ?? UIScreen.main
         let isLandscape = screen.bounds.width > screen.bounds.height
         var metrics = isLandscape ? KeyMetrics.phoneLandscape : .phonePortrait
-        if !preferences.showsSuggestions {
-            metrics = metrics.withoutSuggestions
-        }
-        metrics = metrics.withBandReduced(by: Self.systemStripAboveTheKeyboard)
+        metrics = metrics.withBand(height: preferences.showsSuggestions ? Self.bandHeightWithSuggestions : Self.bandHeightWithoutSuggestions)
         suggestionBar.frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: CGFloat(metrics.suggestionBandHeight))
         let request = LayoutRequest(
             width: Double(view.bounds.width),
