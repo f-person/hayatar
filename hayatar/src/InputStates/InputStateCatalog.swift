@@ -296,6 +296,12 @@ enum InputStateCatalog {
         InputState("messageComposer", in: .realWorld, title: "Message composer",
                    occurrence: "The multi-line field of a chat app: return inserts a line break, a button sends.",
                    host: .textView),
+        InputState("tapRecordingField", in: .realWorld, title: "Field for recording taps",
+                   occurrence: "A multi-line field holding one space, with no automatic capitals: where a script records which key each tap goes to.",
+                   host: .textView,
+                   document: .caretAfter(" ")) {
+            $0.autocapitalizationType = .none
+        },
         InputState("singleLineChat", in: .realWorld, title: "Single-line chat field",
                    occurrence: "A comment or chat field that sends on return.") {
             $0.returnKeyType = .send

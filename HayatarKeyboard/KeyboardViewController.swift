@@ -14,7 +14,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     private var spellChecker: SpellChecker?
     private let click = KeyClick()
     private var heightConstraint: NSLayoutConstraint?
-    private var repeatTimer: Timer?
+    private var gestureTimer: Timer?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -56,8 +56,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        repeatTimer?.invalidate()
-        repeatTimer = nil
+        gestureTimer?.invalidate()
+        gestureTimer = nil
         keyboardView.endContact()
     }
 
@@ -86,25 +86,32 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     }
 
     private func send(_ event: KeyEvent, at time: TimeInterval) {
-        repeatTimer?.invalidate()
-        repeatTimer = nil
         guard var session else { return }
-        let outcome = session.handle(event, at: time, context: textDocumentProxy.documentContext)
+        var isDrag = false
+        if case .dragged = event { isDrag = true }
+        if isDrag, !session.followsFingerTravel { return }
+        gestureTimer?.invalidate()
+        gestureTimer = nil
+        let wasMovingCaret = session.state.surface == .caretTrackpad
+        // Reading the field takes long enough to hold up the touches of a moving finger.
+        let context = isDrag ? session.knownContext : textDocumentProxy.documentContext
+        let outcome = session.handle(event, at: time, context: context)
         self.session = session
-        textDocumentProxy.apply(outcome.edits)
+        textDocumentProxy.apply(outcome.edits, in: context)
         if let feedback = outcome.feedback {
             click.play(feedback)
         }
-        if let repeatAfter = outcome.repeatAfter {
-            repeatTimer = Timer.scheduledTimer(withTimeInterval: repeatAfter, repeats: false) { [weak self] _ in
-                self?.send(.repeatTimerFired, at: ProcessInfo.processInfo.systemUptime)
+        if let timerAfter = outcome.timerAfter {
+            gestureTimer = Timer.scheduledTimer(withTimeInterval: timerAfter, repeats: false) { [weak self] _ in
+                self?.send(.timerFired, at: ProcessInfo.processInfo.systemUptime)
             }
         }
         if outcome.switchesToNextKeyboard {
             advanceToNextInputMode()
         }
         showKeys()
-        if !outcome.edits.isEmpty {
+        let isMovingCaret = session.state.surface == .caretTrackpad
+        if !isMovingCaret, !outcome.edits.isEmpty || wasMovingCaret {
             showSuggestions(for: textDocumentProxy.documentContext)
         }
     }
@@ -121,7 +128,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
             session = TypingSession(configuration: preferences.typing, field: field, context: context)
         }
         showKeys()
-        showSuggestions(for: context)
+        if session?.state.surface != .caretTrackpad {
+            showSuggestions(for: context)
+        }
     }
 
     private func showKeys() {
@@ -141,11 +150,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
             settings: preferences.settings,
             state: session.state,
             showsNextKeyboardKey: needsInputModeSwitchKey)
+        // A field that asks for a dark keyboard makes the keyboard's own traits dark too; only the screen's tell the system's.
         let palette: KeyboardPalette
-        if traitCollection.userInterfaceStyle == .dark {
+        if screen.traitCollection.userInterfaceStyle == .dark {
             palette = .dark
+        } else if traitCollection.userInterfaceStyle == .dark || textDocumentProxy.keyboardAppearance == .dark {
+            palette = .darkOverLight
         } else {
-            palette = textDocumentProxy.keyboardAppearance == .dark ? .darkOverLight : .light
+            palette = .light
         }
         guard request != shownRequest || palette != shownPalette else { return }
         shownRequest = request

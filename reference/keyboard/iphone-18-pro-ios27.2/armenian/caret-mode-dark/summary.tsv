@@ -1,0 +1,5 @@
+experiment	kind	text	pressed_at	pressed_look_for	labels_fade_after	fade_out_half	fade_out	blank_for	fade_in	key_face_blank	background_blank	key_face_rest	caret_x_start	caret_x_furthest	caret_x_end	caret_y_start	caret_y_furthest	caret_y_end	caret_moves_from	caret_moves_until
+holdStill	video	First paragraph.\n\n...	3.418	0.383	0.393	0.060	0.135	2.037	0.155	#363636	#202020	#444444	160.67	160.67	160.67	258.00	258.00	258.00		
+holdStillColours	still	#363636								#363636	#202020	#444444								
+holdStillColoursBlueReturn	still	#363636								#363636	#202020	#444444								
+holdStillColoursDarkField	still	#363636								#363636	#202020	#444444								

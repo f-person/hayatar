@@ -86,6 +86,14 @@ own folder and, after `tool/measure_keyboard_metrics.sh <folder name>`, its own 
 `bash tool/capture_key_presses.sh` holds keys down by script while taking a burst of screenshots, on
 all three keyboards, and measures what each hold changes on screen (`misc/key-presses/`).
 
+`bash tool/measure_caret_mode.sh` measures space-bar caret mode (hold the space bar, slide to move the caret) on the
+iOS Armenian and iOS English keyboards: each row of `tool/caret_mode/experiments.tsv` is a scripted hold, swipe or drag,
+filmed and measured frame by frame (how long until the keys blank, the fade, the colours, where the caret goes, when
+the keys return) with the field's text afterwards. Tables go to
+`reference/keyboard/<simulator>-ios<version>/<keyboard>/caret-mode-<appearance>/`. `KEYBOARDS=rewrite` measures the
+new keyboard the same way into `misc/caret-mode/` and prints where its summary differs from the iOS one;
+`ONLY=<name prefix>` runs a few experiments, `APPEARANCE=dark` the dark colours. The script holds the settings.
+
 `docs/rewrite-requirements.md` holds the decisions and measured facts the rewritten keyboard follows.
 
 ### Keyboard core
@@ -127,3 +135,20 @@ What only Hayatar has (suggestions) is replayed from its own table, against expe
 ```sh
 KEYBOARD=rewrite SCENARIOS=tool/hayatar_scenarios.tsv REFERENCE=hayatar-only bash tool/record_keyboard_scenarios.sh
 ```
+
+### Which key a tap goes to
+
+```sh
+bash tool/measure_tap_attribution.sh                          # iOS English and iOS Armenian, tracked under reference/
+KEYBOARDS="hayatar rewrite" bash tool/measure_tap_attribution.sh
+perl tool/tap_attribution/boundaries.pl <taps.tsv>            # where the answer changes along each scanned line
+perl tool/tap_attribution/compare_rules.pl <keys.tsv> <taps.tsv> 1 0   # how well simple rules explain a recording
+```
+
+About 37 minutes a keyboard: a scripted tap takes about a second. The app's `-inputStateCaptureTypingReport 1`
+reports each typed change and puts the field back, which is what lets the taps go in batches.
+
+**Restart the simulator before a long recording, and after stopping one midway** (`xcrun simctl shutdown` then
+`boot` on the builder). After many hours and a few interrupted touch sessions it delivered finger lifts seconds
+late, on every keyboard: a 0.7 s hold on delete emptied the field. A stopped driver also leaves its touch session
+open and its last taps still land, on the home screen if the app is gone.

@@ -97,5 +97,6 @@ public struct PlacedKey: Hashable, Sendable {
     public let heldAlternatives: [String]
     public let hint: String?
     public let drawn: KeyRectangle
-    public let touch: KeyRectangle
+    /// The key's share of its row: the drawn key with the gaps around it.
+    public let cell: KeyRectangle
 }

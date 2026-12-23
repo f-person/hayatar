@@ -17,13 +17,18 @@ extension UITextDocumentProxy {
             afterCaret: documentContextAfterInput ?? "")
     }
 
-    func apply(_ edits: [Edit]) {
+    /// `context` is the text the edits were made for.
+    func apply(_ edits: [Edit], in context: DocumentContext) {
+        var context = context
         for edit in edits {
+            defer { context = context.applying([edit]) }
             switch edit {
             case .insert(let text):
                 insertText(text)
             case .deleteBackward(let count):
                 for _ in 0..<count { deleteBackward() }
+            case .moveCaret(let characters):
+                adjustTextPosition(byCharacterOffset: context.utf16Offset(forCaretMoveBy: characters))
             }
         }
     }

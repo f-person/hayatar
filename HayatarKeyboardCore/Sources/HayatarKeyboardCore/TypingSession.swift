@@ -9,7 +9,10 @@ public enum KeyEvent: Hashable, Sendable {
     case alternativeChosen(String)
     /// A suggestion was tapped: it replaces the word it was made for and a space follows.
     case suggestionChosen(Suggestion)
-    case repeatTimerFired
+    /// The finger moved on the key it holds; sent only while `followsFingerTravel`.
+    case dragged(FingerTravel)
+    /// The time asked for by the last outcome's `timerAfter` has passed with no other event.
+    case timerFired
 }
 
 public enum KeyFeedback: Hashable, Sendable {
@@ -20,8 +23,8 @@ public enum KeyFeedback: Hashable, Sendable {
 
 public struct KeyOutcome: Hashable, Sendable {
     public var edits: [Edit] = []
-    /// Seconds until `.repeatTimerFired` is due, while the key stays down.
-    public var repeatAfter: Double?
+    /// Seconds until `.timerFired` is due; any event sent before then calls it off.
+    public var timerAfter: Double?
     public var feedback: KeyFeedback?
     public var switchesToNextKeyboard = false
 }
@@ -44,6 +47,12 @@ public enum TypingTiming {
     public static let characterRepeatsBeforeWords = 20
     public static let wordRepeatInterval = 0.3
     public static let heldAlternativesDelay = 0.4
+    /// With this delay the space bar looks pressed as long as on iOS 27.2 before the keys blank: 0.39 s in recordings of both.
+    public static let caretModeHoldDelay = 0.38
+    /// How long the keys stay blank after a finger that never moved lifts.
+    public static let caretModeStayAfterStillLift = 0.5
+    /// The labels fade out and back in over this long on Core Animation's default curve, the best fit of the recorded fades.
+    public static let caretModeFadeDuration = 0.25
 }
 
 public struct TypingSession: Sendable {
@@ -57,11 +66,16 @@ public struct TypingSession: Sendable {
         case characterDown(String)
         case shiftTapped(at: Double)
         case spaceTyped(at: Double)
+        case spaceDown(since: Double, lastSpaceAt: Double?, travel: FingerTravel)
+        case movingCaret(CaretDrag)
+        /// The finger lifted without having moved; the keys stay blank a moment longer.
+        case caretModeStaying
         case deleteRepeating(count: Int)
     }
 
     private var gesture: Gesture?
-    private var knownContext: DocumentContext
+    /// The text as last read or as the session's own edits left it: enough for an event that arrives many times a second.
+    public private(set) var knownContext: DocumentContext
 
     public init(configuration: TypingConfiguration = TypingConfiguration(), field: FieldTraits, context: DocumentContext) {
         self.configuration = configuration
@@ -75,7 +89,22 @@ public struct TypingSession: Sendable {
     public var state: KeyboardState {
         KeyboardState(
             page: page, shift: shift, keyboardKind: field.keyboardKind, returnKey: field.returnKey,
-            isReturnEnabled: !(field.enablesReturnKeyAutomatically && knownContext.isEmpty))
+            isReturnEnabled: !(field.enablesReturnKeyAutomatically && knownContext.isEmpty), surface: surface)
+    }
+
+    private var surface: KeyboardSurface {
+        switch gesture {
+        case .movingCaret, .caretModeStaying: return .caretTrackpad
+        default: return .keys
+        }
+    }
+
+    /// Whether `.dragged` means anything now: the shell reads the field for every event it sends.
+    public var followsFingerTravel: Bool {
+        switch gesture {
+        case .spaceDown, .movingCaret: return true
+        default: return false
+        }
     }
 
     /// For a change the keyboard did not make: the caret moved, the app replaced the text.
@@ -88,6 +117,15 @@ public struct TypingSession: Sendable {
         var outcome = KeyOutcome()
         var context = context
         let continuedGesture = gesture
+        if case .movingCaret(let drag) = continuedGesture {
+            moveCaret(drag, on: event, at: time, in: &context, &outcome)
+            return outcome
+        }
+        if case .pressed = event, continuedGesture == .caretModeStaying {
+            // Measured on iOS: a finger that comes down while the keys are still blank moves the caret at once and types nothing.
+            gesture = .movingCaret(CaretDrag(from: .zero, at: time))
+            return outcome
+        }
         gesture = nil
         if case .pressed = event, case .characterDown(let character) = continuedGesture {
             apply([.insert(shift.typedText(character, on: page))], to: &context, &outcome)
@@ -129,25 +167,47 @@ public struct TypingSession: Sendable {
             outcome.feedback = .modifier
         case .pressed(.delete):
             apply([.deleteBackward(1)], to: &context, &outcome)
-            outcome.repeatAfter = TypingTiming.deleteRepeatDelay
+            outcome.timerAfter = TypingTiming.deleteRepeatDelay
             outcome.feedback = .delete
             gesture = .deleteRepeating(count: 0)
-        case .repeatTimerFired:
-            guard case .deleteRepeating(let count) = continuedGesture else { break }
-            if count < TypingTiming.characterRepeatsBeforeWords {
-                apply([.deleteBackward(1)], to: &context, &outcome)
-                outcome.repeatAfter = TypingTiming.deleteRepeatInterval
-            } else {
-                apply([.deleteBackward(max(1, context.lengthOfDeletableWordBeforeCaret))], to: &context, &outcome)
-                outcome.repeatAfter = TypingTiming.wordRepeatInterval
+        case .timerFired:
+            switch continuedGesture {
+            case .deleteRepeating(let count):
+                if count < TypingTiming.characterRepeatsBeforeWords {
+                    apply([.deleteBackward(1)], to: &context, &outcome)
+                    outcome.timerAfter = TypingTiming.deleteRepeatInterval
+                } else {
+                    apply([.deleteBackward(max(1, context.lengthOfDeletableWordBeforeCaret))], to: &context, &outcome)
+                    outcome.timerAfter = TypingTiming.wordRepeatInterval
+                }
+                outcome.feedback = .delete
+                gesture = .deleteRepeating(count: count + 1)
+            case .spaceDown(_, _, let travel):
+                if travel.length <= CaretModeMetrics.travelAllowedBeforeStart {
+                    gesture = .movingCaret(CaretDrag(from: travel, at: time))
+                } else {
+                    gesture = continuedGesture
+                }
+            default:
+                break
             }
-            outcome.feedback = .delete
-            gesture = .deleteRepeating(count: count + 1)
         case .pressed(.space):
-            if case .spaceTyped = continuedGesture { gesture = continuedGesture }
+            var lastSpaceAt: Double?
+            if case .spaceTyped(let last) = continuedGesture { lastSpaceAt = last }
+            gesture = .spaceDown(since: time, lastSpaceAt: lastSpaceAt, travel: .zero)
+            outcome.timerAfter = TypingTiming.caretModeHoldDelay
             outcome.feedback = .input
+        case .dragged(let travel):
+            gesture = continuedGesture
+            guard case .spaceDown(let since, let lastSpaceAt, _) = continuedGesture else { break }
+            gesture = .spaceDown(since: since, lastSpaceAt: lastSpaceAt, travel: travel)
+            if time < since + TypingTiming.caretModeHoldDelay {
+                outcome.timerAfter = since + TypingTiming.caretModeHoldDelay - time
+            }
         case .released(.space):
-            if case .spaceTyped(let last) = continuedGesture, time - last <= TypingTiming.sentenceEndDoubleTapInterval,
+            var lastSpaceAt: Double?
+            if case .spaceDown(_, let last, _) = continuedGesture { lastSpaceAt = last }
+            if let last = lastSpaceAt, time - last <= TypingTiming.sentenceEndDoubleTapInterval,
                endsSentenceOnSecondSpace(context) {
                 apply([.deleteBackward(1), .insert(configuration.sentenceEnd)], to: &context, &outcome)
             } else {
@@ -167,6 +227,30 @@ public struct TypingSession: Sendable {
             break
         }
         return outcome
+    }
+
+    /// While the finger moves the caret every key is blank: only that finger's travel and its lift count.
+    private mutating func moveCaret(
+        _ drag: CaretDrag, on event: KeyEvent, at time: Double, in context: inout DocumentContext, _ outcome: inout KeyOutcome
+    ) {
+        switch event {
+        case .dragged(let travel):
+            var drag = drag
+            let characters = drag.charactersToMove(for: travel, at: time)
+            gesture = .movingCaret(drag)
+            if characters != 0 {
+                apply([.moveCaret(by: characters)], to: &context, &outcome)
+            }
+        case .released, .cancelled:
+            if drag.returnsTheKeysAtOnce {
+                gesture = nil
+            } else {
+                gesture = .caretModeStaying
+                outcome.timerAfter = TypingTiming.caretModeStayAfterStillLift
+            }
+        case .pressed, .slidOnto, .alternativeChosen, .suggestionChosen, .timerFired:
+            break
+        }
     }
 
     private mutating func apply(_ edits: [Edit], to context: inout DocumentContext, _ outcome: inout KeyOutcome) {

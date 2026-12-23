@@ -1,0 +1,53 @@
+experiment	kind	text	pressed_at	pressed_look_for	labels_fade_after	fade_out_half	fade_out	blank_for	fade_in	key_face_blank	background_blank	key_face_rest	caret_x_start	caret_x_furthest	caret_x_end	caret_y_start	caret_y_furthest	caret_y_end	caret_moves_from	caret_moves_until
+holdStill	video	First paragraph.\n\n...	3.390	0.385	0.407	0.047	0.137	1.998	0.158	#F2F3F8	#E1E3E7	#FFFFFF	160.67	160.67	160.67	258.00	258.00	258.00		
+holdStillColours	still	#F2F2F7								#F2F2F7	#E2E3E8	#FFFFFF								
+holdStillColoursBlueReturn	still	#F2F2F7								#F2F2F7	#E2E3E8	#FFFFFF								
+holdStillColoursDarkField	still	#4A4A4A								#4A4A4A	#373737	#575757								
+holdTimes	video	Hello world վ վ վվվ	3.363	0.373	9.990	0.045	0.137	0.382	0.155	#F2F3F8	#E1E3E7	#FFFFFF	148.67	148.67	149.00	218.00	218.00	218.33		
+swipeFromPress50ptIn1s	video	Hello world վ	3.368	1.103								#FFFFFF								
+swipeFromPress60ptIn1s	video	Hello world վ	3.395	1.102								#FFFFFF								
+swipeFromPress70ptIn1s	video	Hello world վ	3.417	1.090								#FFFFFF								
+swipeFromPress80ptIn1s	video	Hello world վ	3.415	1.105								#FFFFFF								
+swipeFromPress90ptIn1s	video	Hello world վ	3.338	1.103								#FFFFFF								
+swipeFromPress100ptIn1s	video	Hello world վ	3.392	1.100								#FFFFFF								
+swipeFromPress40ptIn2s	video	Hello wվorld	3.357	0.400	0.400	0.080	0.202	1.482	0.163	#F2F3F8	#E1E3E7	#FFFFFF	106.67	73.33	77.33	218.00	218.00	218.00	0.467	2.062
+swipeFromPress60ptIn0.3s	video	Hello world վ	3.417	0.405								#FFFFFF								
+dragLeft60ptIn2s	video	First paragraph.\n\n...	3.432	0.395	0.428	0.052	0.132	2.075	0.172	#F2F3F8	#E1E3E7	#FFFFFF	160.67	100.00	101.33	258.00	258.00	258.00	0.665	2.613
+dragLeft60ptIn1s	video	First paragraph.\n\n...	3.372	0.387	0.412	0.053	0.147	1.088	0.165	#F2F3F8	#E1E3E7	#FFFFFF	160.67	98.00	107.33	258.00	258.00	258.00	0.630	1.615
+dragLeft60ptIn0.67s	video	First paragraph.\n\n...	3.417	0.382	0.405	0.050	0.132	0.792	0.152	#F2F2F6	#E1E3E7	#FFFFFF	160.67	99.33	101.33	258.00	258.00	258.00	0.645	1.328
+dragLeft60ptIn0.5s	video	First paragraph.\n\n...	3.412	0.382	0.393	0.058	0.140	1.125	0.158	#F2F3F8	#E1E3E7	#FFFFFF	160.67	90.33	92.67	258.00	258.00	258.33	0.607	1.248
+dragLeft60ptIn0.33s	video	First paragraph.\n\n...	3.390	0.390	0.402	0.050	0.157	0.925	0.158	#F2F3F8	#E1E3E7	#FFFFFF	160.67	68.00	68.00	258.00	258.00	258.00	0.645	1.102
+dragLeft60ptIn0.25s	video	First paragraph.\n\n...	3.412	0.388	0.410	0.058	0.153	0.850	0.160	#F2F3F8	#E1E3E7	#FFFFFF	160.67	58.67	58.67	258.00	258.00	258.33	0.660	0.958
+dragLeft60ptIn0.15s	video	First paragraph.\n\n...	3.422	0.380	0.403	0.047	0.135	0.777	0.160	#F2F3F8	#E1E3E7	#FFFFFF	160.67	48.00	48.67	258.00	258.00	258.33	0.630	0.735
+dragLeft60ptIn0.08s	video	First paragraph.\n\n...	3.353	0.377	0.430	0.015	0.103	0.720	0.175	#F2F3F8	#E1E3E7	#FFFFFF	160.67	17.33	20.33	258.00	258.00	258.33	0.620	0.780
+dragLeft100ptIn2s	video	First paragraph.\n\n...	3.427	0.388	0.417	0.050	0.143	2.082	0.155	#F3F5F9	#E1E3E7	#FFFFFF	160.67	57.67	58.67	258.00	258.00	258.00	0.655	2.642
+dragLeft120ptIn4s	video	First paragraph.\n\n...	3.392	0.382	0.398	0.048	0.132	4.102	0.180	#F2F2F6	#E1E3E7	#FFFFFF	160.67	38.67	39.33	258.00	258.00	258.00	0.658	4.612
+dragLeft30ptIn0.25s	video	First paragraph.\n\n...	3.362	0.372	0.387	0.067	0.148	0.868	0.173	#F2F3F8	#E1E3E7	#FFFFFF	160.67	123.33	126.00	258.00	258.00	258.33	0.620	1.372
+dragLeftPastLineStart	video	First paragraph.\n\n...	3.373	0.388	0.398	0.063	0.155	7.483	0.132	#F2F3F8	#E1E3E7	#FFFFFF	160.67	16.00	20.00	258.00	258.00	258.00	1.818	8.037
+dragRightPastTextEnd	video	First paragraph.\n\n...	3.403	0.362	0.383	0.043	0.147	1.095	0.168	#F2F3F8	#E1E3E7	#FFFFFF	160.67	261.33	160.67	258.00	258.00	258.00	0.612	1.625
+dragUp60pt	video	First paragraph.\n\n...	3.267	0.395	0.418	0.057	0.133	1.595	0.168	#F3F5F9	#E1E3E7	#FFFFFF	160.67	158.00	140.67	258.00	212.00	214.00	0.705	2.138
+dragUpOutOfKeyboard	video	First paragraph.\n\n...	3.385	0.388	0.397	0.057	0.157	2.097	0.172	#F2F3F8	#E1E3E7	#FFFFFF	160.67	156.67	140.67	258.00	212.00	214.00	0.647	2.650
+dragDiagonalInTextField	video	Helloվ world	3.418	0.398	0.398	0.058	0.150	1.113	0.163	#F2F3F8	#E1E3E7	#FFFFFF	107.33	52.67	60.67	218.00	216.33	218.00	0.662	1.635
+dragThenTapSoon	video	Hello wվorld	3.367	0.407	0.407	0.030	0.138	0.615	0.190	#F2F2F6	#E1E3E7	#FFFFFF	107.33	63.33	87.67	218.00	218.00	218.00	0.695	1.160
+holdThenTapSoon	video	Hello worldվ	3.398	0.417	0.417	0.055	0.137	1.112	0.162	#F2F3F8	#E1E3E7	#FFFFFF	107.33	107.33	107.33	218.00	218.00	218.00		
+holdThenSwipeSoon	video	Helվlo world	3.388	0.395	0.395	0.060	0.145	2.602	0.163	#F2F3F8	#E1E3E7	#FFFFFF	107.33	46.00	47.67	218.00	218.00	218.00	1.083	3.120
+dragWithWordSelected	video	Hվello world again	3.397	0.388	0.408	0.047	0.135	1.095	0.162	#F2F3F8	#E1E3E7	#FFFFFF	65.33	34.67	34.67	218.00	218.00	218.00	0.680	1.393
+dragAcrossEmoji	video	Nice 👍🏽վ	3.395	0.398	0.398	0.073	0.157	1.603	0.157	#F2F3F8	#E1E3E7	#FFFFFF	84.00	72.00	84.00	218.00	218.00	218.33	0.687	1.720
+slideOffSpaceIn0.25s	video	Hello world 	3.367	0.128								#FFFFFF								
+slideOffSpaceIn1s	video	Hello world 	3.388	0.468								#FFFFFF								
+swipeFromPress100ptIn2s	video	ՎHello world	3.380	0.390	0.390	0.088	0.143	1.562	0.068	#F2F3F8	#E1E3E7	#FFFFFF	107.33	23.00	23.33	218.00	218.00	218.00	0.410	1.895
+swipeInTextView100ptIn2s	video	First paragraph.\n\n...	3.377	0.395	0.413	0.068	0.148	1.542	0.167	#F2F3F8	#E1E3E7	#FFFFFF	159.33	73.33	78.00	258.00	258.00	258.00	0.427	2.075
+swipeInTextView50ptIn1s	video	First paragraph.\n\n...	3.402	1.110								#FFFFFF								
+dragLeft1ptIn0.3s	video	First paragraph.\n\n...	3.407	0.388	0.398	0.062	0.147	0.918	0.153	#F2F3F8	#E1E3E7	#FFFFFF	160.67	160.00	161.00	258.00	258.00	258.33		
+dragLeft3ptIn0.3s	video	First paragraph.\n\n...	3.377	0.392	0.415	0.042	0.140	0.940	0.163	#F2F3F8	#E1E3E7	#FFFFFF	160.67	158.00	160.67	258.00	258.00	258.33	0.753	0.950
+holdInArmenianText	video	Բարվի լույ	3.455	0.403	0.403	0.040	0.155	2.208	0.182	#F2F2F6	#E1E3E7	#FFFFFF	95.33	55.00	57.67	198.00	198.00	198.00	0.707	2.767
+dragFromPress20ptIn1s	video	Hello worlվd	3.423	0.382	0.382	0.105	0.177	0.988	0.160	#F2F3F8	#E1E3E7	#FFFFFF	106.67	95.33	97.33	218.00	218.00	218.00	0.408	1.518
+dragFromPress25ptIn1s	video	Hello worվld	3.387	0.397	0.407	0.070	0.152	1.002	0.157	#F2F3F8	#E1E3E7	#FFFFFF	107.33	93.33	94.00	218.00	218.00	218.00	0.432	0.855
+dragFromPress30ptIn1s	video	Hello worվld	3.413	0.423	0.423	0.035	0.140	0.495	0.150	#F2F2F6	#E1E3E7	#FFFFFF	107.33	90.67	93.67	218.00	218.00	218.00	0.447	1.058
+dragFromPress35ptIn1s	video	Hello woվrld	3.417	0.403	0.403	0.040	0.040	0.058	1.123	#DFE0E7	#E1E3E7	#FFFFFF	107.33	103.33	86.00	218.00	218.00	218.00	0.443	0.502
+dragFromPress40ptIn1s	video	Hello woվrld	3.387	0.408	0.408	0.087	0.148	0.603	0.517	#F2F2F6	#E1E3E7	#FFFFFF	106.67	84.00	87.33	218.00	218.00	218.00	0.433	1.160
+dragFromPress45ptIn1s	video	Hello wվorld	3.400	0.405	0.405	0.093	0.118	0.922	0.165	#F2F3F8	#E1E3E7	#FFFFFF	105.33	78.00	77.67	218.00	218.00	218.00	0.498	1.428
+dragFromPress50ptIn1s	video	Hello world վ	3.357	1.063								#FFFFFF								
+dragLeft12ptIn1s	video	First paragraph.\n\n...	3.423	0.383	0.405	0.060	0.145	1.682	0.157	#F2F3F8	#E1E3E7	#FFFFFF	160.67	148.67	151.33	258.00	258.00	258.33	0.752	1.800
+dragLeft20ptIn1s	video	First paragraph.\n\n...	3.442	0.373	0.388	0.060	0.150	1.192	0.162	#F2F3F8	#E1E3E7	#FFFFFF	160.67	140.67	141.33	258.00	258.00	258.00	0.730	1.708
+dragLeft30ptIn1s	video	First paragraph.\n\n...	3.418	0.385	0.397	0.058	0.147	1.230	0.168	#F2F3F8	#E1E3E7	#FFFFFF	160.67	130.67	132.00	258.00	258.00	258.00	0.698	1.750

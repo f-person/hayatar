@@ -9,6 +9,10 @@ import SwiftUI
 
 @main
 struct hayatarApp: App {
+    init() {
+        InputStateCaptureRequest.applySuggestionsLaunchArgument()
+    }
+
     var body: some Scene {
         WindowGroup {
             if let captureRequest = InputStateCaptureRequest.fromLaunchArguments {

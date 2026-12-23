@@ -16,6 +16,7 @@ final class KeyboardView: UIView {
     private let artwork = KeyArtwork()
 
     private var activeTouch: UITouch?
+    private var activeTouchStart = CGPoint.zero
     private var activeKeyID: KeyID?
     private var holdTimer: Timer?
     private let preview = KeyPreview()
@@ -24,7 +25,8 @@ final class KeyboardView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         isMultipleTouchEnabled = true
-        backgroundColor = .clear
+        // iOS does not deliver touches on fully transparent parts of a keyboard extension, such as the gaps between keys.
+        backgroundColor = UIColor(white: 1, alpha: 0.001)
         layer.addSublayer(preview.layer)
     }
 
@@ -33,6 +35,7 @@ final class KeyboardView: UIView {
     func show(_ newLayout: KeyboardLayout, palette newPalette: KeyboardPalette, cornerRadius newCornerRadius: Double) {
         withoutAnimation {
             let looksChanged = newPalette != palette || CGFloat(newCornerRadius) != cornerRadius
+            let fadeDuration = layout.flatMap { $0.surface != newLayout.surface ? TypingTiming.caretModeFadeDuration : nil }
             palette = newPalette
             cornerRadius = CGFloat(newCornerRadius)
             var unusedLayers = keyLayers
@@ -46,8 +49,10 @@ final class KeyboardView: UIView {
                     keyLayers[key.id] = keyLayer
                     layer.addSublayer(keyLayer)
                 }
-                if keyLayer.key != key || looksChanged {
-                    keyLayer.show(key, isPressed: false, palette: palette, cornerRadius: cornerRadius, artwork: artwork)
+                if keyLayer.key != key || looksChanged || fadeDuration != nil {
+                    keyLayer.show(
+                        key, isPressed: false, on: newLayout.surface, palette: palette, cornerRadius: cornerRadius, artwork: artwork,
+                        fadingOver: fadeDuration)
                 }
             }
             for (id, unused) in unusedLayers {
@@ -76,11 +81,13 @@ final class KeyboardView: UIView {
     // MARK: Touches
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let touch = touches.first, let key = key(under: touch) else { return }
+        let isMovingCaret = showsCaretTrackpad && activeTouch != nil
+        guard !isMovingCaret, let touch = touches.first, let key = key(under: touch) else { return }
         if activeTouch != nil {
             finishContact(at: touch.timestamp)
         }
         activeTouch = touch
+        activeTouchStart = touch.location(in: self)
         startContact(with: key, sending: .pressed(key.role), at: touch.timestamp)
     }
 
@@ -90,8 +97,14 @@ final class KeyboardView: UIView {
             alternatives.select(atX: touch.location(in: self).x)
             return
         }
+        let sendsTravel = showsCaretTrackpad || key(under: touch)?.id == activeKeyID
+        guard !sendsTravel else {
+            let point = touch.location(in: self)
+            let travel = FingerTravel(x: Double(point.x - activeTouchStart.x), y: Double(point.y - activeTouchStart.y))
+            delegate?.keyboardView(self, send: .dragged(travel), at: touch.timestamp)
+            return
+        }
         let key = key(under: touch)
-        guard key?.id != activeKeyID else { return }
         endContact()
         activeTouch = touch
         if let key {
@@ -112,6 +125,8 @@ final class KeyboardView: UIView {
         delegate?.keyboardView(self, send: .cancelled, at: touch.timestamp)
     }
 
+    private var showsCaretTrackpad: Bool { layout?.surface == .caretTrackpad }
+
     private func key(under touch: UITouch) -> PlacedKey? {
         let point = touch.location(in: self)
         return layout?.key(atX: Double(point.x), y: Double(point.y))
@@ -119,7 +134,7 @@ final class KeyboardView: UIView {
 
     private func startContact(with key: PlacedKey, sending event: KeyEvent, at time: TimeInterval) {
         activeKeyID = key.id
-        if !key.heldAlternatives.isEmpty {
+        if !key.heldAlternatives.isEmpty, !showsCaretTrackpad {
             holdTimer = Timer.scheduledTimer(withTimeInterval: TypingTiming.heldAlternativesDelay, repeats: false) { [weak self] _ in
                 self?.showAlternatives()
             }
@@ -146,12 +161,13 @@ final class KeyboardView: UIView {
 
     private func refreshPressedLook() {
         withoutAnimation {
-            if let shownPressedKeyID, shownPressedKeyID != activeKeyID,
+            let pressedKeyID = showsCaretTrackpad ? nil : activeKeyID
+            if let shownPressedKeyID, shownPressedKeyID != pressedKeyID, !showsCaretTrackpad,
                let key = layout?.key(shownPressedKeyID), let keyLayer = keyLayers[shownPressedKeyID] {
-                keyLayer.show(key, isPressed: false, palette: palette, cornerRadius: cornerRadius, artwork: artwork)
+                keyLayer.show(key, isPressed: false, on: .keys, palette: palette, cornerRadius: cornerRadius, artwork: artwork)
             }
-            shownPressedKeyID = activeKeyID
-            guard let activeKeyID, let key = layout?.key(activeKeyID), alternatives == nil else {
+            shownPressedKeyID = pressedKeyID
+            guard let activeKeyID = pressedKeyID, let key = layout?.key(activeKeyID), alternatives == nil else {
                 preview.hide()
                 return
             }
@@ -159,7 +175,7 @@ final class KeyboardView: UIView {
                 preview.show(key, in: bounds, palette: palette, artwork: artwork)
             } else {
                 preview.hide()
-                keyLayers[activeKeyID]?.show(key, isPressed: true, palette: palette, cornerRadius: cornerRadius, artwork: artwork)
+                keyLayers[activeKeyID]?.show(key, isPressed: true, on: .keys, palette: palette, cornerRadius: cornerRadius, artwork: artwork)
             }
         }
     }
@@ -220,7 +236,7 @@ private final class KeyLayer: CALayer {
     override init() {
         super.init()
         addSublayer(glyphLayer)
-        hintLayer.opacity = 0.55
+        hintLayer.opacity = Self.hintOpacity
         addSublayer(hintLayer)
     }
 
@@ -228,7 +244,11 @@ private final class KeyLayer: CALayer {
 
     required init?(coder: NSCoder) { fatalError("built in code") }
 
-    func show(_ key: PlacedKey, isPressed: Bool, palette: KeyboardPalette, cornerRadius newCornerRadius: CGFloat, artwork: KeyArtwork) {
+    /// Call with layer actions switched off; `fadingOver` animates the change between keys and the blank trackpad alone.
+    func show(
+        _ key: PlacedKey, isPressed: Bool, on surface: KeyboardSurface, palette: KeyboardPalette,
+        cornerRadius newCornerRadius: CGFloat, artwork: KeyArtwork, fadingOver fadeDuration: Double? = nil
+    ) {
         self.key = key
         frame = key.drawn.cgRect
         cornerRadius = newCornerRadius
@@ -239,14 +259,42 @@ private final class KeyLayer: CALayer {
         case (.accent, false): (faceColor, glyphColor) = (palette.disabledAccentFace, palette.accentGlyph)
         case (.standard, _): (faceColor, glyphColor) = (isPressed ? palette.pressedFace : palette.keyFace, palette.glyph)
         }
-        backgroundColor = UIColor(rgb: faceColor).cgColor
-        opacity = isPressed && key.style == .accent ? 0.7 : 1
         glyphLayer.show(artwork.picture(of: key.face, rgb: glyphColor, placement: .key(height: key.drawn.height)))
         glyphLayer.position = CGPoint(x: bounds.midX, y: bounds.midY)
-        glyphLayer.opacity = key.isEnabled ? 1 : 0.5
         hintLayer.show(key.hint.flatMap { artwork.picture(of: .text($0), rgb: glyphColor, placement: .hint) })
         hintLayer.position = CGPoint(x: bounds.maxX - 3 - hintLayer.bounds.width / 2, y: 1 + hintLayer.bounds.height / 2)
+
+        let isBlank = surface == .caretTrackpad
+        let showLook = { [self] in
+            backgroundColor = UIColor(rgb: isBlank ? palette.trackpadKeyFace : faceColor).cgColor
+            opacity = isPressed && key.style == .accent ? 0.7 : 1
+            glyphLayer.opacity = isBlank ? 0 : key.isEnabled ? 1 : 0.5
+            hintLayer.opacity = isBlank ? 0 : Self.hintOpacity
+        }
+        guard let fadeDuration else {
+            // A fade still running would hold back a look set now, such as a key pressed while the labels return.
+            [self, glyphLayer, hintLayer].forEach { $0.removeAllAnimations() }
+            showLook()
+            return
+        }
+        let pacing = CAMediaTimingFunction(name: .default)
+        CATransaction.begin()
+        CATransaction.setDisableActions(false)
+        CATransaction.setAnimationDuration(fadeDuration)
+        CATransaction.setAnimationTimingFunction(pacing)
+        showLook()
+        if isBlank {
+            // iOS drops the space bar's pressed look at once, then fades every key together.
+            let fadeFromRest = CABasicAnimation(keyPath: "backgroundColor")
+            fadeFromRest.fromValue = UIColor(rgb: faceColor).cgColor
+            fadeFromRest.duration = fadeDuration
+            fadeFromRest.timingFunction = pacing
+            add(fadeFromRest, forKey: "backgroundColor")
+        }
+        CATransaction.commit()
     }
+
+    private static let hintOpacity: Float = 0.55
 }
 
 /// The enlarged copy of a letter above the finger that presses it.

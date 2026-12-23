@@ -39,10 +39,10 @@ final class HayatarLayoutTests: XCTestCase {
                 let layout = KeyboardLayout(request(letterLayout, page: page))
                 XCTAssertEqual(Set(layout.keys.map(\.id)).count, layout.keys.count)
                 for row in rows(layout) {
-                    XCTAssertEqual(row.first!.touch.x, 0)
-                    XCTAssertEqual(row.last!.touch.maxX, 402)
+                    XCTAssertEqual(layout.key(atX: 0, y: row[0].cell.y + 27)?.id, row.first!.id)
+                    XCTAssertEqual(layout.key(atX: 401.9, y: row[0].cell.y + 27)?.id, row.last!.id)
                     for (left, right) in zip(row, row.dropFirst()) {
-                        XCTAssertEqual(left.touch.maxX, right.touch.x, accuracy: 0.001, "\(letterLayout) \(page)")
+                        XCTAssertLessThanOrEqual(left.cell.maxX, right.cell.x + 0.001, "\(letterLayout) \(page)")
                         XCTAssertGreaterThanOrEqual(right.drawn.x - left.drawn.maxX, 6 - pixelTolerance, "\(letterLayout) \(page)")
                     }
                     for key in row {
@@ -63,11 +63,11 @@ final class HayatarLayoutTests: XCTestCase {
 
     func testATouchOutsideTheRowsFindsNoKey() {
         let layout = KeyboardLayout(request())
-        XCTAssertNil(layout.key(atX: 200, y: 50.9))
+        XCTAssertNil(layout.key(atX: 200, y: 51 - TapAttribution.reachAboveTopRow - 0.1))
         XCTAssertEqual(layout.key(atX: 200, y: 51)?.id.row, 0)
         XCTAssertEqual(layout.key(atX: 0, y: layout.height - 0.1)?.role, .pageSwitch(.numbers))
         XCTAssertNil(layout.key(atX: 200, y: layout.height))
-        XCTAssertNil(layout.key(atX: 402, y: 100))
+        XCTAssertEqual(layout.key(atX: 402, y: 70)?.id, layout.keys[9].id)
     }
 
     func testShiftShowsCapitalsAndItsOwnSymbol() {
@@ -121,7 +121,7 @@ final class HayatarLayoutTests: XCTestCase {
         request.metrics = .phonePortrait.withoutSuggestions
         let layout = KeyboardLayout(request)
         XCTAssertEqual(layout.height, 24 + 5 * 54)
-        XCTAssertEqual(layout.keys[0].touch.y, 24)
+        XCTAssertEqual(layout.keys[0].cell.y, 24)
     }
 
     func testLandscapeKeepsTheSidesClear() {
@@ -131,7 +131,7 @@ final class HayatarLayoutTests: XCTestCase {
         request.metrics = .phoneLandscape
         let layout = KeyboardLayout(request)
         XCTAssertEqual(layout.keys[0].drawn.x, 79, accuracy: pixelTolerance)
-        XCTAssertEqual(layout.keys[0].touch.x, 0)
+        XCTAssertEqual(layout.key(atX: 0, y: 49 + 20)?.id, layout.keys[0].id)
         XCTAssertEqual(layout.height, 49 + 5 * 40)
     }
 

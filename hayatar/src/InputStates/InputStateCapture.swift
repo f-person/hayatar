@@ -1,15 +1,25 @@
 import SwiftUI
 import UIKit
+import SharedDefaults
 
 /// A launch with `-inputStateCaptureKeyboard <english|armenian>` (the language to ask iOS for), optionally narrowed by
 /// `-inputStateCaptureOnly <id>` to the state with that id, or to the states whose id starts with it, and turned
 /// on its side by `-inputStateCaptureOrientation landscape`. `-inputStateCaptureBackdrop <RRGGBB>` fills the screen
-/// behind the keyboard with a colour, to show how much of it the keyboard lets through.
+/// behind the keyboard with a colour, to show how much of it the keyboard lets through. With
+/// `-inputStateCaptureTypingReport 1` every change typed into the field is reported and the field is put back as
+/// the state has it, so a script can tap many keys in a row and read what each tap typed.
 struct InputStateCaptureRequest {
     let keyboard: InputStateKeyboard
     let states: [InputState]
     let isLandscape: Bool
     let backdrop: Color?
+    let reportsTyping: Bool
+
+    /// Lets a script switch the keyboard's suggestions before a run: `-inputStateCaptureSuggestions on|off`.
+    static func applySuggestionsLaunchArgument() {
+        guard let choice = UserDefaults.standard.string(forKey: "inputStateCaptureSuggestions") else { return }
+        SharedDefaults(canAccessCloud: false).enableSuggestions.value = choice == "on"
+    }
 
     static var fromLaunchArguments: InputStateCaptureRequest? {
         let arguments = UserDefaults.standard
@@ -23,7 +33,8 @@ struct InputStateCaptureRequest {
             isLandscape: arguments.string(forKey: "inputStateCaptureOrientation") == "landscape",
             backdrop: arguments.string(forKey: "inputStateCaptureBackdrop").flatMap { UInt32($0, radix: 16) }.map { rgb in
                 Color(red: Double(rgb >> 16 & 0xFF) / 255, green: Double(rgb >> 8 & 0xFF) / 255, blue: Double(rgb & 0xFF) / 255)
-            }
+            },
+            reportsTyping: arguments.bool(forKey: "inputStateCaptureTypingReport")
         )
     }
 }
@@ -33,6 +44,7 @@ private enum CaptureLine {
     case screen(CGRect)
     case state(InputState)
     case ready(InputState.ID, keyboardFrame: CGRect?)
+    case typed(String)
     case finished
     case error(String)
 
@@ -45,6 +57,10 @@ private enum CaptureLine {
                     state.host.name, state.traits.summary(separator: "; "), state.document.summary]
         case .ready(let id, let keyboardFrame):
             return ["ready", id.rawValue, keyboardFrame.map { "\(Int($0.minY))" } ?? "", keyboardFrame.map { "\(Int($0.height))" } ?? ""]
+        case .typed(let text):
+            let escaped = text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\n", with: "\\n")
+                .replacingOccurrences(of: "\t", with: "\\t")
+            return ["typed", escaped]
         case .finished:
             return ["finished"]
         case .error(let message):
@@ -64,6 +80,7 @@ final class InputStateCaptureSession: ObservableObject {
 
     private let states: [InputState]
     private let isLandscape: Bool
+    private let reportsTyping: Bool
     private var pendingStates: ArraySlice<InputState>
     private var keyboardFrame = CGRect.zero
     private var generation = 0
@@ -80,6 +97,7 @@ final class InputStateCaptureSession: ObservableObject {
         keyboard = request.keyboard
         states = request.states
         isLandscape = request.isLandscape
+        reportsTyping = request.reportsTyping
         pendingStates = request.states[...]
     }
 
@@ -103,6 +121,13 @@ final class InputStateCaptureSession: ObservableObject {
                 self?.advance()
             },
         ]
+        if reportsTyping {
+            for name in [UITextView.textDidChangeNotification, UITextField.textDidChangeNotification] {
+                observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
+                    self?.reportTypingAndRestore(notification.object)
+                })
+            }
+        }
         CFNotificationCenterAddObserver(
             CFNotificationCenterGetDarwinNotifyCenter(), nil,
             { _, _, _, _, _ in NotificationCenter.default.post(name: InputStateCaptureSession.advanceRelay, object: nil) },
@@ -165,6 +190,22 @@ final class InputStateCaptureSession: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
             guard let self, self.generation == scheduledGeneration else { return }
             action(self)
+        }
+    }
+
+    private var isRestoringField = false
+
+    private func reportTypingAndRestore(_ field: Any?) {
+        // Putting the text back counts as a change of its own.
+        guard !isRestoringField, let field = field as? UITextInput, let document = presentedState?.document,
+              let wholeText = field.textRange(from: field.beginningOfDocument, to: field.endOfDocument) else { return }
+        emit(.typed(field.text(in: wholeText) ?? ""))
+        isRestoringField = true
+        defer { isRestoringField = false }
+        field.replace(wholeText, withText: document.beforeCaret + document.selected + document.afterCaret)
+        if let selectionStart = field.position(from: field.beginningOfDocument, offset: document.beforeCaret.utf16.count),
+           let selectionEnd = field.position(from: selectionStart, offset: document.selected.utf16.count) {
+            field.selectedTextRange = field.textRange(from: selectionStart, to: selectionEnd)
         }
     }
 

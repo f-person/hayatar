@@ -3,6 +3,8 @@ public enum Edit: Hashable, Sendable {
     case insert(String)
     /// Each step removes the selection when there is one, else one character before the caret.
     case deleteBackward(Int)
+    /// Characters towards the end of the text, negative towards its start, counted from the start of a selection.
+    case moveCaret(by: Int)
 }
 
 public struct DocumentContext: Hashable, Sendable {
@@ -34,9 +36,37 @@ public struct DocumentContext: Hashable, Sendable {
                         result.beforeCaret.removeLast()
                     }
                 }
+            case .moveCaret(let characters):
+                result.moveCaret(by: characters)
             }
         }
         return result
+    }
+
+    /// The known text a caret move crosses, counted from the start of a selection.
+    private func textCrossed(byCaretMove characters: Int) -> Substring {
+        characters < 0 ? beforeCaret.suffix(-characters) : (selected + afterCaret).prefix(characters)
+    }
+
+    private mutating func moveCaret(by characters: Int) {
+        let crossed = String(textCrossed(byCaretMove: characters))
+        afterCaret = selected + afterCaret
+        selected = ""
+        if characters < 0 {
+            beforeCaret.removeLast(crossed.count)
+            afterCaret = crossed + afterCaret
+        } else {
+            afterCaret.removeFirst(crossed.count)
+            beforeCaret += crossed
+        }
+    }
+
+    /// The same move as a text field counts it: in UTF-16 units from the end of a selection; characters outside the
+    /// known text count as one unit each.
+    public func utf16Offset(forCaretMoveBy characters: Int) -> Int {
+        let crossed = textCrossed(byCaretMove: characters)
+        let units = crossed.utf16.count + (abs(characters) - crossed.count)
+        return (characters < 0 ? -units : units) - selected.utf16.count
     }
 
     /// A text field that deletes a selected word between two spaces takes one of the spaces with it.

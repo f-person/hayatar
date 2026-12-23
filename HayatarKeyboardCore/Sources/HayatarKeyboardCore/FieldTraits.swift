@@ -51,13 +51,18 @@ public struct KeyboardState: Hashable, Sendable {
     public var keyboardKind: FieldKeyboardKind
     public var returnKey: ReturnKeyKind
     public var isReturnEnabled: Bool
+    public var surface: KeyboardSurface
 
-    public init(page: KeyboardPage, shift: ShiftState, keyboardKind: FieldKeyboardKind, returnKey: ReturnKeyKind, isReturnEnabled: Bool) {
+    public init(
+        page: KeyboardPage, shift: ShiftState, keyboardKind: FieldKeyboardKind, returnKey: ReturnKeyKind, isReturnEnabled: Bool,
+        surface: KeyboardSurface = .keys
+    ) {
         self.page = page
         self.shift = shift
         self.keyboardKind = keyboardKind
         self.returnKey = returnKey
         self.isReturnEnabled = isReturnEnabled
+        self.surface = surface
     }
 }
 

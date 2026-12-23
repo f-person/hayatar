@@ -1,0 +1,9 @@
+experiment	kind	text	pressed_at	pressed_look_for	labels_fade_after	fade_out_half	fade_out	blank_for	fade_in	key_face_blank	background_blank	key_face_rest	caret_x_start	caret_x_furthest	caret_x_end	caret_y_start	caret_y_furthest	caret_y_end	caret_moves_from	caret_moves_until
+holdStill	video	First paragraph.\n\n...	3.372	0.397	0.407	0.043	0.137	7.132	0.165	#F2F3F8	#E1E3E7	#FFFFFF	160.67	160.67	160.67	258.00	258.00	258.00		
+holdStillColours	still	#F2F2F7								#F2F2F7	#E2E3E8	#FFFFFF								
+holdStillColoursBlueReturn	still	#F2F2F7								#F2F2F7	#E2E3E8	#FFFFFF								
+holdStillColoursDarkField	still	#4A4A4A								#4A4A4A	#373737	#575757								
+holdTimes	video	Hello worldvvvvview	3.372	0.390	0.390	0.072	0.155	0.907	0.157	#F2F3F8	#E1E3E7	#FFFFFF	107.33	107.33	107.33	218.00	218.00	218.00		
+dragLeft60ptIn2s	video	First paragraph.\n\n...	3.402	0.387	0.405	0.048	0.137	7.673	0.168	#F2F2F6	#E1E3E7	#FFFFFF	160.67	100.00	101.33	258.00	258.00	258.00	1.938	8.053
+holdThenTapSoon	video	Hello worldv	3.358	0.388	0.388	0.075	0.160	2.730	0.157	#F2F3F8	#E1E3E7	#FFFFFF	107.33	107.33	107.33	218.00	218.00	218.00		
+holdThenSwipeSoon	video	Helvlo world	3.392	0.393	0.393	0.072	0.158	8.335	0.152	#F2F3F8	#E1E3E7	#FFFFFF	107.33	46.00	47.67	218.00	218.00	218.00	2.723	8.600

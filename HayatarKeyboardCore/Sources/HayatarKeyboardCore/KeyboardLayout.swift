@@ -24,20 +24,24 @@ public struct LayoutRequest: Hashable, Sendable {
 
 public struct KeyboardLayout: Hashable, Sendable {
     public let keys: [PlacedKey]
+    public let surface: KeyboardSurface
     public let width: Double
     public let height: Double
+    private let tapAttribution: TapAttribution
 
     public init(_ request: LayoutRequest) {
         let rows = KeyboardRow.rows(for: request)
         keys = KeyboardRow.place(
             rows, page: request.state.page, width: request.width, sideInset: request.sideInset,
             scale: request.scale, metrics: request.metrics)
+        surface = request.state.surface
+        tapAttribution = TapAttribution(cells: keys.map(\.cell))
         width = request.width
         height = request.metrics.suggestionBandHeight + Double(rows.count) * request.metrics.rowHeight
     }
 
     public func key(atX x: Double, y: Double) -> PlacedKey? {
-        keys.first { $0.touch.contains(x: x, y: y) }
+        tapAttribution.indexOfCell(atX: x, y: y).map { keys[$0] }
     }
 
     public func key(_ id: KeyID) -> PlacedKey? {
@@ -79,11 +83,11 @@ enum KeyboardRow {
 
         var placedKeys: [PlacedKey] = []
         for (rowIndex, row) in rows.enumerated() {
-            var cells: [(key: KeySpecification, left: Double, right: Double, touchLeft: Double, touchRight: Double)] = []
+            var cells: [(key: KeySpecification, left: Double, right: Double)] = []
             func appendRun(_ keys: [KeySpecification], from start: Double, cell: Double) {
                 for (index, key) in keys.enumerated() {
                     let left = start + Double(index) * cell
-                    cells.append((key, left, left + cell, left, left + cell))
+                    cells.append((key, left, left + cell))
                 }
             }
             switch row {
@@ -93,11 +97,10 @@ enum KeyboardRow {
             case .flanked(let leading, let center, let trailing):
                 let cell = min(standardCell, rowWidth / Double(center.count + 2))
                 let centerLeft = rowLeft + (rowWidth - Double(center.count) * cell) / 2
-                let centerRight = centerLeft + Double(center.count) * cell
                 let flank = min(metrics.flankShareOfRow * rowWidth, centerLeft - rowLeft)
-                cells.append((leading, rowLeft, rowLeft + flank, rowLeft, centerLeft))
+                cells.append((leading, rowLeft, rowLeft + flank))
                 appendRun(center, from: centerLeft, cell: cell)
-                cells.append((trailing, rowRight - flank, rowRight, centerRight, rowRight))
+                cells.append((trailing, rowRight - flank, rowRight))
             case .shared(let entries):
                 var fixedTenths = 0.0
                 var remainderCount = 0.0
@@ -115,14 +118,10 @@ enum KeyboardRow {
                     case .remainder: tenths = (columnsOfStandardRow - fixedTenths) / remainderCount
                     }
                     let right = left + tenths * standardCell
-                    cells.append((entry.key, left, right, left, right))
+                    cells.append((entry.key, left, right))
                     left = right
                 }
             }
-            guard !cells.isEmpty else { continue }
-            cells[0].touchLeft = 0
-            cells[cells.count - 1].touchRight = width
-
             let rowTop = metrics.suggestionBandHeight + Double(rowIndex) * metrics.rowHeight
             for (column, cell) in cells.enumerated() {
                 let drawnLeft = snapped(cell.left + metrics.keySideInset)
@@ -138,9 +137,7 @@ enum KeyboardRow {
                     drawn: KeyRectangle(
                         x: drawnLeft, y: snapped(rowTop + metrics.keyTopInset),
                         width: drawnRight - drawnLeft, height: metrics.keyHeight),
-                    touch: KeyRectangle(
-                        x: cell.touchLeft, y: rowTop,
-                        width: cell.touchRight - cell.touchLeft, height: metrics.rowHeight)))
+                    cell: KeyRectangle(x: cell.left, y: rowTop, width: cell.right - cell.left, height: metrics.rowHeight)))
             }
         }
         return placedKeys

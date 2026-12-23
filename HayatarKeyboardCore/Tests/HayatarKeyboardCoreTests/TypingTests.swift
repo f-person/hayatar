@@ -27,10 +27,10 @@ struct Typist {
 
     mutating func hold(_ role: KeyRole, seconds: Double) {
         let start = time
-        var repeatAfter = send(.pressed(role)).repeatAfter
-        while let delay = repeatAfter, time + delay < start + seconds - 1e-9 {
+        var timerAfter = send(.pressed(role)).timerAfter
+        while let delay = timerAfter, time + delay < start + seconds - 1e-9 {
             time += delay
-            repeatAfter = send(.repeatTimerFired).repeatAfter
+            timerAfter = send(.timerFired).timerAfter
         }
         time = start + seconds
         send(.released(role))
@@ -175,17 +175,17 @@ final class TypingRuleTests: XCTestCase {
     func testHeldDeleteGoesLetterByLetterThenWordByWord() {
         var typist = typist(String(repeating: "բառ ", count: 20))
         var outcome = typist.send(.pressed(.delete))
-        XCTAssertEqual(outcome.repeatAfter, TypingTiming.deleteRepeatDelay)
+        XCTAssertEqual(outcome.timerAfter, TypingTiming.deleteRepeatDelay)
         for _ in 0..<TypingTiming.characterRepeatsBeforeWords {
-            outcome = typist.send(.repeatTimerFired)
+            outcome = typist.send(.timerFired)
             XCTAssertEqual(outcome.edits, [.deleteBackward(1)])
         }
         XCTAssertEqual(typist.document.text.count, 80 - 21)
-        outcome = typist.send(.repeatTimerFired)
-        XCTAssertEqual(outcome.repeatAfter, TypingTiming.wordRepeatInterval)
+        outcome = typist.send(.timerFired)
+        XCTAssertEqual(outcome.timerAfter, TypingTiming.wordRepeatInterval)
         XCTAssertEqual(typist.document.text, String(repeating: "բառ ", count: 14))
         typist.send(.released(.delete))
-        XCTAssertEqual(typist.send(.repeatTimerFired).edits, [])
+        XCTAssertEqual(typist.send(.timerFired).edits, [])
     }
 
     func testDeleteStillAsksWhenNothingIsKnownBeforeTheCaret() {

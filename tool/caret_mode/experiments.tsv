@@ -1,0 +1,57 @@
+# name	input state id	kind	touches
+# kind: video (recorded and measured frame by frame) or still (screenshots while the touch lasts, for exact colours).
+# touches: interaction commands of Xcode's device tools, run as one command: `t x y <sec>` hold, `t x y f x y <sec>`
+# swipe from the press, `drag x y x y <hold sec> <move sec>` hold then move, `w <sec>` wait. {key} is a key's centre,
+# {key+dx,dy} a point that far right and down of it. {space+0,-50} is a letter key above the space bar on every keyboard.
+holdStill	documentContext.multiLineEnd	video	t {space} 2 w 2
+holdStillColours	documentContext.multiLineEnd	still	t {space} 5
+holdStillColoursBlueReturn	returnKey.go	still	t {space} 5
+holdStillColoursDarkField	appearance.dark	still	t {space} 5
+holdTimes	documentContext.endOfWord	video	t {space} 0.31 w 1.5 t {space+0,-50} w 0.3 t {space} 0.33 w 1.5 t {space+0,-50} w 0.3 t {space} 0.35 w 1.5 t {space+0,-50} w 0.3 t {space} 0.37 w 1.5 t {space+0,-50} w 0.3 t {space} 0.39 w 1.5 t {space+0,-50}
+swipeFromPress50ptIn1s	documentContext.endOfWord	video	t {space+40,0} f {space-10,0} 1 w 1 t {space+0,-50}
+swipeFromPress60ptIn1s	documentContext.endOfWord	video	t {space+40,0} f {space-20,0} 1 w 1 t {space+0,-50}
+swipeFromPress70ptIn1s	documentContext.endOfWord	video	t {space+40,0} f {space-30,0} 1 w 1 t {space+0,-50}
+swipeFromPress80ptIn1s	documentContext.endOfWord	video	t {space+40,0} f {space-40,0} 1 w 1 t {space+0,-50}
+swipeFromPress90ptIn1s	documentContext.endOfWord	video	t {space+40,0} f {space-50,0} 1 w 1 t {space+0,-50}
+swipeFromPress100ptIn1s	documentContext.endOfWord	video	t {space+40,0} f {space-60,0} 1 w 1 t {space+0,-50}
+swipeFromPress40ptIn2s	documentContext.endOfWord	video	t {space+40,0} f {space+0,0} 2 w 1 t {space+0,-50}
+swipeFromPress60ptIn0.3s	documentContext.endOfWord	video	t {space+40,0} f {space-20,0} 0.3 w 1 t {space+0,-50}
+dragLeft60ptIn2s	documentContext.multiLineEnd	video	drag {space+30,0} {space-30,0} 0.6 2 w 1.5
+dragLeft60ptIn1s	documentContext.multiLineEnd	video	drag {space+30,0} {space-30,0} 0.6 1 w 1.5
+dragLeft60ptIn0.67s	documentContext.multiLineEnd	video	drag {space+30,0} {space-30,0} 0.6 0.67 w 1.5
+dragLeft60ptIn0.5s	documentContext.multiLineEnd	video	drag {space+30,0} {space-30,0} 0.6 0.5 w 1.5
+dragLeft60ptIn0.33s	documentContext.multiLineEnd	video	drag {space+30,0} {space-30,0} 0.6 0.33 w 1.5
+dragLeft60ptIn0.25s	documentContext.multiLineEnd	video	drag {space+30,0} {space-30,0} 0.6 0.25 w 1.5
+dragLeft60ptIn0.15s	documentContext.multiLineEnd	video	drag {space+30,0} {space-30,0} 0.6 0.15 w 1.5
+dragLeft60ptIn0.08s	documentContext.multiLineEnd	video	drag {space+30,0} {space-30,0} 0.6 0.08 w 1.5
+dragLeft100ptIn2s	documentContext.multiLineEnd	video	drag {space+50,0} {space-50,0} 0.6 2 w 1.5
+dragLeft120ptIn4s	documentContext.multiLineEnd	video	drag {space+60,0} {space-60,0} 0.6 4 w 1.5
+dragLeft30ptIn0.25s	documentContext.multiLineEnd	video	drag {space+15,0} {space-15,0} 0.6 0.25 w 1.5
+dragLeftPastLineStart	documentContext.multiLineEnd	video	drag {space+72,0} {space-72,0} 0.6 2 w 1.5
+dragRightPastTextEnd	documentContext.multiLineEnd	video	drag {space-30,0} {space+60,0} 0.6 1 w 1.5
+dragUp60pt	documentContext.multiLineEnd	video	drag {space} {space+0,-60} 0.6 1.5 w 1.5
+dragUpOutOfKeyboard	documentContext.multiLineEnd	video	drag {space} {space+0,-300} 0.6 2 w 1.5
+dragDiagonalInTextField	documentContext.endOfWord	video	drag {space} {space-50,-40} 0.6 1 w 1 t {space+0,-50}
+dragThenTapSoon	documentContext.endOfWord	video	drag {space} {space-40,0} 0.6 0.5 t {space+0,-50}
+holdThenTapSoon	documentContext.endOfWord	video	t {space} 0.8 t {space+0,-50} w 2 t {space+0,-50}
+holdThenSwipeSoon	documentContext.endOfWord	video	t {space} 0.8 t {space} f {space-60,0} 2 w 2 t {space+0,-50}
+dragWithWordSelected	documentContext.wordSelected	video	drag {space} {space-30,0} 0.6 1 w 1 t {space+0,-50}
+dragAcrossEmoji	documentContext.afterEmoji	video	drag {space} {space-12,0} 0.6 1 w 1 t {space+0,-50}
+slideOffSpaceIn0.25s	documentContext.endOfWord	video	t {space-80,0} f {more} 0.25 w 1
+slideOffSpaceIn1s	documentContext.endOfWord	video	t {space-80,0} f {more} 1 w 1
+swipeFromPress100ptIn2s	documentContext.endOfWord	video	t {space+50,0} f {space-50,0} 2 w 1 t {space+0,-50}
+swipeInTextView100ptIn2s	documentContext.multiLineEnd	video	t {space+50,0} f {space-50,0} 2 w 1.5
+swipeInTextView50ptIn1s	documentContext.multiLineEnd	video	t {space+40,0} f {space-10,0} 1 w 1.5
+dragLeft1ptIn0.3s	documentContext.multiLineEnd	video	drag {space} {space-1,0} 0.6 0.3 w 1.5
+dragLeft3ptIn0.3s	documentContext.multiLineEnd	video	drag {space} {space-3,0} 0.6 0.3 w 1.5
+holdInArmenianText	correction.defaultArmenianPartialWord	video	drag {space} {space-40,0} 0.6 2 w 1 t {space+0,-50}
+dragFromPress20ptIn1s	documentContext.endOfWord	video	drag {space+40,0} {space+20,0} 0 1 w 1 t {space+0,-50}
+dragFromPress25ptIn1s	documentContext.endOfWord	video	drag {space+40,0} {space+15,0} 0 1 w 1 t {space+0,-50}
+dragFromPress30ptIn1s	documentContext.endOfWord	video	drag {space+40,0} {space+10,0} 0 1 w 1 t {space+0,-50}
+dragFromPress35ptIn1s	documentContext.endOfWord	video	drag {space+40,0} {space+5,0} 0 1 w 1 t {space+0,-50}
+dragFromPress40ptIn1s	documentContext.endOfWord	video	drag {space+40,0} {space+0,0} 0 1 w 1 t {space+0,-50}
+dragFromPress45ptIn1s	documentContext.endOfWord	video	drag {space+40,0} {space-5,0} 0 1 w 1 t {space+0,-50}
+dragFromPress50ptIn1s	documentContext.endOfWord	video	drag {space+40,0} {space-10,0} 0 1 w 1 t {space+0,-50}
+dragLeft12ptIn1s	documentContext.multiLineEnd	video	drag {space} {space-12,0} 0.6 1 w 1.5
+dragLeft20ptIn1s	documentContext.multiLineEnd	video	drag {space} {space-20,0} 0.6 1 w 1.5
+dragLeft30ptIn1s	documentContext.multiLineEnd	video	drag {space} {space-30,0} 0.6 1 w 1.5
