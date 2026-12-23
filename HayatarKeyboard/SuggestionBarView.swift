@@ -12,14 +12,14 @@ final class SuggestionBarView: UIView {
     private var palette = KeyboardPalette.light
     private var showsSwipeCandidates = false
 
-    private static let dividerHeight: CGFloat = 24
+    /// iOS draws them 24 pt tall in its 51 pt band; a shorter band keeps 4 pt clear above and below.
+    private var dividerHeight: CGFloat { min(24, max(0, bounds.height - 8)) }
     /// Measured on iOS English 27.2: the highlight fills the middle third of the band and is rounded like a capsule.
-    private static let swipeHighlightHeight: CGFloat = 38
+    private var highlightHeight: CGFloat { min(38, max(0, bounds.height - 6)) }
     private static let likeliestSlot = 1
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        swipeHighlight.cornerRadius = Self.swipeHighlightHeight / 2
         if #available(iOS 13.0, *) {
             swipeHighlight.cornerCurve = .continuous
         }
@@ -94,12 +94,13 @@ final class SuggestionBarView: UIView {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         swipeHighlight.frame = CGRect(
-            x: CGFloat(Self.likeliestSlot) * slotWidth, y: (bounds.height - Self.swipeHighlightHeight) / 2 - 0.5,
-            width: slotWidth, height: Self.swipeHighlightHeight)
+            x: CGFloat(Self.likeliestSlot) * slotWidth, y: (bounds.height - highlightHeight) / 2,
+            width: slotWidth, height: highlightHeight)
+        swipeHighlight.cornerRadius = highlightHeight / 2
         for (index, divider) in dividers.enumerated() {
             divider.frame = CGRect(
-                x: CGFloat(index + 1) * slotWidth - 1, y: (bounds.height - Self.dividerHeight) / 2 - 0.5,
-                width: 1, height: Self.dividerHeight)
+                x: CGFloat(index + 1) * slotWidth - 1, y: (bounds.height - dividerHeight) / 2,
+                width: 1, height: dividerHeight)
         }
         CATransaction.commit()
     }

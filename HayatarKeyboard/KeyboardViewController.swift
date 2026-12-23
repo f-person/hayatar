@@ -3,7 +3,9 @@ import SharedDefaults
 import UIKit
 
 final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate {
-    private lazy var defaults = SharedDefaults(canAccessCloud: hasFullAccess)
+    private lazy var localDefaults = SharedDefaults(canAccessCloud: false)
+    private var startsCounted = 0
+    private let startQueue = DispatchQueue(label: "dev.fperson.hayatar.start", qos: .userInitiated)
     private var preferences: KeyboardPreferences?
     private var session: TypingSession?
     private var sessionDocument: UUID?
@@ -38,27 +40,75 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         ])
     }
 
+    /// The keys are drawn from the settings on this device at once; the settings kept in iCloud (asking for
+    /// them takes a third of a second) and the dictionary follow from a background queue.
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        let preferences = KeyboardPreferences(defaults)
+        startsCounted += 1
+        let start = startsCounted
+        apply(KeyboardPreferences(localDefaults))
+        guard hasFullAccess else { return }
+        startQueue.async { [weak self] in
+            let synced = KeyboardPreferences(SharedDefaults(canAccessCloud: true))
+            DispatchQueue.main.async {
+                guard let self, start == self.startsCounted, synced != self.preferences else { return }
+                self.apply(synced)
+            }
+        }
+    }
+
+    private func apply(_ preferences: KeyboardPreferences) {
         self.preferences = preferences
         click.playsHaptics = preferences.playsHaptics && hasFullAccess
         click.playsSounds = preferences.playsSounds && hasFullAccess
         let neededDictionary = preferences.showsSuggestions || preferences.wantsSwipeTyping ? preferences.dictionary : nil
         if spellChecker?.dictionaryChoice != neededDictionary || spellChecker?.yevSpelling != preferences.yevSpelling {
-            spellChecker = neededDictionary.flatMap { SpellChecker(dictionary: $0, yevSpelling: preferences.yevSpelling) }
-            assert(spellChecker != nil || neededDictionary == nil, "the chosen dictionary did not open")
+            spellChecker = nil
         }
         if !preferences.favorsLikelyLetters {
             nextLetterOdds = nil
-        } else if nextLetterOdds == nil, let table = Bundle(for: KeyboardViewController.self).url(forResource: "hy-letter-triples", withExtension: "tsv") {
-            nextLetterOdds = (try? String(contentsOf: table, encoding: .utf8)).map(NextLetterOdds.init(triplesTable:))
         }
         spellChecker?.forgetLatest()
         show(.show(.suggestions([])))
         suggestionBar.isHidden = !preferences.showsSuggestions
         session = nil
         followField()
+        loadDictionaryAndOdds(for: preferences, neededDictionary: neededDictionary)
+    }
+
+    private func loadDictionaryAndOdds(for preferences: KeyboardPreferences, neededDictionary: SpellCheckDictionary?) {
+        let needsChecker = spellChecker == nil && neededDictionary != nil
+        let needsOdds = nextLetterOdds == nil && preferences.favorsLikelyLetters
+        guard needsChecker || needsOdds else { return }
+        let start = startsCounted
+        startQueue.async { [weak self] in
+            let checker = needsChecker ? neededDictionary.flatMap { SpellChecker(dictionary: $0, yevSpelling: preferences.yevSpelling) } : nil
+            assert(checker != nil || !needsChecker, "the chosen dictionary did not open")
+            let odds = needsOdds
+                ? Bundle(for: KeyboardViewController.self).url(forResource: "hy-letter-triples", withExtension: "tsv")
+                    .flatMap { try? String(contentsOf: $0, encoding: .utf8) }.map(NextLetterOdds.init(triplesTable:))
+                : nil
+            DispatchQueue.main.async {
+                guard let self, start == self.startsCounted, preferences == self.preferences else { return }
+                if let checker {
+                    self.spellChecker = checker
+                    self.session?.configuration.isSwipeTypingEnabled = preferences.wantsSwipeTyping && checker.canReadSwipes
+                    self.show(.suggest(SuggestionQuery(self.textDocumentProxy.documentContext)))
+                }
+                if let odds {
+                    self.nextLetterOdds = odds
+                    self.favorLikelyLetters()
+                }
+            }
+        }
+    }
+
+    /// What iOS draws above a keyboard extension's view, inside the keyboard's frame, since the keyboard got its
+    /// rounded top: 18 pt on iOS 27.2 (measured; iOS 26 has the same design and is taken to match). The
+    /// extension cannot see or draw in it.
+    private static var systemStripAboveTheKeyboard: Double {
+        if #available(iOS 26, *) { return 18 }
+        return 0
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -144,7 +194,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         guard let preferences else { return }
         let field = textDocumentProxy.fieldTraits
         let context = textDocumentProxy.documentContext
-        let document = textDocumentProxy.documentIdentifier
+        let document = textDocumentProxy.documentIdentifierIfKnown
         let band: BandUpdate?
         if session?.field == field, sessionDocument == document {
             band = session?.contextChanged(context)
@@ -170,6 +220,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         if !preferences.showsSuggestions {
             metrics = metrics.withoutSuggestions
         }
+        metrics = metrics.withBandReduced(by: Self.systemStripAboveTheKeyboard)
         suggestionBar.frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: CGFloat(metrics.suggestionBandHeight))
         let request = LayoutRequest(
             width: Double(view.bounds.width),

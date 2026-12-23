@@ -124,6 +124,15 @@ final class HayatarLayoutTests: XCTestCase {
         XCTAssertEqual(layout.keys[0].cell.y, 24)
     }
 
+    func testTheBandGivesUpWhatTheSystemDrawsAboveTheKeyboard() {
+        var request = request()
+        request.metrics = .phonePortrait.withBandReduced(by: 18)
+        let layout = KeyboardLayout(request)
+        XCTAssertEqual(layout.height, 33 + 5 * 54)
+        XCTAssertEqual(layout.keys[0].drawn.y, 34, accuracy: pixelTolerance)
+        XCTAssertEqual(KeyMetrics.phonePortrait.withoutSuggestions.withBandReduced(by: 30).suggestionBandHeight, 0)
+    }
+
     func testLandscapeKeepsTheSidesClear() {
         var request = request()
         request.width = 874

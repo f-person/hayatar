@@ -1,7 +1,7 @@
 import HayatarKeyboardCore
 import SharedDefaults
 
-struct KeyboardPreferences {
+struct KeyboardPreferences: Equatable {
     let settings: KeyboardSettings
     let typing: TypingConfiguration
     let playsHaptics: Bool

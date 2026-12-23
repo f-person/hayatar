@@ -10,6 +10,12 @@ extension UITextDocumentProxy {
             enablesReturnKeyAutomatically: enablesReturnKeyAutomatically ?? false)
     }
 
+    /// `documentIdentifier` is declared as never nil but is nil until the field is connected, right after the
+    /// keyboard starts; reading it then through Swift stops the extension.
+    var documentIdentifierIfKnown: UUID? {
+        (self as? NSObject)?.value(forKey: "documentIdentifier") as? UUID
+    }
+
     var documentContext: DocumentContext {
         DocumentContext(
             beforeCaret: documentContextBeforeInput ?? "",

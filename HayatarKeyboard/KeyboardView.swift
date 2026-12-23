@@ -306,6 +306,7 @@ private final class KeyLayer: CALayer {
 
 /// The enlarged copy of a letter above the finger that presses it.
 private final class KeyPreview {
+    static let margin: CGFloat = 2
     let layer = CALayer()
     private let glyphLayer = CALayer()
 
@@ -317,11 +318,19 @@ private final class KeyPreview {
 
     func show(_ key: PlacedKey, in container: CGRect, palette: KeyboardPalette, artwork: KeyArtwork) {
         let drawn = key.drawn.cgRect
-        let size = CGSize(width: drawn.width + 22, height: drawn.height + 14)
-        layer.frame = CGRect(x: drawn.midX - size.width / 2, y: drawn.minY - size.height - 4, width: size.width, height: size.height)
-            .keptAcross(container)
+        let fullSize = CGSize(width: drawn.width + 22, height: drawn.height + 14)
+        let top = max(Self.margin, drawn.minY - fullSize.height - 4)
+        var bottom = drawn.minY - 4
+        if bottom - top < fullSize.height {
+            // An extension cannot draw above its own view: over the top row the popup comes down onto the upper
+            // part of its key, which the finger covers anyway.
+            bottom = min(top + fullSize.height, drawn.minY + drawn.height * 0.45)
+        }
+        let size = CGSize(width: fullSize.width, height: bottom - top)
+        layer.frame = CGRect(x: drawn.midX - size.width / 2, y: top, width: size.width, height: size.height).keptAcross(container)
         layer.lookLikePopup(palette)
-        glyphLayer.show(artwork.picture(of: key.face, rgb: palette.glyph, placement: .preview(keyHeight: key.drawn.height)))
+        let glyphScale = max(0.75, Double(size.height / fullSize.height))
+        glyphLayer.show(artwork.picture(of: key.face, rgb: palette.glyph, placement: .preview(keyHeight: key.drawn.height * glyphScale)))
         glyphLayer.position = CGPoint(x: size.width / 2, y: size.height / 2)
         layer.isHidden = false
     }
@@ -348,7 +357,8 @@ private final class AlternativesMenu {
         let cellSize = CGSize(width: max(drawn.width, 34), height: drawn.height + 6)
         let width = cellSize.width * CGFloat(texts.count) + 8
         container.frame = CGRect(
-            x: drawn.midX - cellSize.width / 2 - 4, y: drawn.minY - cellSize.height - 12, width: width, height: cellSize.height + 8)
+            x: drawn.midX - cellSize.width / 2 - 4, y: max(KeyPreview.margin, drawn.minY - cellSize.height - 12), width: width,
+            height: cellSize.height + 8)
             .keptAcross(view.bounds)
         container.zPosition = 11
         container.lookLikePopup(palette)
