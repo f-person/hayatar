@@ -29,6 +29,9 @@ struct InputStateCaptureRequest {
         if let choice = arguments.string(forKey: "inputStateCaptureSwipeTyping") {
             defaults.enableSwipeTyping.value = choice == "on"
         }
+        if let dictionary = arguments.string(forKey: "inputStateCaptureDictionary").flatMap(SpellCheckDictionary.init(rawValue:)) {
+            defaults.spellCheckDictionary.value = dictionary.rawValue
+        }
     }
 
     static var fromLaunchArguments: InputStateCaptureRequest? {

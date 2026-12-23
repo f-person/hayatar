@@ -10,6 +10,8 @@ namespace fastspell {
 class WordList {
 public:
     void add(const Text &word);
+    // Leaves the list unsorted until `sortAndDeduplicate`.
+    void addAll(const WordList &other);
     void sortAndDeduplicate();
     size_t size() const { return starts.size(); }
     std::string_view operator[](size_t index) const { return std::string_view(bytes.data() + starts[index]); }

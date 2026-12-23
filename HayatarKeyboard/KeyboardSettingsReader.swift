@@ -27,7 +27,7 @@ struct KeyboardPreferences {
         typing = TypingConfiguration(isAutocapitalizationEnabled: defaults.enableAutocapitalization.value)
         playsHaptics = defaults.enableHapticFeedback.value
         playsSounds = defaults.enableAudioFeedback.value
-        dictionary = SpellCheckDictionary(rawValue: defaults.spellCheckDictionary.value) ?? .armenianSpellCheckDictionary
+        dictionary = SpellCheckDictionary(rawValue: defaults.spellCheckDictionary.value) ?? .hayatarReformed
         showsSuggestions = defaults.enableSuggestions.value
         wantsSwipeTyping = defaults.enableSwipeTyping.value
         yevSpelling = defaults.replaceYev.value ? .twoLetters : .ligature

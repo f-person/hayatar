@@ -66,7 +66,7 @@ public enum PreferenceKey: String, CaseIterable {
         case .replaceYev:
             return false
         case .spellCheckDictionary:
-            return SpellCheckDictionary.armenianSpellCheckDictionary.rawValue
+            return SpellCheckDictionary.hayatarReformed.rawValue
         case .layout:
             return Layout.phonetic.rawValue
         case .enableSuggestions:
@@ -82,12 +82,16 @@ public enum PreferenceKey: String, CaseIterable {
 }
 
 public enum SpellCheckDictionary: String, CaseIterable {
+    /// The two dictionaries of reformed spelling as one; the rewritten keyboard has it, Hunspell has no such file.
+    case hayatarReformed
     case armenianSpellCheckDictionary
     case martakertHyspell
     case wooormHyw
     
     public var filename: String {
         switch self {
+        case .hayatarReformed:
+            return "hayatar_hy"
         case .armenianSpellCheckDictionary:
             return "arm_spellcheck_dict"
         case .martakertHyspell:
@@ -97,8 +101,20 @@ public enum SpellCheckDictionary: String, CaseIterable {
         }
     }
     
+    /// The files the KeyboardKit keyboard's Hunspell reads for this choice.
+    public var hunspellFilename: String {
+        switch self {
+        case .hayatarReformed:
+            return SpellCheckDictionary.armenianSpellCheckDictionary.filename
+        case .armenianSpellCheckDictionary, .martakertHyspell, .wooormHyw:
+            return filename
+        }
+    }
+
     public var name: String {
         switch self {
+        case .hayatarReformed:
+            return "Hayatar (mix)"
         case .armenianSpellCheckDictionary:
             return "Armenian Spell Checker Dictionary"
         case .martakertHyspell:
@@ -110,6 +126,8 @@ public enum SpellCheckDictionary: String, CaseIterable {
     
     public var totalWords: Int {
         switch self {
+        case .hayatarReformed:
+            return 95352
         case .armenianSpellCheckDictionary:
             return 47306
         case .martakertHyspell:

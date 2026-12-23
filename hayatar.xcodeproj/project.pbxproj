@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0A5717F00000000000000071 /* hayatar_hy.fspl in Resources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000070 /* hayatar_hy.fspl */; };
 		0A5717F00000000000000061 /* hy-letter-triples.tsv in Resources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000060 /* hy-letter-triples.tsv */; };
 		0A5717F00000000000000051 /* SpellChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000050 /* SpellChecker.swift */; };
 		0A5717F00000000000000053 /* SuggestionBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000052 /* SuggestionBarView.swift */; };
@@ -160,6 +161,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0A5717F00000000000000070 /* hayatar_hy.fspl */ = {isa = PBXFileReference; lastKnownFileType = file; path = hayatar_hy.fspl; sourceTree = "<group>"; };
 		0A5717F00000000000000060 /* hy-letter-triples.tsv */ = {isa = PBXFileReference; lastKnownFileType = text; path = "hy-letter-triples.tsv"; sourceTree = "<group>"; };
 		0A5717F00000000000000050 /* SpellChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpellChecker.swift; sourceTree = "<group>"; };
 		0A5717F00000000000000052 /* SuggestionBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionBarView.swift; sourceTree = "<group>"; };
@@ -319,6 +321,7 @@
 		0A5717F00000000000000043 /* Dictionaries */ = {
 			isa = PBXGroup;
 			children = (
+				0A5717F00000000000000070 /* hayatar_hy.fspl */,
 				0A5717F00000000000000054 /* arm_spellcheck_dict.fspl */,
 				0A5717F00000000000000056 /* martakert_hyspell.fspl */,
 				0A5717F00000000000000058 /* wooorm_hyw.fspl */,
@@ -725,6 +728,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0A5717F00000000000000071 /* hayatar_hy.fspl in Resources */,
 				0A5717F00000000000000061 /* hy-letter-triples.tsv in Resources */,
 				0A5717F00000000000000055 /* arm_spellcheck_dict.fspl in Resources */,
 				0A5717F00000000000000057 /* martakert_hyspell.fspl in Resources */,

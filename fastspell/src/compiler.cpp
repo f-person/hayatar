@@ -94,8 +94,36 @@ size_t frequencyLevelOf(uint64_t count, uint64_t highestCount) {
 
 CompileReport compileDictionary(const std::string &affixPath, const std::string &dictionaryPath, const std::string &outputPath,
                                 const std::string &countsPath) {
-    DictionarySource source = DictionarySource::load(affixPath, dictionaryPath);
+    return compileDictionaries({{affixPath, dictionaryPath}}, outputPath, countsPath);
+}
+
+CompileReport compileDictionaries(const std::vector<DictionaryFiles> &sources, const std::string &outputPath,
+                                  const std::string &countsPath) {
+    if (sources.empty()) throw std::runtime_error("no dictionary to compile");
+    DictionarySource source = DictionarySource::load(sources[0].affixPath, sources[0].dictionaryPath);
     WordForms forms = expandWordForms(source);
+    for (size_t i = 1; i < sources.size(); i++) {
+        DictionarySource other = DictionarySource::load(sources[i].affixPath, sources[i].dictionaryPath);
+        WordForms otherForms = expandWordForms(other);
+        forms.accepted.addAll(otherForms.accepted);
+        forms.acceptedInAllCapitalsOnly.addAll(otherForms.acceptedInAllCapitalsOnly);
+        forms.forbidden.addAll(otherForms.forbidden);
+        forms.stems.addAll(otherForms.stems);
+        for (CodePoint character : other.ignoredCharacters) {
+            if (source.ignoredCharacters.find(character) == Text::npos) source.ignoredCharacters.push_back(character);
+        }
+        source.keyboardRows.insert(source.keyboardRows.end(), other.keyboardRows.begin(), other.keyboardRows.end());
+        source.replacements.insert(source.replacements.end(), other.replacements.begin(), other.replacements.end());
+    }
+    if (sources.size() > 1) {
+        for (WordList *list : {&forms.accepted, &forms.acceptedInAllCapitalsOnly, &forms.forbidden, &forms.stems}) list->sortAndDeduplicate();
+        WordList stillForbidden;
+        for (size_t i = 0; i < forms.forbidden.size(); i++) {
+            if (!forms.accepted.contains(forms.forbidden[i])) stillForbidden.add(decodeUtf8(forms.forbidden[i]));
+        }
+        stillForbidden.sortAndDeduplicate();
+        forms.forbidden = stillForbidden;
+    }
     Text alphabet = alphabetOf(forms);
 
     WordGraphBuilder builder;

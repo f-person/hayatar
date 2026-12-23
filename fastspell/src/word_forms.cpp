@@ -154,6 +154,12 @@ void WordList::add(const Text &word) {
     bytes.push_back('\0');
 }
 
+void WordList::addAll(const WordList &other) {
+    uint64_t shift = bytes.size();
+    bytes += other.bytes;
+    for (uint64_t start : other.starts) starts.push_back(start + shift);
+}
+
 void WordList::sortAndDeduplicate() {
     const char *base = bytes.data();
     std::sort(starts.begin(), starts.end(), [base](uint64_t a, uint64_t b) { return strcmp(base + a, base + b) < 0; });

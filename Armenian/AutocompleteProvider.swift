@@ -16,7 +16,7 @@ class HunspellAutocompleteProvider: AutocompleteProvider {
     
     init(rawDictionary: String, replaceYev: Bool) {
         if let dictionary = SpellCheckDictionary(rawValue: rawDictionary) {
-            spellChecker.updateLanguage(dictionary.filename)
+            spellChecker.updateLanguage(dictionary.hunspellFilename)
         } else {
             spellChecker.updateLanguage(PreferenceKey.spellCheckDictionary.defaultValue as! String)
         }

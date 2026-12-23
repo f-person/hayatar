@@ -8,6 +8,8 @@
 #   KEYBOARDS    hayatar (KeyboardKit) and/or rewrite     default: "hayatar rewrite"
 #   SUGGESTIONS  on and/or off                            default: "on off"
 #   SKIP_BUILD   1 = use the build already installed
+#   DICTIONARY   the dictionary the keyboards use, a SpellCheckDictionary case   default: hayatarReformed
+#                (the KeyboardKit keyboard reads arm_spellcheck_dict for that one)
 #
 # Prints one tab-separated row per keyboard and setting and keeps it in
 # tool/benchmark/results/extension/<time>.tsv. CPU per key is the process's CPU time while typing, less
@@ -24,10 +26,10 @@ staged_simulator_tools="$(stage_simulator_tools)"
 results_directory="$project_directory/tool/benchmark/results/extension"
 mkdir -p "$results_directory"
 
-ssh -o BatchMode=yes builder "bash -s -- $(printf "%q %q %q %q %q %q" \
-  "$simulator_name" "${KEYBOARDS:-hayatar rewrite}" "${SUGGESTIONS:-on off}" "$project_directory" "$staged_simulator_tools" "${SKIP_BUILD:-0}")" <<'REMOTE' | tee "$results_directory/$(date +%Y%m%d-%H%M%S).tsv"
+ssh -o BatchMode=yes builder "bash -s -- $(printf "%q %q %q %q %q %q %q" \
+  "$simulator_name" "${KEYBOARDS:-hayatar rewrite}" "${SUGGESTIONS:-on off}" "$project_directory" "$staged_simulator_tools" "${SKIP_BUILD:-0}" "${DICTIONARY:-hayatarReformed}")" <<'REMOTE' | tee "$results_directory/$(date +%Y%m%d-%H%M%S).tsv"
 set -euo pipefail
-simulator_name="$1" keyboards="$2" suggestion_settings="$3" project_directory="$4" simulator_tools="$5" skip_build="$6"
+simulator_name="$1" keyboards="$2" suggestion_settings="$3" project_directory="$4" simulator_tools="$5" skip_build="$6" dictionary="$7"
 source "$project_directory/tool/lib/simulator.sh"
 cd "$project_directory"
 state_id=autocapitalization.noneEmpty
@@ -50,7 +52,7 @@ launch_with() {
   : > "$console"
   rm -f "$drawn_keys_file"
   xcrun simctl launch --console "$simulator_name" "$bundle_identifier" -inputStateCaptureKeyboard "$keyboard_language" \
-    -inputStateCaptureOnly "$state_id" -inputStateCaptureSuggestions "$1" > "$console" 2>&1 < /dev/null &
+    -inputStateCaptureOnly "$state_id" -inputStateCaptureSuggestions "$1" -inputStateCaptureDictionary "$dictionary" > "$console" 2>&1 < /dev/null &
   local waited=0
   until grep -q $'^CAPTURE\tready\t'"$state_id"$'\t' "$console"; do
     sleep 1; waited=$((waited + 1))
