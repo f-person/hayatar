@@ -1,7 +1,7 @@
 # Requirements for the rewritten keyboard
 
-The rewrite replaces KeyboardKit and Hunspell with Hayatar's own code. These are the owner's decisions
-so far. They apply to the new keyboard only; the KeyboardKit keyboard is not improved further.
+The rewrite replaces the third-party keyboard package and Hunspell with Hayatar's own code. These are the owner's decisions
+so far. They apply to the new keyboard only; the earlier keyboard is not improved further.
 
 ## Rule
 
@@ -19,15 +19,15 @@ newer system is raised with the owner before the minimum moves.
 
 ## How it is built
 
-The new keyboard is a second keyboard extension beside the KeyboardKit one (decided 2026-12-21), so both can be
-captured and measured side by side. When it reaches parity it becomes the shipped keyboard, and the KeyboardKit
-extension, KeyboardKit itself and Hunspell are removed.
+The new keyboard is a second keyboard extension beside the earlier one (decided 2026-12-21), so both can be
+captured and measured side by side. When it reaches parity it becomes the shipped keyboard, and the earlier
+extension, the package it was built on and Hunspell are removed.
 
 ## Behaviour decided from the first comparison (2026-12-20)
 
 Scenario names are those of `tool/keyboard_scenarios.tsv`.
 
-| Scenario | iOS Armenian | KeyboardKit Hayatar | New keyboard |
+| Scenario | iOS Armenian | Earlier Hayatar | New keyboard |
 |---|---|---|---|
 | `spaceThenSpaceSlowly` | two spaces stay two spaces | `։ ` | as iOS: only a quick double tap on space ends the sentence |
 | `returnAddsLineInTextView` | capital after a line break | lowercase | as iOS |
@@ -46,17 +46,17 @@ Which keys carry an icon is read from the iOS captures per state.
 
 ## Intended differences
 
-- **Letter size stays as in the KeyboardKit keyboard** (decided 2026-12-21): ten keys per row and rows 54 pt
+- **Letter size stays as in the earlier keyboard** (decided 2026-12-21): ten keys per row and rows 54 pt
   apart on a 402 pt wide iPhone, so each letter's touch area is 40.2 × 54 pt. The iOS Armenian keyboard uses
-  36 × 43.3 pt (eleven keys per row); iOS English uses 39.3 × 54 pt. Measured from the KeyboardKit keyboard's
+  36 × 43.3 pt (eleven keys per row); iOS English uses 39.3 × 54 pt. Measured from the earlier keyboard's
   pixels: the drawn key is 34 × 42 pt and capitals are 16.3 to 17 pt tall (iOS Armenian 16.3, iOS English 17.3).
   Key width follows the screen width (ten keys share it); the 6 pt gap and the 54 pt row pitch are the fixed
   parts on this iPhone. Other screen widths and landscape are not measured yet.
 - **The keyboard is taller than the iOS Armenian one** as a result (five rows of 54 pt against five of 43.3 pt).
   That is expected.
 
-Everything else matches iOS: key corner radius (8.12 pt on iOS 27.2; KeyboardKit draws about 5 pt), no drop
-shadow (KeyboardKit draws a 1 pt one), the gaps between keys,
+Everything else matches iOS: key corner radius (8.12 pt on iOS 27.2; the earlier keyboard drew about 5 pt), no drop
+shadow (the earlier keyboard drew a 1 pt one), the gaps between keys,
 key and background colours, the popup above a pressed key, haptic feedback, the height of the suggestion bar.
 The numbers are in `reference/keyboard/`.
 
@@ -95,7 +95,7 @@ These rules reproduce every measured key box of iOS English in portrait and land
 - A row starts 3.5 pt from each edge (plus, in landscape, 72.5 pt kept clear on each side). A letter cell is a tenth
   of that row; the drawn key is the cell less 3 pt on each side, with each edge rounded to a pixel.
 - A row with fewer keys is centred. iOS Armenian gives every row the width of its widest row (11 keys); Hayatar
-  sizes each row by its own count, as the KeyboardKit keyboard does, and never wider than a tenth of the row.
+  sizes each row by its own count, as the earlier keyboard did, and never wider than a tenth of the row.
 - Shift and delete take 13% of the row when the letters leave that much room, else what is left.
 - Bottom row in tenths of the row: 2.5 · 5 · 2.5 in portrait, 2 · 6 · 2 in landscape; an email field splits the
   space bar into space 2.5 · `@` 1.25 · `.` 1.25. iOS 27 Armenian shows no `.com` row in URL fields.
@@ -409,11 +409,11 @@ Differences from iOS:
 
 ## The switch-over (owner, 2026-12-24)
 
-The extension built on KeyboardKit and Hunspell is removed, with KeyboardKit, the vendored Hunspell and the
+The earlier extension is removed, with the third-party keyboard package it was built on, the vendored Hunspell and the
 benchmarks that ran them. The rewritten extension (`HayatarKeyboard`) is the keyboard now and took the old
 one's bundle identifier (`dev.fperson.hayatar.Armenian`) and its name in the keyboard list ("Armenian"), so a
 keyboard a person had switched on stays switched on after the update. Where this document says "the new
-keyboard" or "the KeyboardKit keyboard", it describes the time before; the measurements of the old keyboard
+keyboard" or "the earlier keyboard", it describes the time before; the measurements of the old keyboard
 (its key sizes, its tap boundaries, its 41 ms per key and 43 MB) stay as the record of what was replaced.
 
 Not yet at parity when the old extension went: sizes for iPad (the keyboard uses the phone's there), the menu of

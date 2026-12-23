@@ -14,15 +14,15 @@ Settings of each run are environment variables listed at the top of each script.
 The simulator has no iOS memory limit and a different CPU from a phone. Use the numbers to compare versions and to
 find the heavy parts; confirm absolute limits on a device.
 
-The benchmarks of the earlier keyboard built on KeyboardKit and Hunspell (its code hosted in an app, and a replay
+The benchmarks of the earlier keyboard (its code hosted in an app, and a replay
 of Hunspell alone) were removed with it on 2026-12-24; their results are the comparison below.
 
-## Typed by script: the last comparison with the KeyboardKit keyboard (2026-12-23, iPhone 18 Pro simulator, iOS 27.2, optimised build)
+## Typed by script: the last comparison with the earlier keyboard (2026-12-23, iPhone 18 Pro simulator, iOS 27.2, optimised build)
 
 | Keyboard | Suggestions | CPU per key | Memory at first show | Memory after 103 keys |
 |---|---|---|---|---|
-| Hayatar (KeyboardKit, Hunspell) | on | 41.1 ms | 43 MB | 54 MB |
-| Hayatar (KeyboardKit, Hunspell) | off | 24.1 ms | 39 MB | 48 MB |
+| Earlier Hayatar (Hunspell) | on | 41.1 ms | 43 MB | 54 MB |
+| Earlier Hayatar (Hunspell) | off | 24.1 ms | 39 MB | 48 MB |
 | Hayatar (new, fastspell) | on | 9.8 ms | 13 MB | 23 MB |
 | Hayatar (new, fastspell) | off | 5.8 ms | 13 MB | 23 MB |
 

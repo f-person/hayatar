@@ -15,8 +15,6 @@ Longer-term stuff is below:
 
 ## Acknowledgements
 
-* [KeyboardKit](https://github.com/KeyboardKit/KeyboardKit), the package the keyboard was built on
-  until its own code replaced it
 * [ArmenianKeyboard](https://github.com/deimusmeister/ArmenianKeyboard) for existing :)
 * [Hunspell](https://hunspell.github.io), whose dictionary format the word suggestions read and whose
   iOS port ([Hunspell-iOS](https://github.com/aaronSig/Hunspell-iOS)) powered them before fastspell
@@ -114,7 +112,7 @@ starting text); copy it again after adding a state to `InputStateCatalog`.
 
 `HayatarKeyboard/` is the keyboard extension ("Armenian" in the keyboard list, bundle identifier
 `dev.fperson.hayatar.Armenian`): it draws what the core computes with plain layers and feeds it touches. It
-replaced the extension built on KeyboardKit and Hunspell on 2026-12-24 and kept that extension's identifier, so
+replaced the earlier extension on 2026-12-24 and kept that extension's identifier, so
 a keyboard already switched on stays switched on. The tools know it as `hayatar`:
 
 ```sh
