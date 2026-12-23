@@ -7,7 +7,6 @@
 
 import Foundation
 import SwiftUI
-import KeyboardKit
 
 struct InstructionsView: View {
     let onOk: () -> Void

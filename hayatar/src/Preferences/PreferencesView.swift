@@ -58,10 +58,10 @@ struct PreferencesView: View {
                         Text("Autocapitalization")
                     }
                     Toggle(isOn: defaults.favorLikelyLetters.binding()) {
-                        Text("Favor likely letters between keys (new keyboard)")
+                        Text("Favor likely letters between keys")
                     }
                     Toggle(isOn: defaults.enableSwipeTyping.binding()) {
-                        Text("Slide to type (new keyboard)")
+                        Text("Slide to type")
                     }
                 }
                 

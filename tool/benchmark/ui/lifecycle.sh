@@ -6,7 +6,6 @@
 # Settings (environment variables, all optional):
 #   UDID, DICTIONARY, SUGGESTIONS, CONFIGURATION, DERIVED   as in run.sh
 #   CYCLES           hide/show cycles                       default: 20
-#   VARIANT          stock | noemoji (KeyboardKit without its hidden emoji keyboard)   default: stock
 #   SKIP_APP_BUILD   1 = use the hayatar build already installed
 #   SAMPLE_LAUNCH    1 = take a CPU sample of the cold start  default: 0
 # The Armenian keyboard must be enabled in the simulator. Results: ../results/lifecycle/<run name>/
@@ -18,21 +17,13 @@ udid="${UDID:-$(xcrun simctl list devices booted | sed -n 's/.*(\([0-9A-F-]\{36\
 dictionary="${DICTIONARY:-armenianSpellCheckDictionary}"
 suggestions="${SUGGESTIONS:-true}"
 configuration="${CONFIGURATION:-Release}"
-variant="${VARIANT:-stock}"
 derived="${DERIVED:-$HOME/Library/Caches/hayatar-benchmark}"
-app_derived="$derived/app-$variant"
+app_derived="$derived/app"
 cycles="${CYCLES:-20}"
-results="$here/../results/lifecycle/$(date +%Y%m%d-%H%M%S)-$dictionary-$configuration-suggestions-$suggestions-$variant"
+results="$here/../results/lifecycle/$(date +%Y%m%d-%H%M%S)-$dictionary-$configuration-suggestions-$suggestions"
 mkdir -p "$results"
 
 if [ "${SKIP_APP_BUILD:-0}" != 1 ]; then
-  if [ "$variant" = noemoji ]; then
-    xcodebuild -resolvePackageDependencies -project "$repository/hayatar.xcodeproj" -scheme hayatar -derivedDataPath "$app_derived" > "$results/resolve.log" 2>&1
-    keyboard_view="$app_derived/SourcePackages/checkouts/KeyboardKit/Sources/KeyboardKit/System/SystemKeyboard.swift"
-    chmod u+w "$keyboard_view"
-    perl -0pi -e 's/        \.overlay\(emojiKeyboard, alignment: \.bottom\)\n//' "$keyboard_view"
-    ! grep -q "overlay(emojiKeyboard" "$keyboard_view" || { echo "emoji patch did not apply" >&2; exit 1; }
-  fi
   xcodebuild -project "$repository/hayatar.xcodeproj" -scheme hayatar -configuration "$configuration" ONLY_ACTIVE_ARCH=YES \
     -destination "id=$udid" -derivedDataPath "$app_derived" build > "$results/app-build.log" 2>&1 || { grep 'error: ' "$results/app-build.log" | head; exit 1; }
   xcrun simctl install "$udid" "$app_derived/Build/Products/$configuration-iphonesimulator/hayatar.app"
@@ -46,12 +37,12 @@ domain="${preferences%.plist}"
 xcrun simctl spawn "$udid" defaults write "$domain" spellCheckDictionary -string "$dictionary"
 xcrun simctl spawn "$udid" defaults write "$domain" enableSuggestions -bool "$suggestions"
 
-extension_pid() { pgrep -f "Devices/$udid/.*Armenian.appex/Armenian" | head -1 || true; }
+extension_pid() { pgrep -f "Devices/$udid/.*HayatarKeyboard.appex/HayatarKeyboard" | head -1 || true; }
 xcrun simctl terminate "$udid" example.keyboardbench.host 2>/dev/null || true
 old="$(extension_pid)"; [ -z "$old" ] || kill "$old" 2>/dev/null || true
 sleep 2
 
-xcrun simctl spawn "$udid" log stream --style compact --level info --predicate 'process == "Armenian"' > "$results/extension.log" 2>/dev/null &
+xcrun simctl spawn "$udid" log stream --style compact --level info --predicate 'process == "HayatarKeyboard"' > "$results/extension.log" 2>/dev/null &
 log_stream=$!
 trap 'kill "$log_stream" 2>/dev/null || true; xcrun simctl terminate "$udid" example.keyboardbench.host >/dev/null 2>&1 || true' EXIT
 sleep 2

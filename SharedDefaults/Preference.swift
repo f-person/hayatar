@@ -82,7 +82,7 @@ public enum PreferenceKey: String, CaseIterable {
 }
 
 public enum SpellCheckDictionary: String, CaseIterable {
-    /// The two dictionaries of reformed spelling as one; the rewritten keyboard has it, Hunspell has no such file.
+    /// The two dictionaries of reformed spelling as one.
     case hayatarReformed
     case armenianSpellCheckDictionary
     case martakertHyspell
@@ -101,16 +101,6 @@ public enum SpellCheckDictionary: String, CaseIterable {
         }
     }
     
-    /// The files the KeyboardKit keyboard's Hunspell reads for this choice.
-    public var hunspellFilename: String {
-        switch self {
-        case .hayatarReformed:
-            return SpellCheckDictionary.armenianSpellCheckDictionary.filename
-        case .armenianSpellCheckDictionary, .martakertHyspell, .wooormHyw:
-            return filename
-        }
-    }
-
     public var name: String {
         switch self {
         case .hayatarReformed:

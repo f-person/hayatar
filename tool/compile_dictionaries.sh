@@ -14,19 +14,19 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 clang++ -std=c++17 -O2 -I fastspell/include fastspell/src/*.cpp fastspell/tools/compile.cpp -o "$work/fastspell-compile"
 mkdir -p HayatarKeyboard/Dictionaries
-for folder in Armenian/Dictionaries/*/; do
+for folder in dictionaries/*/; do
   name="$(basename "$folder")"
   counts=misc/corpus/hywiki-words.tsv
   [ "$name" != wooorm_hyw ] || counts=misc/corpus/hywwiki-words.tsv
   [ -f "$counts" ] || counts=""
-  "$work/fastspell-compile" "Armenian/Dictionaries/$name/$name.aff" "Armenian/Dictionaries/$name/$name.dic" "$work/$name.fspl" $counts
+  "$work/fastspell-compile" "dictionaries/$name/$name.aff" "dictionaries/$name/$name.dic" "$work/$name.fspl" $counts
   cp "$work/$name.fspl" "HayatarKeyboard/Dictionaries/$name.fspl"
 done
 # One dictionary of the two of reformed spelling: each lacks common words the other has (the larger one «չկա»).
 counts=misc/corpus/hywiki-words.tsv
 [ -f "$counts" ] || counts=""
-"$work/fastspell-compile" Armenian/Dictionaries/martakert_hyspell/martakert_hyspell.aff Armenian/Dictionaries/martakert_hyspell/martakert_hyspell.dic \
-  "$work/hayatar_hy.fspl" $counts --with Armenian/Dictionaries/arm_spellcheck_dict/arm_spellcheck_dict.aff Armenian/Dictionaries/arm_spellcheck_dict/arm_spellcheck_dict.dic
+"$work/fastspell-compile" dictionaries/martakert_hyspell/martakert_hyspell.aff dictionaries/martakert_hyspell/martakert_hyspell.dic \
+  "$work/hayatar_hy.fspl" $counts --with dictionaries/arm_spellcheck_dict/arm_spellcheck_dict.aff dictionaries/arm_spellcheck_dict/arm_spellcheck_dict.dic
 cp "$work/hayatar_hy.fspl" HayatarKeyboard/Dictionaries/hayatar_hy.fspl
 ls -l HayatarKeyboard/Dictionaries
 REMOTE

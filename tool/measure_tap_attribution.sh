@@ -6,7 +6,7 @@
 # Usage: bash tool/measure_tap_attribution.sh [simulator name]
 #
 # Settings (environment variables, all optional):
-#   KEYBOARDS    keyboards to measure       default: "english armenian" (also: hayatar, rewrite)
+#   KEYBOARDS    keyboards to measure       default: "english armenian" (also: hayatar)
 #   SKIP_BUILD   1 = use the hayatar build already installed
 #   LIMIT        stop after this many batches, to try the tool out
 #   LIKELY_LETTERS  on | off: Hayatar's setting that favours likely letters; results then go to a folder

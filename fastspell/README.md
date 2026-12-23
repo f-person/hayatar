@@ -62,7 +62,6 @@ A dictionary can be used from several threads at once. The rewritten keyboard (`
 | Test | What fails it |
 |---|---|
 | `differential` against upstream Hunspell | any word the two judge differently, out of about 12 million per dictionary |
-| `differential` against the copy the app ships | a disagreement not explained by that copy's missing case table or older hyphen rules |
 | `quality` | fastspell offering the intended word less often than the reference |
 | `suggestions` | fixed expectations for suggestions, and for rejecting damaged files |
 | sanitized pass | undefined behaviour or a bad memory access in fastspell's own code |

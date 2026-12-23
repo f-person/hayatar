@@ -15,11 +15,11 @@ Longer-term stuff is below:
 
 ## Acknowledgements
 
-* [KeyboardKit](https://github.com/KeyboardKit/KeyboardKit), the package that makes
-  this project a lot easier to build
+* [KeyboardKit](https://github.com/KeyboardKit/KeyboardKit), the package the keyboard was built on
+  until its own code replaced it
 * [ArmenianKeyboard](https://github.com/deimusmeister/ArmenianKeyboard) for existing :)
-* [Hunspell-iOS](https://github.com/aaronSig/Hunspell-iOS), the iOS port of Hunspell
-  that powers the word suggestions/spell checking
+* [Hunspell](https://hunspell.github.io), whose dictionary format the word suggestions read and whose
+  iOS port ([Hunspell-iOS](https://github.com/aaronSig/Hunspell-iOS)) powered them before fastspell
 * [Armenian spell checker dictionary](https://addons.mozilla.org/en-US/firefox/addon/armenian-spell-checker-diction/),
   the dictionary that powers the spell checking
 * My friends and everyone from the [discussion chat](https://t.me/hayatar_keyboard)
@@ -64,7 +64,7 @@ text comes back shortened there.
 
 `KEYBOARD=hayatar bash tool/record_keyboard_scenarios.sh` replays the same scenarios on Hayatar and
 prints every step that differs from the iOS recording. To make its keys tappable, the keyboard keeps
-a file of the keys it drew (`Armenian/DrawnKeysReport.swift`, compiled for the simulator only) in the
+a file of the keys it drew (`HayatarKeyboard/DrawnKeysReport.swift`, compiled for the simulator only) in the
 app group container, and the script reads it from the simulator's disk.
 
 ### Measured iOS keyboards
@@ -90,7 +90,7 @@ all three keyboards, and measures what each hold changes on screen (`misc/key-pr
 iOS Armenian and iOS English keyboards: each row of `tool/caret_mode/experiments.tsv` is a scripted hold, swipe or drag,
 filmed and measured frame by frame (how long until the keys blank, the fade, the colours, where the caret goes, when
 the keys return) with the field's text afterwards. Tables go to
-`reference/keyboard/<simulator>-ios<version>/<keyboard>/caret-mode-<appearance>/`. `KEYBOARDS=rewrite` measures the
+`reference/keyboard/<simulator>-ios<version>/<keyboard>/caret-mode-<appearance>/`. `KEYBOARDS=hayatar` measures the
 new keyboard the same way into `misc/caret-mode/` and prints where its summary differs from the iOS one;
 `ONLY=<name prefix>` runs a few experiments, `APPEARANCE=dark` the dark colours. The script holds the settings.
 
@@ -110,17 +110,20 @@ bash tool/test_keyboard_core.sh --filter TypingScenarioTests
 `reference/keyboard/input-states.tsv` is a copy of a capture run's `states.tsv` (each state's field settings and
 starting text); copy it again after adding a state to `InputStateCatalog`.
 
-### The rewritten keyboard
+### The keyboard extension
 
-`HayatarKeyboard/` is a second keyboard extension ("Hayatar (new)" in the keyboard list) that draws what the core
-computes with plain layers and feeds it touches; it uses neither KeyboardKit nor Hunspell. It ships beside the
-KeyboardKit keyboard until it matches iOS everywhere, then replaces it. The tools know it as `rewrite`:
+`HayatarKeyboard/` is the keyboard extension ("Armenian" in the keyboard list, bundle identifier
+`dev.fperson.hayatar.Armenian`): it draws what the core computes with plain layers and feeds it touches. It
+replaced the extension built on KeyboardKit and Hunspell on 2026-12-24 and kept that extension's identifier, so
+a keyboard already switched on stays switched on. The tools know it as `hayatar`:
 
 ```sh
-KEYBOARDS="armenian hayatar rewrite" bash tool/capture_input_states.sh   # screenshots of every input state
-KEYBOARD=rewrite bash tool/record_keyboard_scenarios.sh                  # typing scenarios against iOS
-KEYBOARDS="armenian rewrite" bash tool/capture_key_presses.sh            # held keys: popup, alternatives
+bash tool/capture_input_states.sh                                        # screenshots of every input state
+KEYBOARD=hayatar bash tool/record_keyboard_scenarios.sh                  # typing scenarios against iOS
+KEYBOARDS="armenian hayatar" bash tool/capture_key_presses.sh            # held keys: popup, alternatives
 ```
+
+The Hunspell-format sources of the dictionaries are in `dictionaries/`.
 
 Suggestions come from `fastspell` (a local Swift package over its C interface) reading compiled dictionaries in
 `HayatarKeyboard/Dictionaries/`. After a Hunspell dictionary or fastspell's file format changes:
@@ -133,7 +136,7 @@ What only Hayatar has (suggestions) is replayed from its own table, against expe
 `reference/keyboard/<run>/hayatar-only/`:
 
 ```sh
-KEYBOARD=rewrite SCENARIOS=tool/hayatar_scenarios.tsv REFERENCE=hayatar-only bash tool/record_keyboard_scenarios.sh
+KEYBOARD=hayatar SCENARIOS=tool/hayatar_scenarios.tsv REFERENCE=hayatar-only bash tool/record_keyboard_scenarios.sh
 ```
 
 ### Swipe typing
@@ -141,7 +144,7 @@ KEYBOARD=rewrite SCENARIOS=tool/hayatar_scenarios.tsv REFERENCE=hayatar-only bas
 ```sh
 bash tool/measure_swipe_typing.sh                               # iOS English, tracked under reference/
 ONLY=deleteAfter bash tool/measure_swipe_typing.sh              # the experiments whose name starts so
-KEYBOARD=rewrite EXPERIMENTS=<table> bash tool/measure_swipe_typing.sh
+KEYBOARD=hayatar EXPERIMENTS=<table> bash tool/measure_swipe_typing.sh
 python3 tool/swipe_typing/measure_band.py <screenshot.png> <band top> <band bottom>   # on the builder
 ```
 
@@ -154,7 +157,7 @@ as a picture. In `tool/hayatar_scenarios.tsv` a step `slide:<key>-<key>` draws a
 
 ```sh
 bash tool/measure_tap_attribution.sh                          # iOS English and iOS Armenian, tracked under reference/
-KEYBOARDS="hayatar rewrite" bash tool/measure_tap_attribution.sh
+KEYBOARDS=hayatar bash tool/measure_tap_attribution.sh
 perl tool/tap_attribution/boundaries.pl <taps.tsv>            # where the answer changes along each scanned line
 perl tool/tap_attribution/compare_rules.pl <keys.tsv> <taps.tsv> 1 0   # how well simple rules explain a recording
 ```

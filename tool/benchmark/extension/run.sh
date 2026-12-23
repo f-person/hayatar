@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
-# Types a fixed text on the real keyboard extensions in a simulator by scripted touches and reads each
-# extension process's CPU time and memory, so the KeyboardKit keyboard and the rewritten one are measured
-# the same way. Builds the app optimised (Release).
+# Types a fixed text on the keyboard extension in a simulator by scripted touches and reads the extension
+# process's CPU time and memory. Builds the app optimised (Release).
 # Usage: bash tool/benchmark/extension/run.sh [simulator name]
 #
 # Settings (environment variables, all optional):
-#   KEYBOARDS    hayatar (KeyboardKit) and/or rewrite     default: "hayatar rewrite"
+#   KEYBOARDS    the keyboard extensions to measure      default: "hayatar"
 #   SUGGESTIONS  on and/or off                            default: "on off"
 #   SKIP_BUILD   1 = use the build already installed
 #   DICTIONARY   the dictionary the keyboards use, a SpellCheckDictionary case   default: hayatarReformed
-#                (the KeyboardKit keyboard reads arm_spellcheck_dict for that one)
 #
 # Prints one tab-separated row per keyboard and setting and keeps it in
 # tool/benchmark/results/extension/<time>.tsv. CPU per key is the process's CPU time while typing, less
@@ -27,7 +25,7 @@ results_directory="$project_directory/tool/benchmark/results/extension"
 mkdir -p "$results_directory"
 
 ssh -o BatchMode=yes builder "bash -s -- $(printf "%q %q %q %q %q %q %q" \
-  "$simulator_name" "${KEYBOARDS:-hayatar rewrite}" "${SUGGESTIONS:-on off}" "$project_directory" "$staged_simulator_tools" "${SKIP_BUILD:-0}" "${DICTIONARY:-hayatarReformed}")" <<'REMOTE' | tee "$results_directory/$(date +%Y%m%d-%H%M%S).tsv"
+  "$simulator_name" "${KEYBOARDS:-hayatar}" "${SUGGESTIONS:-on off}" "$project_directory" "$staged_simulator_tools" "${SKIP_BUILD:-0}" "${DICTIONARY:-hayatarReformed}")" <<'REMOTE' | tee "$results_directory/$(date +%Y%m%d-%H%M%S).tsv"
 set -euo pipefail
 simulator_name="$1" keyboards="$2" suggestion_settings="$3" project_directory="$4" simulator_tools="$5" skip_build="$6" dictionary="$7"
 source "$project_directory/tool/lib/simulator.sh"
@@ -76,7 +74,7 @@ for _ in $(seq 30); do script_only_steps+=("wait:0.1"); done
 printf 'keyboard\tsuggestions\tkeys\tcpu_ms_per_key\tscript_warm_up_cpu_ms\tidle_cpu_ms_per_second\ttyping_seconds\tmemory_first_show_mb\tmemory_after_typing_mb\ttyped_text_ok\n'
 for keyboard in $keyboards; do
   select_keyboard "$keyboard"
-  case "$keyboard" in hayatar) extension=Armenian ;; rewrite) extension=HayatarKeyboard ;; *) echo "not an extension: $keyboard" >&2; exit 1 ;; esac
+  case "$keyboard" in hayatar) extension=HayatarKeyboard ;; *) echo "not an extension: $keyboard" >&2; exit 1 ;; esac
   for suggestions in $suggestion_settings; do
     # A first launch stores the setting; the extension is then started afresh so that it reads it.
     launch_with "$suggestions"

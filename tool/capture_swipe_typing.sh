@@ -4,7 +4,7 @@
 # Usage: bash tool/capture_swipe_typing.sh [simulator name]
 #
 # Settings (environment variables, all optional):
-#   KEYBOARD     english | armenian | hayatar | rewrite          default: english
+#   KEYBOARD     english | armenian | hayatar                    default: english
 #   WORDS        slides, each as the key it starts on and the key it ends on joined by "-" (the device tools
 #                draw one straight stroke per touch)             default: "p-t h-e a-l"
 #   SECONDS_PER_WORD  how long each slide lasts                  default: 2

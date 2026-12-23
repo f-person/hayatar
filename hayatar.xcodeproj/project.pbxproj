@@ -25,24 +25,13 @@
 		0A5717F0000000000000000D /* HayatarKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000002 /* HayatarKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		0A5717F0000000000000000E /* SharedDefaults.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 02485AA929DFABCE00244E8F /* SharedDefaults.framework */; };
 		0A5717F00000000000000011 /* HayatarKeyboardCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0A5717F00000000000000010 /* HayatarKeyboardCore */; };
-		020237DE29F4AAAC0024FF8B /* KeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020237DD29F4AAAC0024FF8B /* KeyboardView.swift */; };
-		0A5717E10000000000000007 /* DrawnKeysReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000007 /* DrawnKeysReport.swift */; };
-		020237E529F550490024FF8B /* martakert_hyspell.dic in Resources */ = {isa = PBXBuildFile; fileRef = 020237E229F550490024FF8B /* martakert_hyspell.dic */; };
-		020237E629F550490024FF8B /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 020237E329F550490024FF8B /* LICENSE */; };
-		020237E729F550490024FF8B /* martakert_hyspell.aff in Resources */ = {isa = PBXBuildFile; fileRef = 020237E429F550490024FF8B /* martakert_hyspell.aff */; };
 		0207FDB629FC873F00D041B7 /* AppView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0207FDB529FC873F00D041B7 /* AppView.swift */; };
 		0207FDBB29FC8DF800D041B7 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0207FDBA29FC8DF800D041B7 /* AboutView.swift */; };
-		0208A11B29CEEF8700905755 /* ArmenianLayoutProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0208A11A29CEEF8700905755 /* ArmenianLayoutProvider.swift */; };
-		0208A11D29CEF20E00905755 /* ArmenianInputSetProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0208A11C29CEF20E00905755 /* ArmenianInputSetProvider.swift */; };
-		0218B21E29DB63D90073A853 /* ArmenianActionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0218B21D29DB63D90073A853 /* ArmenianActionHandler.swift */; };
 		0227F0512A0FC8D100C67168 /* InstructionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0227F0502A0FC8D100C67168 /* InstructionsView.swift */; };
 		022D42E029CE69C5000F71B1 /* hayatarApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 022D42DF29CE69C5000F71B1 /* hayatarApp.swift */; };
 		022D42E229CE69C5000F71B1 /* PreferencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 022D42E129CE69C5000F71B1 /* PreferencesView.swift */; };
 		022D42E429CE69C6000F71B1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 022D42E329CE69C6000F71B1 /* Assets.xcassets */; };
 		022D42E729CE69C6000F71B1 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 022D42E629CE69C6000F71B1 /* Preview Assets.xcassets */; };
-		022D42F429CE6A3A000F71B1 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 022D42F329CE6A3A000F71B1 /* KeyboardViewController.swift */; };
-		022D42F829CE6A3A000F71B1 /* Armenian.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 022D42F129CE6A39000F71B1 /* Armenian.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		022D42FF29CE6DED000F71B1 /* KeyboardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 022D42FE29CE6DED000F71B1 /* KeyboardKit */; };
 		023DDEFA2A2140D20085A3C5 /* Helpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 023DDEF92A2140D20085A3C5 /* Helpers.swift */; };
 		02485AAC29DFABCE00244E8F /* SharedDefaults.h in Headers */ = {isa = PBXBuildFile; fileRef = 02485AAB29DFABCE00244E8F /* SharedDefaults.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		02485AAF29DFABCE00244E8F /* SharedDefaults.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 02485AA929DFABCE00244E8F /* SharedDefaults.framework */; };
@@ -51,43 +40,11 @@
 		02485ABC29DFAC2500244E8F /* SharedDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02485ABB29DFAC2500244E8F /* SharedDefaults.swift */; };
 		02485ABE29DFBE2500244E8F /* LabelledTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02485ABD29DFBE2500244E8F /* LabelledTextField.swift */; };
 		02485AC029DFC06700244E8F /* ResetSettingsButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02485ABF29DFC06700244E8F /* ResetSettingsButton.swift */; };
-		02519A4329E4D7E60014B4CD /* AutocompleteProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02519A4229E4D7E60014B4CD /* AutocompleteProvider.swift */; };
 		025FC95A29E0FE09008B7E6B /* SyncSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 025FC95929E0FE09008B7E6B /* SyncSettingsView.swift */; };
-		026C77C42A11320900CDBE33 /* KeyboardAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 026C77C32A11320900CDBE33 /* KeyboardAppearance.swift */; };
 		026C77C62A11493B00CDBE33 /* Settings.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 026C77C52A11493B00CDBE33 /* Settings.bundle */; };
-		0274E27629EAD4B500AC6CB6 /* README-arm_spellcheck_dict.txt in Resources */ = {isa = PBXBuildFile; fileRef = 0274E27329EAD4B500AC6CB6 /* README-arm_spellcheck_dict.txt */; };
-		0274E27729EAD4B500AC6CB6 /* arm_spellcheck_dict.dic in Resources */ = {isa = PBXBuildFile; fileRef = 0274E27429EAD4B500AC6CB6 /* arm_spellcheck_dict.dic */; };
-		0274E27829EAD4B500AC6CB6 /* arm_spellcheck_dict.aff in Resources */ = {isa = PBXBuildFile; fileRef = 0274E27529EAD4B500AC6CB6 /* arm_spellcheck_dict.aff */; };
-		0274E27B29EB099E00AC6CB6 /* HunspellBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = 0274E27929EB099E00AC6CB6 /* HunspellBridge.mm */; };
 		0274E27D29EB5DC400AC6CB6 /* Preference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0274E27C29EB5DC400AC6CB6 /* Preference.swift */; };
 		0274E27F29EB632600AC6CB6 /* Storage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0274E27E29EB632500AC6CB6 /* Storage.swift */; };
-		0288C5F829D3518500AF6638 /* ArmenianCalloutProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0288C5F729D3518500AF6638 /* ArmenianCalloutProvider.swift */; };
-		02A4E7442A2D7C41003D6CC8 /* license in Resources */ = {isa = PBXBuildFile; fileRef = 02A4E7432A2D7C41003D6CC8 /* license */; };
-		02A4E7472A2D7C4F003D6CC8 /* wooorm_hyw.dic in Resources */ = {isa = PBXBuildFile; fileRef = 02A4E7452A2D7C4F003D6CC8 /* wooorm_hyw.dic */; };
-		02A4E7482A2D7C4F003D6CC8 /* wooorm_hyw.aff in Resources */ = {isa = PBXBuildFile; fileRef = 02A4E7462A2D7C4F003D6CC8 /* wooorm_hyw.aff */; };
-		02AA52A32A143D7D00447ED9 /* LayoutExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02AA52A22A143D7D00447ED9 /* LayoutExtensions.swift */; };
 		02B121822A1D82D600A167BA /* ConditionalComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B121802A1D829E00A167BA /* ConditionalComponents.swift */; };
-		02D0226D29E848EA00C34C0A /* README in Resources */ = {isa = PBXBuildFile; fileRef = 02D0223329E848E900C34C0A /* README */; };
-		02D0226E29E848EA00C34C0A /* license.hunspell in Resources */ = {isa = PBXBuildFile; fileRef = 02D0223429E848E900C34C0A /* license.hunspell */; };
-		02D0227029E848EA00C34C0A /* dictionary.lst in Resources */ = {isa = PBXBuildFile; fileRef = 02D0223829E848E900C34C0A /* dictionary.lst */; };
-		02D0227729E848EA00C34C0A /* hunzip.mm in Sources */ = {isa = PBXBuildFile; fileRef = 02D0224529E848E900C34C0A /* hunzip.mm */; };
-		02D0227829E848EA00C34C0A /* hunspell.mm in Sources */ = {isa = PBXBuildFile; fileRef = 02D0224829E848E900C34C0A /* hunspell.mm */; };
-		02D0227B29E848EA00C34C0A /* SpellChecker.mm in Sources */ = {isa = PBXBuildFile; fileRef = 02D0224F29E848E900C34C0A /* SpellChecker.mm */; };
-		02D0227C29E848EA00C34C0A /* hunvisapi.h.in in Resources */ = {isa = PBXBuildFile; fileRef = 02D0225029E848E900C34C0A /* hunvisapi.h.in */; };
-		02D0227D29E848EA00C34C0A /* license.myspell in Resources */ = {isa = PBXBuildFile; fileRef = 02D0225129E848EA00C34C0A /* license.myspell */; };
-		02D0227E29E848EA00C34C0A /* makefile.mk in Resources */ = {isa = PBXBuildFile; fileRef = 02D0225329E848EA00C34C0A /* makefile.mk */; };
-		02D0228029E848EA00C34C0A /* filemgr.mm in Sources */ = {isa = PBXBuildFile; fileRef = 02D0225629E848EA00C34C0A /* filemgr.mm */; };
-		02D0228329E848EA00C34C0A /* affentry.mm in Sources */ = {isa = PBXBuildFile; fileRef = 02D0225929E848EA00C34C0A /* affentry.mm */; };
-		02D0228529E848EA00C34C0A /* replist.mm in Sources */ = {isa = PBXBuildFile; fileRef = 02D0225B29E848EA00C34C0A /* replist.mm */; };
-		02D0228729E848EA00C34C0A /* phonet.mm in Sources */ = {isa = PBXBuildFile; fileRef = 02D0226229E848EA00C34C0A /* phonet.mm */; };
-		02D0228829E848EA00C34C0A /* hunspell.dsp in Resources */ = {isa = PBXBuildFile; fileRef = 02D0226329E848EA00C34C0A /* hunspell.dsp */; };
-		02D0228929E848EA00C34C0A /* affixmgr.mm in Sources */ = {isa = PBXBuildFile; fileRef = 02D0226429E848EA00C34C0A /* affixmgr.mm */; };
-		02D0228A29E848EA00C34C0A /* dictmgr.mm in Sources */ = {isa = PBXBuildFile; fileRef = 02D0226529E848EA00C34C0A /* dictmgr.mm */; };
-		02D0228B29E848EA00C34C0A /* csutil.mm in Sources */ = {isa = PBXBuildFile; fileRef = 02D0226629E848EA00C34C0A /* csutil.mm */; };
-		02D0228D29E848EA00C34C0A /* hashmgr.mm in Sources */ = {isa = PBXBuildFile; fileRef = 02D0226929E848EA00C34C0A /* hashmgr.mm */; };
-		02D0228E29E848EA00C34C0A /* suggestmgr.mm in Sources */ = {isa = PBXBuildFile; fileRef = 02D0226C29E848EA00C34C0A /* suggestmgr.mm */; };
-		02EE058A29D877C200C7752D /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 02EE058929D877C200C7752D /* README.md */; };
-		02EE058C29D8B84500C7752D /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02EE058B29D8B84500C7752D /* Extensions.swift */; };
 		0A5717E10000000000000001 /* InputState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000001 /* InputState.swift */; };
 		0A5717E10000000000000002 /* InputStateCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000002 /* InputStateCatalog.swift */; };
 		0A5717E10000000000000003 /* InputTraitNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000003 /* InputTraitNames.swift */; };
@@ -111,21 +68,7 @@
 			remoteGlobalIDString = 02485AA829DFABCE00244E8F;
 			remoteInfo = SharedDefaults;
 		};
-		022D42F629CE6A3A000F71B1 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 022D42D429CE69C5000F71B1 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 022D42F029CE6A39000F71B1;
-			remoteInfo = Armenian;
-		};
 		02485AAD29DFABCE00244E8F /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 022D42D429CE69C5000F71B1 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 02485AA829DFABCE00244E8F;
-			remoteInfo = SharedDefaults;
-		};
-		02485AB829DFABF900244E8F /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 022D42D429CE69C5000F71B1 /* Project object */;
 			proxyType = 1;
@@ -141,7 +84,6 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				022D42F829CE6A3A000F71B1 /* Armenian.appex in Embed Foundation Extensions */,
 				0A5717F0000000000000000D /* HayatarKeyboard.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
@@ -178,92 +120,27 @@
 		0A5717F00000000000000002 /* HayatarKeyboard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HayatarKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A5717F00000000000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		0A5717F00000000000000014 /* HayatarKeyboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HayatarKeyboard.entitlements; sourceTree = "<group>"; };
-		020237DD29F4AAAC0024FF8B /* KeyboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardView.swift; sourceTree = "<group>"; };
-		0A5717E00000000000000007 /* DrawnKeysReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawnKeysReport.swift; sourceTree = "<group>"; };
-		020237E229F550490024FF8B /* martakert_hyspell.dic */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = martakert_hyspell.dic; sourceTree = "<group>"; };
-		020237E329F550490024FF8B /* LICENSE */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
-		020237E429F550490024FF8B /* martakert_hyspell.aff */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = martakert_hyspell.aff; sourceTree = "<group>"; };
 		0207FDB529FC873F00D041B7 /* AppView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppView.swift; sourceTree = "<group>"; };
 		0207FDBA29FC8DF800D041B7 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
-		0208A11A29CEEF8700905755 /* ArmenianLayoutProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArmenianLayoutProvider.swift; sourceTree = "<group>"; };
-		0208A11C29CEF20E00905755 /* ArmenianInputSetProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArmenianInputSetProvider.swift; sourceTree = "<group>"; };
-		0218B21D29DB63D90073A853 /* ArmenianActionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArmenianActionHandler.swift; sourceTree = "<group>"; };
 		0227F0502A0FC8D100C67168 /* InstructionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstructionsView.swift; sourceTree = "<group>"; };
 		022D42DC29CE69C5000F71B1 /* hayatar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = hayatar.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		022D42DF29CE69C5000F71B1 /* hayatarApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = hayatarApp.swift; sourceTree = "<group>"; };
 		022D42E129CE69C5000F71B1 /* PreferencesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesView.swift; sourceTree = "<group>"; };
 		022D42E329CE69C6000F71B1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		022D42E629CE69C6000F71B1 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
-		022D42F129CE6A39000F71B1 /* Armenian.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = Armenian.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		022D42F329CE6A3A000F71B1 /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
-		022D42F529CE6A3A000F71B1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		023DDEF92A2140D20085A3C5 /* Helpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Helpers.swift; sourceTree = "<group>"; };
 		02485AA929DFABCE00244E8F /* SharedDefaults.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = SharedDefaults.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		02485AAB29DFABCE00244E8F /* SharedDefaults.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SharedDefaults.h; sourceTree = "<group>"; };
 		02485ABB29DFAC2500244E8F /* SharedDefaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedDefaults.swift; sourceTree = "<group>"; };
 		02485ABD29DFBE2500244E8F /* LabelledTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelledTextField.swift; sourceTree = "<group>"; };
 		02485ABF29DFC06700244E8F /* ResetSettingsButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResetSettingsButton.swift; sourceTree = "<group>"; };
-		02519A4229E4D7E60014B4CD /* AutocompleteProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutocompleteProvider.swift; sourceTree = "<group>"; };
 		025FC95929E0FE09008B7E6B /* SyncSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncSettingsView.swift; sourceTree = "<group>"; };
-		026C77C32A11320900CDBE33 /* KeyboardAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardAppearance.swift; sourceTree = "<group>"; };
 		026C77C52A11493B00CDBE33 /* Settings.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = Settings.bundle; sourceTree = "<group>"; };
-		0274E27329EAD4B500AC6CB6 /* README-arm_spellcheck_dict.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = "README-arm_spellcheck_dict.txt"; sourceTree = "<group>"; };
-		0274E27429EAD4B500AC6CB6 /* arm_spellcheck_dict.dic */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = arm_spellcheck_dict.dic; sourceTree = "<group>"; };
-		0274E27529EAD4B500AC6CB6 /* arm_spellcheck_dict.aff */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = arm_spellcheck_dict.aff; sourceTree = "<group>"; };
-		0274E27929EB099E00AC6CB6 /* HunspellBridge.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = HunspellBridge.mm; sourceTree = "<group>"; };
-		0274E27A29EB099E00AC6CB6 /* HunspellBridge.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HunspellBridge.h; sourceTree = "<group>"; };
 		0274E27C29EB5DC400AC6CB6 /* Preference.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preference.swift; sourceTree = "<group>"; };
 		0274E27E29EB632500AC6CB6 /* Storage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Storage.swift; sourceTree = "<group>"; };
-		0288C5F729D3518500AF6638 /* ArmenianCalloutProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArmenianCalloutProvider.swift; sourceTree = "<group>"; };
-		02A4E7432A2D7C41003D6CC8 /* license */ = {isa = PBXFileReference; lastKnownFileType = text; path = license; sourceTree = "<group>"; };
-		02A4E7452A2D7C4F003D6CC8 /* wooorm_hyw.dic */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = wooorm_hyw.dic; sourceTree = "<group>"; };
-		02A4E7462A2D7C4F003D6CC8 /* wooorm_hyw.aff */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = wooorm_hyw.aff; sourceTree = "<group>"; };
-		02AA52A22A143D7D00447ED9 /* LayoutExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutExtensions.swift; sourceTree = "<group>"; };
 		02B121802A1D829E00A167BA /* ConditionalComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConditionalComponents.swift; sourceTree = "<group>"; };
-		02D0223129E848E800C34C0A /* Armenian-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Armenian-Bridging-Header.h"; sourceTree = "<group>"; };
-		02D0223229E848E900C34C0A /* hashmgr.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = hashmgr.h; sourceTree = "<group>"; };
-		02D0223329E848E900C34C0A /* README */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = README; sourceTree = "<group>"; };
-		02D0223429E848E900C34C0A /* license.hunspell */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = license.hunspell; sourceTree = "<group>"; };
-		02D0223729E848E900C34C0A /* hunspell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = hunspell.h; sourceTree = "<group>"; };
-		02D0223829E848E900C34C0A /* dictionary.lst */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = dictionary.lst; sourceTree = "<group>"; };
-		02D0223929E848E900C34C0A /* htypes.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = htypes.h; sourceTree = "<group>"; };
-		02D0223C29E848E900C34C0A /* dictmgr.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = dictmgr.h; sourceTree = "<group>"; };
-		02D0223D29E848E900C34C0A /* replist.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = replist.h; sourceTree = "<group>"; };
-		02D0224229E848E900C34C0A /* atypes.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = atypes.h; sourceTree = "<group>"; };
-		02D0224329E848E900C34C0A /* SpellChecker.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SpellChecker.h; sourceTree = "<group>"; };
-		02D0224429E848E900C34C0A /* baseaffix.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = baseaffix.h; sourceTree = "<group>"; };
-		02D0224529E848E900C34C0A /* hunzip.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = hunzip.mm; sourceTree = "<group>"; };
-		02D0224629E848E900C34C0A /* config.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = config.h; sourceTree = "<group>"; };
-		02D0224729E848E900C34C0A /* phonet.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = phonet.h; sourceTree = "<group>"; };
-		02D0224829E848E900C34C0A /* hunspell.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = hunspell.mm; sourceTree = "<group>"; };
-		02D0224A29E848E900C34C0A /* langnum.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = langnum.h; sourceTree = "<group>"; };
-		02D0224D29E848E900C34C0A /* affentry.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = affentry.h; sourceTree = "<group>"; };
-		02D0224E29E848E900C34C0A /* filemgr.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = filemgr.h; sourceTree = "<group>"; };
-		02D0224F29E848E900C34C0A /* SpellChecker.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = SpellChecker.mm; sourceTree = "<group>"; };
-		02D0225029E848E900C34C0A /* hunvisapi.h.in */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = hunvisapi.h.in; sourceTree = "<group>"; };
-		02D0225129E848EA00C34C0A /* license.myspell */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = license.myspell; sourceTree = "<group>"; };
-		02D0225229E848EA00C34C0A /* csutil.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = csutil.h; sourceTree = "<group>"; };
-		02D0225329E848EA00C34C0A /* makefile.mk */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = makefile.mk; sourceTree = "<group>"; };
-		02D0225529E848EA00C34C0A /* hunvisapi.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = hunvisapi.h; sourceTree = "<group>"; };
-		02D0225629E848EA00C34C0A /* filemgr.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = filemgr.mm; sourceTree = "<group>"; };
-		02D0225929E848EA00C34C0A /* affentry.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = affentry.mm; sourceTree = "<group>"; };
-		02D0225B29E848EA00C34C0A /* replist.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = replist.mm; sourceTree = "<group>"; };
-		02D0225D29E848EA00C34C0A /* suggestmgr.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = suggestmgr.h; sourceTree = "<group>"; };
-		02D0225E29E848EA00C34C0A /* w_char.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = w_char.h; sourceTree = "<group>"; };
-		02D0226229E848EA00C34C0A /* phonet.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = phonet.mm; sourceTree = "<group>"; };
-		02D0226329E848EA00C34C0A /* hunspell.dsp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = hunspell.dsp; sourceTree = "<group>"; };
-		02D0226429E848EA00C34C0A /* affixmgr.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = affixmgr.mm; sourceTree = "<group>"; };
-		02D0226529E848EA00C34C0A /* dictmgr.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = dictmgr.mm; sourceTree = "<group>"; };
-		02D0226629E848EA00C34C0A /* csutil.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = csutil.mm; sourceTree = "<group>"; };
-		02D0226829E848EA00C34C0A /* affixmgr.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = affixmgr.h; sourceTree = "<group>"; };
-		02D0226929E848EA00C34C0A /* hashmgr.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = hashmgr.mm; sourceTree = "<group>"; };
-		02D0226B29E848EA00C34C0A /* hunzip.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = hunzip.h; sourceTree = "<group>"; };
-		02D0226C29E848EA00C34C0A /* suggestmgr.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = suggestmgr.mm; sourceTree = "<group>"; };
 		02D494BB29D5F1C000C1D087 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		02EE058929D877C200C7752D /* README.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = SOURCE_ROOT; };
-		02EE058B29D8B84500C7752D /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
 		02EE490429DCC375003DDDD8 /* hayatar.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = hayatar.entitlements; sourceTree = "<group>"; };
-		02EE490529DCC39B003DDDD8 /* Armenian.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Armenian.entitlements; sourceTree = "<group>"; };
 		0A5717E00000000000000001 /* InputState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputState.swift; sourceTree = "<group>"; };
 		0A5717E00000000000000002 /* InputStateCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputStateCatalog.swift; sourceTree = "<group>"; };
 		0A5717E00000000000000003 /* InputTraitNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputTraitNames.swift; sourceTree = "<group>"; };
@@ -288,15 +165,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				02485AAF29DFABCE00244E8F /* SharedDefaults.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		022D42EE29CE6A39000F71B1 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				022D42FF29CE6DED000F71B1 /* KeyboardKit in Frameworks */,
-				02485AB629DFABF900244E8F /* SharedDefaults.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -347,36 +215,6 @@
 				0A5717F00000000000000014 /* HayatarKeyboard.entitlements */,
 			);
 			path = HayatarKeyboard;
-			sourceTree = "<group>";
-		};
-		020237DF29F5496B0024FF8B /* Dictionaries */ = {
-			isa = PBXGroup;
-			children = (
-				02A4E7422A2D7BFA003D6CC8 /* wooorm_hyw */,
-				020237E129F550050024FF8B /* martakert_hyspell */,
-				020237E029F54DA40024FF8B /* arm_spellcheck_dict */,
-			);
-			path = Dictionaries;
-			sourceTree = "<group>";
-		};
-		020237E029F54DA40024FF8B /* arm_spellcheck_dict */ = {
-			isa = PBXGroup;
-			children = (
-				0274E27529EAD4B500AC6CB6 /* arm_spellcheck_dict.aff */,
-				0274E27329EAD4B500AC6CB6 /* README-arm_spellcheck_dict.txt */,
-				0274E27429EAD4B500AC6CB6 /* arm_spellcheck_dict.dic */,
-			);
-			path = arm_spellcheck_dict;
-			sourceTree = "<group>";
-		};
-		020237E129F550050024FF8B /* martakert_hyspell */ = {
-			isa = PBXGroup;
-			children = (
-				020237E329F550490024FF8B /* LICENSE */,
-				020237E429F550490024FF8B /* martakert_hyspell.aff */,
-				020237E229F550490024FF8B /* martakert_hyspell.dic */,
-			);
-			path = martakert_hyspell;
 			sourceTree = "<group>";
 		};
 		0207FDB229FC867600D041B7 /* src */ = {
@@ -439,7 +277,6 @@
 			children = (
 				026C77C52A11493B00CDBE33 /* Settings.bundle */,
 				022D42DE29CE69C5000F71B1 /* hayatar */,
-				022D42F229CE6A3A000F71B1 /* Armenian */,
 				0A5717F00000000000000012 /* HayatarKeyboard */,
 				02485AAA29DFABCE00244E8F /* SharedDefaults */,
 				022D42DD29CE69C5000F71B1 /* Products */,
@@ -451,7 +288,6 @@
 			isa = PBXGroup;
 			children = (
 				022D42DC29CE69C5000F71B1 /* hayatar.app */,
-				022D42F129CE6A39000F71B1 /* Armenian.appex */,
 				0A5717F00000000000000002 /* HayatarKeyboard.appex */,
 				02485AA929DFABCE00244E8F /* SharedDefaults.framework */,
 			);
@@ -478,29 +314,6 @@
 			path = "Preview Content";
 			sourceTree = "<group>";
 		};
-		022D42F229CE6A3A000F71B1 /* Armenian */ = {
-			isa = PBXGroup;
-			children = (
-				020237DF29F5496B0024FF8B /* Dictionaries */,
-				02D0223029E847EE00C34C0A /* Hunspell */,
-				02EE490529DCC39B003DDDD8 /* Armenian.entitlements */,
-				02EE058929D877C200C7752D /* README.md */,
-				022D42F329CE6A3A000F71B1 /* KeyboardViewController.swift */,
-				0208A11A29CEEF8700905755 /* ArmenianLayoutProvider.swift */,
-				0208A11C29CEF20E00905755 /* ArmenianInputSetProvider.swift */,
-				022D42F529CE6A3A000F71B1 /* Info.plist */,
-				0288C5F729D3518500AF6638 /* ArmenianCalloutProvider.swift */,
-				02EE058B29D8B84500C7752D /* Extensions.swift */,
-				0218B21D29DB63D90073A853 /* ArmenianActionHandler.swift */,
-				02519A4229E4D7E60014B4CD /* AutocompleteProvider.swift */,
-				020237DD29F4AAAC0024FF8B /* KeyboardView.swift */,
-				0A5717E00000000000000007 /* DrawnKeysReport.swift */,
-				026C77C32A11320900CDBE33 /* KeyboardAppearance.swift */,
-				02AA52A22A143D7D00447ED9 /* LayoutExtensions.swift */,
-			);
-			path = Armenian;
-			sourceTree = "<group>";
-		};
 		02485AAA29DFABCE00244E8F /* SharedDefaults */ = {
 			isa = PBXGroup;
 			children = (
@@ -517,64 +330,6 @@
 			children = (
 			);
 			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		02A4E7422A2D7BFA003D6CC8 /* wooorm_hyw */ = {
-			isa = PBXGroup;
-			children = (
-				02A4E7462A2D7C4F003D6CC8 /* wooorm_hyw.aff */,
-				02A4E7452A2D7C4F003D6CC8 /* wooorm_hyw.dic */,
-				02A4E7432A2D7C41003D6CC8 /* license */,
-			);
-			path = wooorm_hyw;
-			sourceTree = "<group>";
-		};
-		02D0223029E847EE00C34C0A /* Hunspell */ = {
-			isa = PBXGroup;
-			children = (
-				02D0224D29E848E900C34C0A /* affentry.h */,
-				02D0225929E848EA00C34C0A /* affentry.mm */,
-				02D0226829E848EA00C34C0A /* affixmgr.h */,
-				02D0226429E848EA00C34C0A /* affixmgr.mm */,
-				02D0224229E848E900C34C0A /* atypes.h */,
-				02D0224429E848E900C34C0A /* baseaffix.h */,
-				02D0224629E848E900C34C0A /* config.h */,
-				02D0225229E848EA00C34C0A /* csutil.h */,
-				02D0226629E848EA00C34C0A /* csutil.mm */,
-				0274E27A29EB099E00AC6CB6 /* HunspellBridge.h */,
-				0274E27929EB099E00AC6CB6 /* HunspellBridge.mm */,
-				02D0223829E848E900C34C0A /* dictionary.lst */,
-				02D0223C29E848E900C34C0A /* dictmgr.h */,
-				02D0226529E848EA00C34C0A /* dictmgr.mm */,
-				02D0224E29E848E900C34C0A /* filemgr.h */,
-				02D0225629E848EA00C34C0A /* filemgr.mm */,
-				02D0223229E848E900C34C0A /* hashmgr.h */,
-				02D0226929E848EA00C34C0A /* hashmgr.mm */,
-				02D0223929E848E900C34C0A /* htypes.h */,
-				02D0226329E848EA00C34C0A /* hunspell.dsp */,
-				02D0223729E848E900C34C0A /* hunspell.h */,
-				02D0224829E848E900C34C0A /* hunspell.mm */,
-				02D0225529E848EA00C34C0A /* hunvisapi.h */,
-				02D0225029E848E900C34C0A /* hunvisapi.h.in */,
-				02D0226B29E848EA00C34C0A /* hunzip.h */,
-				02D0224529E848E900C34C0A /* hunzip.mm */,
-				02D0224A29E848E900C34C0A /* langnum.h */,
-				02D0223429E848E900C34C0A /* license.hunspell */,
-				02D0225129E848EA00C34C0A /* license.myspell */,
-				02D0225329E848EA00C34C0A /* makefile.mk */,
-				02D0224729E848E900C34C0A /* phonet.h */,
-				02D0226229E848EA00C34C0A /* phonet.mm */,
-				02D0223329E848E900C34C0A /* README */,
-				02D0223D29E848E900C34C0A /* replist.h */,
-				02D0225B29E848EA00C34C0A /* replist.mm */,
-				02D0224329E848E900C34C0A /* SpellChecker.h */,
-				02D0224F29E848E900C34C0A /* SpellChecker.mm */,
-				02D0225D29E848EA00C34C0A /* suggestmgr.h */,
-				02D0226C29E848EA00C34C0A /* suggestmgr.mm */,
-				02D0225E29E848EA00C34C0A /* w_char.h */,
-				02D0223129E848E800C34C0A /* Armenian-Bridging-Header.h */,
-			);
-			path = Hunspell;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -626,7 +381,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				022D42F729CE6A3A000F71B1 /* PBXTargetDependency */,
 				0A5717F0000000000000000A /* PBXTargetDependency */,
 				02485AAE29DFABCE00244E8F /* PBXTargetDependency */,
 			);
@@ -634,27 +388,6 @@
 			productName = hayatar;
 			productReference = 022D42DC29CE69C5000F71B1 /* hayatar.app */;
 			productType = "com.apple.product-type.application";
-		};
-		022D42F029CE6A39000F71B1 /* Armenian */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 022D42F929CE6A3A000F71B1 /* Build configuration list for PBXNativeTarget "Armenian" */;
-			buildPhases = (
-				022D42ED29CE6A39000F71B1 /* Sources */,
-				022D42EE29CE6A39000F71B1 /* Frameworks */,
-				022D42EF29CE6A39000F71B1 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				02485AB929DFABF900244E8F /* PBXTargetDependency */,
-			);
-			name = Armenian;
-			packageProductDependencies = (
-				022D42FE29CE6DED000F71B1 /* KeyboardKit */,
-			);
-			productName = Armenian;
-			productReference = 022D42F129CE6A39000F71B1 /* Armenian.appex */;
-			productType = "com.apple.product-type.app-extension";
 		};
 		02485AA829DFABCE00244E8F /* SharedDefaults */ = {
 			isa = PBXNativeTarget;
@@ -707,7 +440,6 @@
 			);
 			mainGroup = 022D42D329CE69C5000F71B1;
 			packageReferences = (
-				022D42FD29CE6DED000F71B1 /* XCRemoteSwiftPackageReference "KeyboardKit" */,
 				0A5717F0000000000000000F /* XCLocalSwiftPackageReference "HayatarKeyboardCore" */,
 				0A5717F00000000000000040 /* XCLocalSwiftPackageReference "fastspell" */,
 			);
@@ -716,7 +448,6 @@
 			projectRoot = "";
 			targets = (
 				022D42DB29CE69C5000F71B1 /* hayatar */,
-				022D42F029CE6A39000F71B1 /* Armenian */,
 				02485AA829DFABCE00244E8F /* SharedDefaults */,
 				0A5717F00000000000000001 /* HayatarKeyboard */,
 			);
@@ -741,32 +472,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				026C77C62A11493B00CDBE33 /* Settings.bundle in Resources */,
-				02EE058A29D877C200C7752D /* README.md in Resources */,
 				022D42E729CE69C6000F71B1 /* Preview Assets.xcassets in Resources */,
 				022D42E429CE69C6000F71B1 /* Assets.xcassets in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		022D42EF29CE6A39000F71B1 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				0274E27829EAD4B500AC6CB6 /* arm_spellcheck_dict.aff in Resources */,
-				02A4E7472A2D7C4F003D6CC8 /* wooorm_hyw.dic in Resources */,
-				02D0226E29E848EA00C34C0A /* license.hunspell in Resources */,
-				02A4E7482A2D7C4F003D6CC8 /* wooorm_hyw.aff in Resources */,
-				0274E27729EAD4B500AC6CB6 /* arm_spellcheck_dict.dic in Resources */,
-				02D0227029E848EA00C34C0A /* dictionary.lst in Resources */,
-				02D0227E29E848EA00C34C0A /* makefile.mk in Resources */,
-				02D0226D29E848EA00C34C0A /* README in Resources */,
-				020237E629F550490024FF8B /* LICENSE in Resources */,
-				020237E729F550490024FF8B /* martakert_hyspell.aff in Resources */,
-				02A4E7442A2D7C41003D6CC8 /* license in Resources */,
-				02D0227C29E848EA00C34C0A /* hunvisapi.h.in in Resources */,
-				020237E529F550490024FF8B /* martakert_hyspell.dic in Resources */,
-				02D0228829E848EA00C34C0A /* hunspell.dsp in Resources */,
-				02D0227D29E848EA00C34C0A /* license.myspell in Resources */,
-				0274E27629EAD4B500AC6CB6 /* README-arm_spellcheck_dict.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -819,37 +526,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		022D42ED29CE6A39000F71B1 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				02EE058C29D8B84500C7752D /* Extensions.swift in Sources */,
-				02D0227B29E848EA00C34C0A /* SpellChecker.mm in Sources */,
-				02D0228329E848EA00C34C0A /* affentry.mm in Sources */,
-				0274E27B29EB099E00AC6CB6 /* HunspellBridge.mm in Sources */,
-				026C77C42A11320900CDBE33 /* KeyboardAppearance.swift in Sources */,
-				0208A11B29CEEF8700905755 /* ArmenianLayoutProvider.swift in Sources */,
-				02D0227729E848EA00C34C0A /* hunzip.mm in Sources */,
-				02D0228E29E848EA00C34C0A /* suggestmgr.mm in Sources */,
-				02519A4329E4D7E60014B4CD /* AutocompleteProvider.swift in Sources */,
-				022D42F429CE6A3A000F71B1 /* KeyboardViewController.swift in Sources */,
-				0218B21E29DB63D90073A853 /* ArmenianActionHandler.swift in Sources */,
-				02AA52A32A143D7D00447ED9 /* LayoutExtensions.swift in Sources */,
-				02D0227829E848EA00C34C0A /* hunspell.mm in Sources */,
-				02D0228D29E848EA00C34C0A /* hashmgr.mm in Sources */,
-				0288C5F829D3518500AF6638 /* ArmenianCalloutProvider.swift in Sources */,
-				02D0228729E848EA00C34C0A /* phonet.mm in Sources */,
-				020237DE29F4AAAC0024FF8B /* KeyboardView.swift in Sources */,
-				0A5717E10000000000000007 /* DrawnKeysReport.swift in Sources */,
-				02D0228529E848EA00C34C0A /* replist.mm in Sources */,
-				02D0228029E848EA00C34C0A /* filemgr.mm in Sources */,
-				0208A11D29CEF20E00905755 /* ArmenianInputSetProvider.swift in Sources */,
-				02D0228B29E848EA00C34C0A /* csutil.mm in Sources */,
-				02D0228929E848EA00C34C0A /* affixmgr.mm in Sources */,
-				02D0228A29E848EA00C34C0A /* dictmgr.mm in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		02485AA529DFABCE00244E8F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -873,20 +549,10 @@
 			target = 02485AA829DFABCE00244E8F /* SharedDefaults */;
 			targetProxy = 0A5717F0000000000000000B /* PBXContainerItemProxy */;
 		};
-		022D42F729CE6A3A000F71B1 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 022D42F029CE6A39000F71B1 /* Armenian */;
-			targetProxy = 022D42F629CE6A3A000F71B1 /* PBXContainerItemProxy */;
-		};
 		02485AAE29DFABCE00244E8F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 02485AA829DFABCE00244E8F /* SharedDefaults */;
 			targetProxy = 02485AAD29DFABCE00244E8F /* PBXContainerItemProxy */;
-		};
-		02485AB929DFABF900244E8F /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 02485AA829DFABCE00244E8F /* SharedDefaults */;
-			targetProxy = 02485AB829DFABF900244E8F /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -901,7 +567,7 @@
 				DEVELOPMENT_TEAM = 82MV322Q6H;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HayatarKeyboard/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Hayatar (new)";
+				INFOPLIST_KEY_CFBundleDisplayName = Armenian;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -910,7 +576,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.7;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.fperson.hayatar.HayatarKeyboard;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.fperson.hayatar.Armenian;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -930,7 +596,7 @@
 				DEVELOPMENT_TEAM = 82MV322Q6H;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HayatarKeyboard/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Hayatar (new)";
+				INFOPLIST_KEY_CFBundleDisplayName = Armenian;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -939,7 +605,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.7;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.fperson.hayatar.HayatarKeyboard;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.fperson.hayatar.Armenian;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1140,65 +806,6 @@
 			};
 			name = Release;
 		};
-		022D42FA29CE6A3A000F71B1 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = Armenian/Armenian.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 82MV322Q6H;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Armenian/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Armenian;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 1.7;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.fperson.hayatar.Armenian;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_OBJC_BRIDGING_HEADER = "Armenian/Hunspell/Armenian-Bridging-Header.h";
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		022D42FB29CE6A3A000F71B1 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = Armenian/Armenian.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 82MV322Q6H;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Armenian/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Armenian;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 1.7;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.fperson.hayatar.Armenian;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_OBJC_BRIDGING_HEADER = "Armenian/Hunspell/Armenian-Bridging-Header.h";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
 		02485AB229DFABCE00244E8F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1302,15 +909,6 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		022D42F929CE6A3A000F71B1 /* Build configuration list for PBXNativeTarget "Armenian" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				022D42FA29CE6A3A000F71B1 /* Debug */,
-				022D42FB29CE6A3A000F71B1 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 		02485AB429DFABCE00244E8F /* Build configuration list for PBXNativeTarget "SharedDefaults" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -1333,17 +931,6 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		022D42FD29CE6DED000F71B1 /* XCRemoteSwiftPackageReference "KeyboardKit" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/KeyboardKit/KeyboardKit.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 7.0.0;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
 /* Begin XCSwiftPackageProductDependency section */
 		0A5717F00000000000000041 /* fastspell */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -1352,11 +939,6 @@
 		0A5717F00000000000000010 /* HayatarKeyboardCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = HayatarKeyboardCore;
-		};
-		022D42FE29CE6DED000F71B1 /* KeyboardKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 022D42FD29CE6DED000F71B1 /* XCRemoteSwiftPackageReference "KeyboardKit" */;
-			productName = KeyboardKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

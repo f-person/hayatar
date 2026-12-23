@@ -24,7 +24,6 @@ select_keyboard() {
     english) keyboard_name="iOS English" keyboard_kind=system keyboard_language=english language_key=en_US identifier="en_US@sw=QWERTY;hw=Automatic" ;;
     armenian) keyboard_name="iOS Armenian" keyboard_kind=system keyboard_language=armenian language_key=hy identifier="hy@sw=Armenian;hw=Automatic" ;;
     hayatar) keyboard_name="Hayatar" keyboard_kind=custom keyboard_language=armenian language_key=hy identifier="$bundle_identifier.Armenian" ;;
-    rewrite) keyboard_name="Hayatar (new)" keyboard_kind=custom keyboard_language=armenian language_key=hy identifier="$bundle_identifier.HayatarKeyboard" ;;
     *) echo "unknown keyboard: $1" >&2; return 1 ;;
   esac
   use_simulator_keyboard "$simulator_name" "$language_key" "$identifier"

@@ -1,25 +1,22 @@
 #!/usr/bin/env bash
 # Builds everything, compiles the three bundled dictionaries, and for each compares fastspell with
-# upstream Hunspell and with the copy the app ships: accepted words, speed, memory and suggestions.
+# upstream Hunspell: accepted words, speed, memory and suggestions.
 # Then runs the fixed suggestion and file checks, and a sanitized pass over fastspell's own code.
 #   SAMPLING=1 checks every affix candidate (slow); the default checks every 7th.
-#   QUICK=1 skips the word-by-word comparison against the two references.
+#   QUICK=1 skips the word-by-word comparison against the reference.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 out="$(bash "$here/../build.sh" | tail -1)"
 text="$here/../../tool/benchmark/texts/armenian-language.txt"
-dictionaries="$here/../../Armenian/Dictionaries"
+dictionaries="$here/../../dictionaries"
 status=0
 for name in arm_spellcheck_dict martakert_hyspell wooorm_hyw; do
   arguments=("$dictionaries/$name/$name.aff" "$dictionaries/$name/$name.dic" "$out/$name.fspl")
   echo "== $name"
   "$out/fastspell-compile" "${arguments[@]}"
-  for reference in "" "-shipped"; do
-    echo "-- reference: ${reference:-upstream}"
-    [ "${QUICK:-0}" = 1 ] || "$out/differential$reference" "${arguments[@]}" "${SAMPLING:-7}" || status=1
-    "$out/benchmark$reference" "${arguments[@]}" "$text"
-    "$out/quality$reference" "${arguments[@]}" "$text" || status=1
-  done
+  [ "${QUICK:-0}" = 1 ] || "$out/differential" "${arguments[@]}" "${SAMPLING:-7}" || status=1
+  "$out/benchmark" "${arguments[@]}" "$text"
+  "$out/quality" "${arguments[@]}" "$text" || status=1
 done
 
 echo "== fixed checks"

@@ -47,11 +47,11 @@ xcrun simctl spawn "$udid" defaults write "$domain" spellCheckDictionary -string
 xcrun simctl spawn "$udid" defaults write "$domain" enableSuggestions -bool "$suggestions"
 xcrun simctl spawn "$udid" defaults write "$domain" layout -string "$layout"
 
-extension_pid() { pgrep -f "Devices/$udid/.*Armenian.appex/Armenian" | head -1 || true; }
+extension_pid() { pgrep -f "Devices/$udid/.*HayatarKeyboard.appex/HayatarKeyboard" | head -1 || true; }
 previous="$(extension_pid)"
 [ -z "$previous" ] || kill "$previous" 2>/dev/null || true
 
-xcrun simctl spawn "$udid" log stream --style compact --level info --predicate 'process == "Armenian"' > "$results/extension.log" 2>/dev/null &
+xcrun simctl spawn "$udid" log stream --style compact --level info --predicate 'process == "HayatarKeyboard"' > "$results/extension.log" 2>/dev/null &
 log_stream=$!
 
 (

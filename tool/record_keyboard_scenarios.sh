@@ -5,12 +5,13 @@
 # Usage: bash tool/record_keyboard_scenarios.sh [simulator name]
 #
 # Settings (environment variables, all optional):
-#   KEYBOARD     english | armenian | hayatar | rewrite                      default: armenian
+#   KEYBOARD     english | armenian | hayatar                                default: armenian
 #   SCENARIOS    the scenario table, from the project folder         default: tool/keyboard_scenarios.tsv
 #                (tool/hayatar_scenarios.tsv: what only Hayatar has; compare with REFERENCE=hayatar-only)
 #   REFERENCE    the iOS keyboard Hayatar is compared with           default: armenian
 #   ONLY         record only scenarios whose name starts so         default: every scenario
 #   SKIP_BUILD   1 = use the hayatar build already installed
+# Hayatar is run with its default dictionary (Hayatar (mix)), whichever one the simulator has saved.
 #
 # Besides the driver's steps a scenario may hold slide:<key>-<key>, a straight stroke of half a second from the
 # middle of one key to the middle of another (swipe typing).
@@ -62,13 +63,19 @@ while IFS=$'\t' read -r scenario state_id steps; do
   : > "$console"
   [ "$keyboard_kind" = system ] || rm -f "$drawn_keys_file"
   xcrun simctl launch --console "$simulator_name" "$bundle_identifier" \
-    -inputStateCaptureKeyboard "$keyboard_language" -inputStateCaptureOnly "$state_id" > "$console" 2>&1 < /dev/null &
+    -inputStateCaptureKeyboard "$keyboard_language" -inputStateCaptureOnly "$state_id" \
+    -inputStateCaptureDictionary hayatarReformed > "$console" 2>&1 < /dev/null &
   waited=0
   until grep -q $'^CAPTURE\tready\t'"$state_id"$'\t' "$console"; do
     sleep 1
     waited=$((waited + 1))
     [ "$waited" -lt 40 ] || { echo "$scenario: $state_id never became ready" >&2; exit 1; }
   done
+  # A keyboard extension starting for the first time since the simulator booted writes its keys a little late.
+  if [ "$keyboard_kind" != system ]; then
+    waited=0
+    until [ -s "$drawn_keys_file" ] || [ "$waited" -ge 20 ]; do sleep 0.5; waited=$((waited + 1)); done
+  fi
   scenario_directory="$results_directory/$scenario"
   rm -rf "$scenario_directory"
   mkdir -p "$scenario_directory"

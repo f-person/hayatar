@@ -406,3 +406,15 @@ Differences from iOS:
 - **No haptic or sound** when a slide starts or its word lands, beyond the click of the press.
 - Which word a path gives, and that iOS may rewrite the previous word when the next arrives.
 - The band's text is 16 pt as for suggestions; iOS's size was not measured.
+
+## The switch-over (owner, 2026-12-24)
+
+The extension built on KeyboardKit and Hunspell is removed, with KeyboardKit, the vendored Hunspell and the
+benchmarks that ran them. The rewritten extension (`HayatarKeyboard`) is the keyboard now and took the old
+one's bundle identifier (`dev.fperson.hayatar.Armenian`) and its name in the keyboard list ("Armenian"), so a
+keyboard a person had switched on stays switched on after the update. Where this document says "the new
+keyboard" or "the KeyboardKit keyboard", it describes the time before; the measurements of the old keyboard
+(its key sizes, its tap boundaries, its 41 ms per key and 43 MB) stay as the record of what was replaced.
+
+Not yet at parity when the old extension went: sizes for iPad (the keyboard uses the phone's there), the menu of
+a long press on the globe key, and anything only a phone shows (haptics, the memory limit, curved slides).

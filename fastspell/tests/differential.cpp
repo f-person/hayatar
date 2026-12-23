@@ -1,5 +1,4 @@
-// Compares fastspell with a reference Hunspell, word by word: upstream by default, or the copy the app
-// ships when built with -DREFERENCE_IS_SHIPPED_COPY.
+// Compares fastspell with upstream Hunspell, word by word.
 //   differential <aff> <dic> <compiled> [check every Nth affix candidate, default 1]
 //
 // Three groups of words are compared:
@@ -7,8 +6,7 @@
 // 2. affix candidates: every entry with every affix rule attached without regard to flags or conditions;
 // 3. variants of word forms: other capitalisations, dots, hyphens, apostrophes and single-character edits.
 //
-// The shipped copy has no Unicode case table and older hyphen rules, so against it disagreements are
-// counted by cause and only unexplained ones fail the test.
+// Disagreements are counted by cause; any one fails the test.
 #include "../src/dictionary.h"
 #include "../src/word_forms.h"
 #include "reference.h"
@@ -23,7 +21,7 @@ using namespace fastspell;
 
 namespace {
 
-// Both Hunspell versions refuse longer words; the shipped copy's limit is the lower one.
+// Hunspell refuses longer words.
 constexpr size_t maximumComparedBytes = 90;
 constexpr size_t maximumFormsChecked = 2000000;
 constexpr size_t variantSourceForms = 150000;
@@ -181,9 +179,5 @@ int main(int argc, char **argv) {
     printf("TOTAL disagreements: %zu (with a capital letter %zu, with a hyphen %zu, without letters %zu, unexplained %zu), forms rejected: %zu\n",
            comparison.disagreementCount(), comparison.count(Cause::capitalLetter), comparison.count(Cause::hyphen), comparison.count(Cause::noLetters),
            comparison.count(Cause::unexplained), rejectedFormCount);
-#ifdef REFERENCE_IS_SHIPPED_COPY
-    return comparison.count(Cause::unexplained) == 0 ? 0 : 1;
-#else
     return comparison.disagreementCount() == 0 && rejectedFormCount == 0 ? 0 : 1;
-#endif
 }

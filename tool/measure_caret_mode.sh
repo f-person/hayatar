@@ -6,7 +6,7 @@
 # Usage: bash tool/measure_caret_mode.sh [simulator name]
 #
 # Settings (environment variables, all optional):
-#   KEYBOARDS    keyboards to measure                                default: "armenian english" (also: rewrite, hayatar)
+#   KEYBOARDS    keyboards to measure                                default: "armenian english" (also: hayatar)
 #   ONLY         measure only experiments whose name starts so       default: every experiment
 #   APPEARANCE   light | dark system appearance                      default: light
 #   REFERENCE    the iOS keyboard a custom keyboard is compared with default: armenian

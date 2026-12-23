@@ -5,7 +5,7 @@
 # Usage: bash tool/measure_swipe_typing.sh [simulator name]
 #
 # Settings (environment variables, all optional):
-#   KEYBOARD     english | armenian | hayatar | rewrite                 default: english
+#   KEYBOARD     english | armenian | hayatar                           default: english
 #   EXPERIMENTS  the table, from the project folder                     default: tool/swipe_typing/experiments.tsv
 #   ONLY         play only experiments whose name starts so             default: every experiment
 #   APPEARANCE   light | dark                                           default: light
