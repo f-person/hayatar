@@ -86,3 +86,31 @@ built for those states.
   suggestions the text is `#4A4A4C`, separated by two dividers of 1 × 24 pt in `#D3D4D9`.
 - **A field that forces a dark keyboard** in light mode gets `#575757` keys on `#373737`; true dark mode is
   `#444444` on `#202020`.
+
+## How iOS places keys (found while writing the core, 2026-12-23)
+
+These rules reproduce every measured key box of iOS English in portrait and landscape to within a pixel; the core's
+`ReferenceLayoutTests` pin them.
+
+- A row starts 3.5 pt from each edge (plus, in landscape, 72.5 pt kept clear on each side). A letter cell is a tenth
+  of that row; the drawn key is the cell less 3 pt on each side, with each edge rounded to a pixel.
+- A row with fewer keys is centred. iOS Armenian gives every row the width of its widest row (11 keys); Hayatar
+  sizes each row by its own count, as the KeyboardKit keyboard does, and never wider than a tenth of the row.
+- Shift and delete take 13% of the row when the letters leave that much room, else what is left.
+- Bottom row in tenths of the row: 2.5 · 5 · 2.5 in portrait, 2 · 6 · 2 in landscape; an email field splits the
+  space bar into space 2.5 · `@` 1.25 · `.` 1.25. iOS 27 Armenian shows no `.com` row in URL fields.
+- Return key: blue for every action but default, next and continue. Next and continue share a chevron; go, join and
+  route an arrow; search, Google and Yahoo a magnifier.
+- A text field that deletes a selected word between two spaces removes one of the spaces as well; the keyboard only
+  asks for a delete.
+
+Hayatar's own bottom row keeps the comma and colon keys: page switch 1.5 (1.25 beside a next-keyboard key of 1.25),
+comma 1, space the rest, colon 1, return as on iOS.
+
+Not measured, set by estimate in `TypingTiming`: the caps lock double-tap interval (0.35 s), the
+sentence-end double-tap interval (0.7 s; the test script's two taps end a sentence on iOS yet do not lock its shift, so
+the two differ), and when a held delete turns to whole words (after 20 letters, then every 0.3 s). The recorded
+hold of 1 s then 2 s removing 22 letters fits a 0.5 s delay and 0.1 s repeat exactly.
+
+The core has no iPad metrics yet: the iPad capture holds iOS English only, and its rows differ from the phone's.
+Two touches that overlap type in the order they went down; iOS was not recorded doing this.

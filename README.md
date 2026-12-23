@@ -87,3 +87,29 @@ own folder and, after `tool/measure_keyboard_metrics.sh <folder name>`, its own 
 all three keyboards, and measures what each hold changes on screen (`misc/key-presses/`).
 
 `docs/rewrite-requirements.md` holds the decisions and measured facts the rewritten keyboard follows.
+
+### Keyboard core
+
+`HayatarKeyboardCore/` is the rewritten keyboard's logic as a plain Swift package with no UIKit: where every key sits
+(`KeyboardLayout`), what a key press does to the text (`TypingSession`) and when capitals are due. Its tests replay
+`tool/keyboard_scenarios.tsv` against the results recorded on iOS and compare key boxes with `reference/keyboard`.
+
+```sh
+bash tool/test_keyboard_core.sh                       # every test, on the builder
+bash tool/test_keyboard_core.sh --filter TypingScenarioTests
+```
+
+`reference/keyboard/input-states.tsv` is a copy of a capture run's `states.tsv` (each state's field settings and
+starting text); copy it again after adding a state to `InputStateCatalog`.
+
+### The rewritten keyboard
+
+`HayatarKeyboard/` is a second keyboard extension ("Hayatar (new)" in the keyboard list) that draws what the core
+computes with plain layers and feeds it touches; it uses neither KeyboardKit nor Hunspell. It ships beside the
+KeyboardKit keyboard until it matches iOS everywhere, then replaces it. The tools know it as `rewrite`:
+
+```sh
+KEYBOARDS="armenian hayatar rewrite" bash tool/capture_input_states.sh   # screenshots of every input state
+KEYBOARD=rewrite bash tool/record_keyboard_scenarios.sh                  # typing scenarios against iOS
+KEYBOARDS="armenian rewrite" bash tool/capture_key_presses.sh            # held keys: popup, alternatives
+```

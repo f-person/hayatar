@@ -4,7 +4,7 @@
 # Usage: bash tool/capture_input_states.sh [simulator name]
 #
 # Settings (environment variables, all optional):
-#   KEYBOARDS    keyboards to capture, in page order       default: "english armenian hayatar"
+#   KEYBOARDS    keyboards to capture, in page order       default: "english armenian hayatar" (also: rewrite)
 #   ONLY         recapture only states whose id starts so  default: every state (e.g. ONLY=keyboardType.)
 #   APPEARANCE   light | dark system appearance            default: light
 #   ORIENTATION  portrait | landscape                      default: portrait

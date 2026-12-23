@@ -1,0 +1,341 @@
+import HayatarKeyboardCore
+import UIKit
+
+protocol KeyboardViewDelegate: AnyObject {
+    /// `time` is on the clock of `ProcessInfo.systemUptime`: when the finger did it, not when it was handled.
+    func keyboardView(_ view: KeyboardView, send event: KeyEvent, at time: TimeInterval)
+}
+
+final class KeyboardView: UIView {
+    weak var delegate: KeyboardViewDelegate?
+
+    private var layout: KeyboardLayout?
+    private var palette = KeyboardPalette.light
+    private var cornerRadius: CGFloat = 0
+    private var keyLayers: [KeyID: KeyLayer] = [:]
+    private let artwork = KeyArtwork()
+
+    private var activeTouch: UITouch?
+    private var activeKeyID: KeyID?
+    private var holdTimer: Timer?
+    private let preview = KeyPreview()
+    private var alternatives: AlternativesMenu?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isMultipleTouchEnabled = true
+        backgroundColor = .clear
+        layer.addSublayer(preview.layer)
+    }
+
+    required init?(coder: NSCoder) { fatalError("built in code") }
+
+    func show(_ newLayout: KeyboardLayout, palette newPalette: KeyboardPalette, cornerRadius newCornerRadius: Double) {
+        withoutAnimation {
+            let looksChanged = newPalette != palette || CGFloat(newCornerRadius) != cornerRadius
+            palette = newPalette
+            cornerRadius = CGFloat(newCornerRadius)
+            var unusedLayers = keyLayers
+            for key in newLayout.keys {
+                let keyLayer: KeyLayer
+                if let existing = keyLayers[key.id] {
+                    keyLayer = existing
+                    unusedLayers[key.id] = nil
+                } else {
+                    keyLayer = KeyLayer()
+                    keyLayers[key.id] = keyLayer
+                    layer.addSublayer(keyLayer)
+                }
+                if keyLayer.key != key || looksChanged {
+                    keyLayer.show(key, isPressed: false, palette: palette, cornerRadius: cornerRadius, artwork: artwork)
+                }
+            }
+            for (id, unused) in unusedLayers {
+                unused.removeFromSuperlayer()
+                keyLayers[id] = nil
+            }
+            layout = newLayout
+            if let activeKeyID, newLayout.key(activeKeyID) == nil {
+                endContact()
+            }
+            refreshPressedLook()
+        }
+    }
+
+    /// Forgets the finger on the keys, as when the keyboard goes away under it.
+    func endContact() {
+        holdTimer?.invalidate()
+        holdTimer = nil
+        alternatives?.remove()
+        alternatives = nil
+        activeKeyID = nil
+        activeTouch = nil
+        refreshPressedLook()
+    }
+
+    // MARK: Touches
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = touches.first, let key = key(under: touch) else { return }
+        if activeTouch != nil {
+            finishContact(at: touch.timestamp)
+        }
+        activeTouch = touch
+        startContact(with: key, sending: .pressed(key.role), at: touch.timestamp)
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = activeTouch, touches.contains(touch) else { return }
+        if let alternatives {
+            alternatives.select(atX: touch.location(in: self).x)
+            return
+        }
+        let key = key(under: touch)
+        guard key?.id != activeKeyID else { return }
+        endContact()
+        activeTouch = touch
+        if let key {
+            startContact(with: key, sending: .slidOnto(key.role), at: touch.timestamp)
+        } else {
+            delegate?.keyboardView(self, send: .cancelled, at: touch.timestamp)
+        }
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = activeTouch, touches.contains(touch) else { return }
+        finishContact(at: touch.timestamp)
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = activeTouch, touches.contains(touch) else { return }
+        endContact()
+        delegate?.keyboardView(self, send: .cancelled, at: touch.timestamp)
+    }
+
+    private func key(under touch: UITouch) -> PlacedKey? {
+        let point = touch.location(in: self)
+        return layout?.key(atX: Double(point.x), y: Double(point.y))
+    }
+
+    private func startContact(with key: PlacedKey, sending event: KeyEvent, at time: TimeInterval) {
+        activeKeyID = key.id
+        if !key.heldAlternatives.isEmpty {
+            holdTimer = Timer.scheduledTimer(withTimeInterval: TypingTiming.heldAlternativesDelay, repeats: false) { [weak self] _ in
+                self?.showAlternatives()
+            }
+        }
+        delegate?.keyboardView(self, send: event, at: time)
+        refreshPressedLook()
+    }
+
+    /// The finger lifted, or another finger took over, which counts as lifting.
+    private func finishContact(at time: TimeInterval) {
+        let releasedKey = activeKeyID.flatMap { layout?.key($0) }
+        let chosenAlternative = alternatives?.selectedText
+        endContact()
+        if let chosenAlternative {
+            delegate?.keyboardView(self, send: .alternativeChosen(chosenAlternative), at: time)
+        } else if let releasedKey {
+            delegate?.keyboardView(self, send: .released(releasedKey.role), at: time)
+        }
+    }
+
+    // MARK: Pressed look
+
+    private var shownPressedKeyID: KeyID?
+
+    private func refreshPressedLook() {
+        withoutAnimation {
+            if let shownPressedKeyID, shownPressedKeyID != activeKeyID,
+               let key = layout?.key(shownPressedKeyID), let keyLayer = keyLayers[shownPressedKeyID] {
+                keyLayer.show(key, isPressed: false, palette: palette, cornerRadius: cornerRadius, artwork: artwork)
+            }
+            shownPressedKeyID = activeKeyID
+            guard let activeKeyID, let key = layout?.key(activeKeyID), alternatives == nil else {
+                preview.hide()
+                return
+            }
+            if key.showsPreview {
+                preview.show(key, in: bounds, palette: palette, artwork: artwork)
+            } else {
+                preview.hide()
+                keyLayers[activeKeyID]?.show(key, isPressed: true, palette: palette, cornerRadius: cornerRadius, artwork: artwork)
+            }
+        }
+    }
+
+    private func showAlternatives() {
+        guard let activeKeyID, let key = layout?.key(activeKeyID), !key.heldAlternatives.isEmpty else { return }
+        withoutAnimation {
+            alternatives = AlternativesMenu(key: key, in: self, palette: palette, artwork: artwork)
+            refreshPressedLook()
+        }
+    }
+}
+
+private func withoutAnimation(_ changes: () -> Void) {
+    CATransaction.begin()
+    CATransaction.setDisableActions(true)
+    changes()
+    CATransaction.commit()
+}
+
+private extension PlacedKey {
+    var showsPreview: Bool {
+        if case .character = role { return true }
+        return false
+    }
+}
+
+private extension CALayer {
+    /// Shows the picture at its own size; the caller places the layer.
+    func show(_ picture: UIImage?) {
+        contents = picture?.cgImage
+        contentsScale = picture?.scale ?? 1
+        bounds = CGRect(origin: .zero, size: picture?.size ?? .zero)
+    }
+
+    func lookLikePopup(_ palette: KeyboardPalette) {
+        cornerRadius = 12
+        backgroundColor = UIColor(rgb: palette.keyFace).cgColor
+        shadowOpacity = 0.25
+        shadowRadius = 6
+        shadowOffset = CGSize(width: 0, height: 2)
+    }
+}
+
+private extension CGRect {
+    func keptAcross(_ container: CGRect) -> CGRect {
+        var kept = self
+        kept.origin.x = min(max(minX, 2), container.width - width - 2)
+        return kept
+    }
+}
+
+private final class KeyLayer: CALayer {
+    private(set) var key: PlacedKey?
+    private let glyphLayer = CALayer()
+    private let hintLayer = CALayer()
+
+    override init() {
+        super.init()
+        addSublayer(glyphLayer)
+        hintLayer.opacity = 0.55
+        addSublayer(hintLayer)
+    }
+
+    override init(layer: Any) { super.init(layer: layer) }
+
+    required init?(coder: NSCoder) { fatalError("built in code") }
+
+    func show(_ key: PlacedKey, isPressed: Bool, palette: KeyboardPalette, cornerRadius newCornerRadius: CGFloat, artwork: KeyArtwork) {
+        self.key = key
+        frame = key.drawn.cgRect
+        cornerRadius = newCornerRadius
+        let faceColor: UInt32
+        let glyphColor: UInt32
+        switch (key.style, key.isEnabled) {
+        case (.accent, true): (faceColor, glyphColor) = (palette.accentFace, palette.accentGlyph)
+        case (.accent, false): (faceColor, glyphColor) = (palette.disabledAccentFace, palette.accentGlyph)
+        case (.standard, _): (faceColor, glyphColor) = (isPressed ? palette.pressedFace : palette.keyFace, palette.glyph)
+        }
+        backgroundColor = UIColor(rgb: faceColor).cgColor
+        opacity = isPressed && key.style == .accent ? 0.7 : 1
+        glyphLayer.show(artwork.picture(of: key.face, rgb: glyphColor, placement: .key(height: key.drawn.height)))
+        glyphLayer.position = CGPoint(x: bounds.midX, y: bounds.midY)
+        glyphLayer.opacity = key.isEnabled ? 1 : 0.5
+        hintLayer.show(key.hint.flatMap { artwork.picture(of: .text($0), rgb: glyphColor, placement: .hint) })
+        hintLayer.position = CGPoint(x: bounds.maxX - 3 - hintLayer.bounds.width / 2, y: 1 + hintLayer.bounds.height / 2)
+    }
+}
+
+/// The enlarged copy of a letter above the finger that presses it.
+private final class KeyPreview {
+    let layer = CALayer()
+    private let glyphLayer = CALayer()
+
+    init() {
+        layer.isHidden = true
+        layer.zPosition = 10
+        layer.addSublayer(glyphLayer)
+    }
+
+    func show(_ key: PlacedKey, in container: CGRect, palette: KeyboardPalette, artwork: KeyArtwork) {
+        let drawn = key.drawn.cgRect
+        let size = CGSize(width: drawn.width + 22, height: drawn.height + 14)
+        layer.frame = CGRect(x: drawn.midX - size.width / 2, y: drawn.minY - size.height - 4, width: size.width, height: size.height)
+            .keptAcross(container)
+        layer.lookLikePopup(palette)
+        glyphLayer.show(artwork.picture(of: key.face, rgb: palette.glyph, placement: .preview(keyHeight: key.drawn.height)))
+        glyphLayer.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        layer.isHidden = false
+    }
+
+    func hide() {
+        layer.isHidden = true
+    }
+}
+
+/// The row of choices above a held key; the finger's horizontal position picks one.
+private final class AlternativesMenu {
+    private let container = CALayer()
+    private var cells: [(background: CALayer, glyph: CALayer, selectedGlyph: CALayer)] = []
+    private let texts: [String]
+    private var selectedIndex = 0
+    private let palette: KeyboardPalette
+
+    var selectedText: String { texts[selectedIndex] }
+
+    init(key: PlacedKey, in view: UIView, palette: KeyboardPalette, artwork: KeyArtwork) {
+        texts = key.heldAlternatives
+        self.palette = palette
+        let drawn = key.drawn.cgRect
+        let cellSize = CGSize(width: max(drawn.width, 34), height: drawn.height + 6)
+        let width = cellSize.width * CGFloat(texts.count) + 8
+        container.frame = CGRect(
+            x: drawn.midX - cellSize.width / 2 - 4, y: drawn.minY - cellSize.height - 12, width: width, height: cellSize.height + 8)
+            .keptAcross(view.bounds)
+        container.zPosition = 11
+        container.lookLikePopup(palette)
+        for (index, text) in texts.enumerated() {
+            let background = CALayer()
+            background.frame = CGRect(x: 4 + CGFloat(index) * cellSize.width, y: 4, width: cellSize.width, height: cellSize.height)
+            background.cornerRadius = 8
+            let glyphs = [palette.glyph, palette.accentGlyph].map { rgb -> CALayer in
+                let glyph = CALayer()
+                glyph.show(artwork.picture(of: .text(text), rgb: rgb, placement: .alternative))
+                glyph.position = CGPoint(x: cellSize.width / 2, y: cellSize.height / 2)
+                background.addSublayer(glyph)
+                return glyph
+            }
+            container.addSublayer(background)
+            cells.append((background, glyphs[0], glyphs[1]))
+        }
+        view.layer.addSublayer(container)
+        highlight()
+    }
+
+    func select(atX x: CGFloat) {
+        let nearest = cells.indices.min { abs(cellMidX($0) - x) < abs(cellMidX($1) - x) } ?? 0
+        guard nearest != selectedIndex else { return }
+        selectedIndex = nearest
+        withoutAnimation(highlight)
+    }
+
+    func remove() {
+        container.removeFromSuperlayer()
+    }
+
+    private func cellMidX(_ index: Int) -> CGFloat {
+        container.frame.minX + cells[index].background.frame.midX
+    }
+
+    private func highlight() {
+        for (index, cell) in cells.enumerated() {
+            let isSelected = index == selectedIndex
+            cell.background.backgroundColor = isSelected ? UIColor(rgb: palette.accentFace).cgColor : nil
+            cell.glyph.isHidden = isSelected
+            cell.selectedGlyph.isHidden = !isSelected
+        }
+    }
+}

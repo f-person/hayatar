@@ -7,6 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0A5717F00000000000000030 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000020 /* KeyboardViewController.swift */; };
+		0A5717F00000000000000031 /* KeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000021 /* KeyboardView.swift */; };
+		0A5717F00000000000000032 /* KeyArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000022 /* KeyArtwork.swift */; };
+		0A5717F00000000000000033 /* KeyClick.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000023 /* KeyClick.swift */; };
+		0A5717F00000000000000034 /* FieldReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000024 /* FieldReader.swift */; };
+		0A5717F00000000000000035 /* KeyboardSettingsReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000025 /* KeyboardSettingsReader.swift */; };
+		0A5717F00000000000000036 /* DrawnKeysReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000026 /* DrawnKeysReport.swift */; };
+		0A5717F0000000000000000D /* HayatarKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000002 /* HayatarKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		0A5717F0000000000000000E /* SharedDefaults.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 02485AA929DFABCE00244E8F /* SharedDefaults.framework */; };
+		0A5717F00000000000000011 /* HayatarKeyboardCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0A5717F00000000000000010 /* HayatarKeyboardCore */; };
 		020237DE29F4AAAC0024FF8B /* KeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020237DD29F4AAAC0024FF8B /* KeyboardView.swift */; };
 		0A5717E10000000000000007 /* DrawnKeysReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000007 /* DrawnKeysReport.swift */; };
 		020237E529F550490024FF8B /* martakert_hyspell.dic in Resources */ = {isa = PBXBuildFile; fileRef = 020237E229F550490024FF8B /* martakert_hyspell.dic */; };
@@ -79,6 +89,20 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		0A5717F00000000000000009 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 022D42D429CE69C5000F71B1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0A5717F00000000000000001;
+			remoteInfo = HayatarKeyboard;
+		};
+		0A5717F0000000000000000B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 022D42D429CE69C5000F71B1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 02485AA829DFABCE00244E8F;
+			remoteInfo = SharedDefaults;
+		};
 		022D42F629CE6A3A000F71B1 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 022D42D429CE69C5000F71B1 /* Project object */;
@@ -110,6 +134,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				022D42F829CE6A3A000F71B1 /* Armenian.appex in Embed Foundation Extensions */,
+				0A5717F0000000000000000D /* HayatarKeyboard.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -128,6 +153,16 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0A5717F00000000000000020 /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
+		0A5717F00000000000000021 /* KeyboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardView.swift; sourceTree = "<group>"; };
+		0A5717F00000000000000022 /* KeyArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyArtwork.swift; sourceTree = "<group>"; };
+		0A5717F00000000000000023 /* KeyClick.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyClick.swift; sourceTree = "<group>"; };
+		0A5717F00000000000000024 /* FieldReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldReader.swift; sourceTree = "<group>"; };
+		0A5717F00000000000000025 /* KeyboardSettingsReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardSettingsReader.swift; sourceTree = "<group>"; };
+		0A5717F00000000000000026 /* DrawnKeysReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawnKeysReport.swift; sourceTree = "<group>"; };
+		0A5717F00000000000000002 /* HayatarKeyboard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HayatarKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		0A5717F00000000000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		0A5717F00000000000000014 /* HayatarKeyboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HayatarKeyboard.entitlements; sourceTree = "<group>"; };
 		020237DD29F4AAAC0024FF8B /* KeyboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardView.swift; sourceTree = "<group>"; };
 		0A5717E00000000000000007 /* DrawnKeysReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawnKeysReport.swift; sourceTree = "<group>"; };
 		020237E229F550490024FF8B /* martakert_hyspell.dic */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = martakert_hyspell.dic; sourceTree = "<group>"; };
@@ -223,6 +258,15 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		0A5717F00000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0A5717F00000000000000011 /* HayatarKeyboardCore in Frameworks */,
+				0A5717F0000000000000000E /* SharedDefaults.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		022D42D929CE69C5000F71B1 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -250,6 +294,22 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		0A5717F00000000000000012 /* HayatarKeyboard */ = {
+			isa = PBXGroup;
+			children = (
+				0A5717F00000000000000020 /* KeyboardViewController.swift */,
+				0A5717F00000000000000021 /* KeyboardView.swift */,
+				0A5717F00000000000000022 /* KeyArtwork.swift */,
+				0A5717F00000000000000023 /* KeyClick.swift */,
+				0A5717F00000000000000024 /* FieldReader.swift */,
+				0A5717F00000000000000025 /* KeyboardSettingsReader.swift */,
+				0A5717F00000000000000026 /* DrawnKeysReport.swift */,
+				0A5717F00000000000000013 /* Info.plist */,
+				0A5717F00000000000000014 /* HayatarKeyboard.entitlements */,
+			);
+			path = HayatarKeyboard;
+			sourceTree = "<group>";
+		};
 		020237DF29F5496B0024FF8B /* Dictionaries */ = {
 			isa = PBXGroup;
 			children = (
@@ -341,6 +401,7 @@
 				026C77C52A11493B00CDBE33 /* Settings.bundle */,
 				022D42DE29CE69C5000F71B1 /* hayatar */,
 				022D42F229CE6A3A000F71B1 /* Armenian */,
+				0A5717F00000000000000012 /* HayatarKeyboard */,
 				02485AAA29DFABCE00244E8F /* SharedDefaults */,
 				022D42DD29CE69C5000F71B1 /* Products */,
 				02485AB529DFABF900244E8F /* Frameworks */,
@@ -352,6 +413,7 @@
 			children = (
 				022D42DC29CE69C5000F71B1 /* hayatar.app */,
 				022D42F129CE6A39000F71B1 /* Armenian.appex */,
+				0A5717F00000000000000002 /* HayatarKeyboard.appex */,
 				02485AA929DFABCE00244E8F /* SharedDefaults.framework */,
 			);
 			name = Products;
@@ -490,6 +552,27 @@
 /* End PBXHeadersBuildPhase section */
 
 /* Begin PBXNativeTarget section */
+		0A5717F00000000000000001 /* HayatarKeyboard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0A5717F00000000000000006 /* Build configuration list for PBXNativeTarget "HayatarKeyboard" */;
+			buildPhases = (
+				0A5717F00000000000000003 /* Sources */,
+				0A5717F00000000000000004 /* Frameworks */,
+				0A5717F00000000000000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0A5717F0000000000000000C /* PBXTargetDependency */,
+			);
+			name = HayatarKeyboard;
+			packageProductDependencies = (
+				0A5717F00000000000000010 /* HayatarKeyboardCore */,
+			);
+			productName = HayatarKeyboard;
+			productReference = 0A5717F00000000000000002 /* HayatarKeyboard.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		022D42DB29CE69C5000F71B1 /* hayatar */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 022D42EA29CE69C6000F71B1 /* Build configuration list for PBXNativeTarget "hayatar" */;
@@ -504,6 +587,7 @@
 			);
 			dependencies = (
 				022D42F729CE6A3A000F71B1 /* PBXTargetDependency */,
+				0A5717F0000000000000000A /* PBXTargetDependency */,
 				02485AAE29DFABCE00244E8F /* PBXTargetDependency */,
 			);
 			name = hayatar;
@@ -584,6 +668,7 @@
 			mainGroup = 022D42D329CE69C5000F71B1;
 			packageReferences = (
 				022D42FD29CE6DED000F71B1 /* XCRemoteSwiftPackageReference "KeyboardKit" */,
+				0A5717F0000000000000000F /* XCLocalSwiftPackageReference "HayatarKeyboardCore" */,
 			);
 			productRefGroup = 022D42DD29CE69C5000F71B1 /* Products */;
 			projectDirPath = "";
@@ -592,11 +677,19 @@
 				022D42DB29CE69C5000F71B1 /* hayatar */,
 				022D42F029CE6A39000F71B1 /* Armenian */,
 				02485AA829DFABCE00244E8F /* SharedDefaults */,
+				0A5717F00000000000000001 /* HayatarKeyboard */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		0A5717F00000000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		022D42DA29CE69C5000F71B1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -641,6 +734,20 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		0A5717F00000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0A5717F00000000000000030 /* KeyboardViewController.swift in Sources */,
+				0A5717F00000000000000031 /* KeyboardView.swift in Sources */,
+				0A5717F00000000000000032 /* KeyArtwork.swift in Sources */,
+				0A5717F00000000000000033 /* KeyClick.swift in Sources */,
+				0A5717F00000000000000034 /* FieldReader.swift in Sources */,
+				0A5717F00000000000000035 /* KeyboardSettingsReader.swift in Sources */,
+				0A5717F00000000000000036 /* DrawnKeysReport.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		022D42D829CE69C5000F71B1 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -708,6 +815,16 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		0A5717F0000000000000000A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0A5717F00000000000000001 /* HayatarKeyboard */;
+			targetProxy = 0A5717F00000000000000009 /* PBXContainerItemProxy */;
+		};
+		0A5717F0000000000000000C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 02485AA829DFABCE00244E8F /* SharedDefaults */;
+			targetProxy = 0A5717F0000000000000000B /* PBXContainerItemProxy */;
+		};
 		022D42F729CE6A3A000F71B1 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 022D42F029CE6A39000F71B1 /* Armenian */;
@@ -726,6 +843,63 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		0A5717F00000000000000007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = HayatarKeyboard/HayatarKeyboard.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 82MV322Q6H;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = HayatarKeyboard/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Hayatar (new)";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.7;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.fperson.hayatar.HayatarKeyboard;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		0A5717F00000000000000008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = HayatarKeyboard/HayatarKeyboard.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 82MV322Q6H;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = HayatarKeyboard/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Hayatar (new)";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.7;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.fperson.hayatar.HayatarKeyboard;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		022D42E829CE69C6000F71B1 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1053,6 +1227,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		0A5717F00000000000000006 /* Build configuration list for PBXNativeTarget "HayatarKeyboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0A5717F00000000000000007 /* Debug */,
+				0A5717F00000000000000008 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		022D42D729CE69C5000F71B1 /* Build configuration list for PBXProject "hayatar" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -1091,6 +1274,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		0A5717F0000000000000000F /* XCLocalSwiftPackageReference "HayatarKeyboardCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = HayatarKeyboardCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		022D42FD29CE6DED000F71B1 /* XCRemoteSwiftPackageReference "KeyboardKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -1103,6 +1293,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		0A5717F00000000000000010 /* HayatarKeyboardCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HayatarKeyboardCore;
+		};
 		022D42FE29CE6DED000F71B1 /* KeyboardKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 022D42FD29CE6DED000F71B1 /* XCRemoteSwiftPackageReference "KeyboardKit" */;

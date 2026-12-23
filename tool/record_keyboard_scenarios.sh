@@ -5,7 +5,7 @@
 # Usage: bash tool/record_keyboard_scenarios.sh [simulator name]
 #
 # Settings (environment variables, all optional):
-#   KEYBOARD     english | armenian | hayatar                        default: armenian
+#   KEYBOARD     english | armenian | hayatar | rewrite                      default: armenian
 #   REFERENCE    the iOS keyboard Hayatar is compared with           default: armenian
 #   ONLY         record only scenarios whose name starts so         default: every scenario
 #   SKIP_BUILD   1 = use the hayatar build already installed

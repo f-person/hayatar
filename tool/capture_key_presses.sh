@@ -5,7 +5,7 @@
 # Usage: bash tool/capture_key_presses.sh [simulator name]
 #
 # Settings (environment variables, all optional):
-#   KEYBOARDS    keyboards to capture, in page order       default: "english armenian hayatar"
+#   KEYBOARDS    keyboards to capture, in page order       default: "english armenian hayatar" (also: rewrite)
 #   KEYS         keys to hold, by the driver's names        default: "ա shift delete space return more"
 #                (a letter is looked up on each keyboard; English gets the key in the same place)
 #   SKIP_BUILD   1 = use the hayatar build already installed
