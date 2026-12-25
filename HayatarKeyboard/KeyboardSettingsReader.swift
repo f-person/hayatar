@@ -3,6 +3,7 @@ import SharedDefaults
 
 struct KeyboardPreferences: Equatable {
     let settings: KeyboardSettings
+    let theme: KeyboardTheme
     let typing: TypingConfiguration
     let playsHaptics: Bool
     let playsSounds: Bool
@@ -24,6 +25,7 @@ struct KeyboardPreferences: Equatable {
             colonKey: defaults.displayColon.value ? defaults.colonReplacement.value : nil,
             colonAlternatives: defaults.colonCalloutCharacters.value.map(String.init),
             showsHints: defaults.displayCalloutHints.value)
+        theme = Theme(storedValue: defaults.keyboardTheme.value).keyboardTheme
         typing = TypingConfiguration(isAutocapitalizationEnabled: defaults.enableAutocapitalization.value)
         playsHaptics = defaults.enableHapticFeedback.value
         playsSounds = defaults.enableAudioFeedback.value
@@ -43,6 +45,16 @@ private extension Layout {
         case .western: return .western
         case .hmQwerty: return .hmQwerty
         case .typewriter: return .typewriter
+        }
+    }
+}
+
+private extension Theme {
+    var keyboardTheme: KeyboardTheme {
+        switch self {
+        case .standard: return .standard
+        case .brown: return .brown
+        case .darkRed: return .darkRed
         }
     }
 }

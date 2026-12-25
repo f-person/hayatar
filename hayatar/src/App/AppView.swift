@@ -25,30 +25,20 @@ struct AppView: View {
                 }
                 .tag(0)
             
-            WhenShown { PreferencesView() }
+            PreferencesView()
                 .tabItem {
                     Image(systemName: "gear")
                     Text("Preferences")
                 }
                 .tag(1)
 
-            WhenShown { InputStatesView() }
+            InputStatesView()
                 .tabItem {
                     Image(systemName: "keyboard")
                     Text("Input States")
                 }
                 .tag(2)
         }
-    }
-}
-
-/// Makes a tab's screen when the tab is first opened. The settings screen asks iCloud for the account and may
-/// copy settings from it as it is made, which held up the app's first frame when done at launch.
-private struct WhenShown<Content: View>: View {
-    let content: () -> Content
-
-    var body: some View {
-        content()
     }
 }
 

@@ -8,20 +8,51 @@
 import SwiftUI
 import SharedDefaults
 
+/// Opens the shared settings away from the main thread, then shows the form. Opening them asks iCloud for the
+/// account and may copy settings from it, which can take long enough to leave the app's screen black when done
+/// while the app starts.
 struct PreferencesView: View {
+    @State private var defaults: SharedDefaults?
+
+    var body: some View {
+        Group {
+            if let defaults {
+                PreferencesForm(defaults: defaults)
+            } else {
+                ConditionalNavigationView {
+                    ProgressView().navigationTitle("Preferences")
+                }
+            }
+        }
+        .onAppear(perform: openSettings)
+    }
+
+    private func openSettings() {
+        guard defaults == nil else { return }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let opened = SharedDefaults(canAccessCloud: true)
+            opened.maybeFetchCloudPreferences()
+            _ = opened.layout.value
+            DispatchQueue.main.async {
+                defaults = opened
+            }
+        }
+    }
+}
+
+private struct PreferencesForm: View {
     @State private var tempSelectedDictionary: SpellCheckDictionary
     @State private var tempSelectedLayout: SLayout
+    @State private var tempSelectedTheme: Theme
     @State private var defaults: SharedDefaults
-    
-    init() {
-        let sharedDefaults = SharedDefaults(canAccessCloud: true)
+
+    init(defaults sharedDefaults: SharedDefaults) {
         defaults = sharedDefaults
-        self.tempSelectedDictionary = SpellCheckDictionary(rawValue: sharedDefaults.spellCheckDictionary.value)!
-        self.tempSelectedLayout = SLayout(rawValue: sharedDefaults.layout.value)!
-        
-        defaults.maybeFetchCloudPreferences()
+        self.tempSelectedDictionary = SpellCheckDictionary(rawValue: sharedDefaults.spellCheckDictionary.value) ?? .hayatarReformed
+        self.tempSelectedLayout = SLayout(rawValue: sharedDefaults.layout.value) ?? .phonetic
+        self.tempSelectedTheme = Theme(storedValue: sharedDefaults.keyboardTheme.value)
     }
-    
+
     var body: some View {
         return ConditionalNavigationView {
             Form {
@@ -31,6 +62,17 @@ struct PreferencesView: View {
                     }
                     Toggle(isOn: defaults.enableAudioFeedback.binding()) {
                         Text("Input Sound")
+                    }
+                }
+
+                Section(header: Text("Appearance")) {
+                    Picker("Theme", selection: $tempSelectedTheme) {
+                        ForEach(Theme.allCases, id: \.self) { theme in
+                            Text(theme.name).tag(theme)
+                        }
+                    }
+                    .onChange(of: tempSelectedTheme) {
+                        defaults.keyboardTheme.value = $0.rawValue
                     }
                 }
                 
@@ -93,7 +135,8 @@ struct PreferencesView: View {
                         defaults.resetToDefaults()
                         // Update the view by reinitializing defaults
                         defaults = SharedDefaults(canAccessCloud: true)
-                        self.tempSelectedDictionary = SpellCheckDictionary(rawValue: defaults.spellCheckDictionary.value)!
+                        self.tempSelectedDictionary = SpellCheckDictionary(rawValue: defaults.spellCheckDictionary.value) ?? .hayatarReformed
+                        self.tempSelectedTheme = Theme(storedValue: defaults.keyboardTheme.value)
                     })
                 }
             }.navigationTitle("Preferences")

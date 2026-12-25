@@ -1,0 +1,62 @@
+# iOS 27.2 keyboards on the iPhone 18 Pro simulator over an app filled with one colour (behind). background: the
+# keyboard background iOS drew there, between row-2 keys or in the suggestion band; colour: the surface over it (a key
+# face below its glyph, median; text and dividers, the most inked pixel). Sources: captures with
+# -inputStateCaptureBackdrop (2026-12-25); for plain apps the files of reference/keyboard named in the last column;
+# held keys (shift, return) and blank caret-mode keys come from tool/capture_key_presses.sh with BACKDROP (2026-12-25).
+appearance	behind	keyboard	surface	background	colour	source
+light	#000000	armenian	keyFace	#C1C3C7	#F6F7FA	captures, plain colour
+light	#007AFF	armenian	keyFace	#B8D4F5	#ECFEFF	captures, colour bars
+light	#00C7FF	armenian	keyFace	#B2DFF1	#E6FFFF	captures, colour bars
+light	#34C759	armenian	keyFace	#BEDFCD	#EDFFF7	captures, colour bars
+light	#AF52DE	armenian	keyFace	#DDCBEE	#FFF8FF	captures, colour bars
+light	#FF3B30	armenian	keyFace	#F0C6C9	#FFF5F7	captures, plain colour
+light	#FFCC00	armenian	keyFace	#E7DDB6	#FFFFE7	captures, colour bars
+light	#FFFFFF	armenian	keyFace	#E2E3E8	#FFFFFF	captures, plain colour
+dark	#000000	armenian	keyFace	#202020	#444444	captures, plain colour
+dark	#007AFF	armenian	keyFace	#082E58	#334F6F	captures, colour bars
+dark	#00C7FF	armenian	keyFace	#003A4C	#2D5966	captures, colour bars
+dark	#34C759	armenian	keyFace	#0C3B17	#36593E	captures, colour bars
+dark	#AF52DE	armenian	keyFace	#3D204D	#5A4567	captures, colour bars
+dark	#FF3B30	armenian	keyFace	#591C18	#70423F	captures, plain colour
+dark	#FFCC00	armenian	keyFace	#433200	#60532D	captures, colour bars
+dark	#FFFFFF	armenian	keyFace	#373737	#575757	captures, plain colour
+light	#00C7FF	english	suggestionDivider	#B2DFF1	#A7D0E1	captures, colour bars
+light	#FF3B30	english	suggestionDivider	#F0C6C9	#DFB9BD	captures, colour bars
+light	#000000	english	suggestionText	#C1C3C7	#3F3F41	captures, colour bars
+light	#007AFF	english	suggestionText	#B8D4F5	#3C4550	captures, colour bars
+dark	#00C7FF	english	suggestionDivider	#003B4C	#1B4350	captures, colour bars
+dark	#FF3B30	english	suggestionDivider	#591C18	#572E2D	captures, colour bars
+dark	#000000	english	suggestionText	#202020	#A2A2A2	captures, colour bars
+dark	#007AFF	english	suggestionText	#082E58	#98A8BA	captures, colour bars
+light	#FFFFFF	armenian	trackpadKeyFace	#E2E3E8	#F2F2F7	captures, held space bar
+light	#000000	armenian	trackpadKeyFace	#C1C3C7	#DCDDE1	captures, held space bar
+light	#FFCC00	armenian	trackpadKeyFace	#E7DDB6	#F7EFCE	captures, held space bar
+light	#34C759	armenian	trackpadKeyFace	#BEDFCD	#D6F1E2	captures, held space bar
+light	#00C7FF	armenian	trackpadKeyFace	#B2DFF1	#CCF1FF	captures, held space bar
+light	#007AFF	armenian	trackpadKeyFace	#B8D4F5	#D2E9FF	captures, held space bar
+light	#AF52DE	armenian	trackpadKeyFace	#DDCBEE	#F0E1FE	captures, held space bar
+light	#FF3B30	armenian	trackpadKeyFace	#F0C6C9	#FFDEE0	captures, held space bar
+light	#FFFFFF	armenian	pressedFace	#E2E3E8	#C5C5C9	captures, held shift
+light	#FF3B30	armenian	pressedFace	#F0C6C9	#D0AEB1	captures, held shift
+light	#000000	armenian	pressedFace	#C1C3C7	#ABADB0	captures, held return
+light	#007AFF	armenian	pressedFace	#B8D4F5	#A3BAD5	captures, held return
+light	#AF52DE	armenian	pressedFace	#DDCBEE	#C1B3CF	captures, held return
+dark	#FFFFFF	armenian	trackpadKeyFace	#373737	#4A4A4A	captures, held space bar
+dark	#000000	armenian	trackpadKeyFace	#202020	#363636	captures, held space bar
+dark	#FFCC00	armenian	trackpadKeyFace	#433200	#54461B	captures, held space bar
+dark	#34C759	armenian	trackpadKeyFace	#0C3B17	#254D2F	captures, held space bar
+dark	#00C7FF	armenian	trackpadKeyFace	#003A4C	#1B4D5C	captures, held space bar
+dark	#007AFF	armenian	trackpadKeyFace	#082E58	#224266	captures, held space bar
+dark	#AF52DE	armenian	trackpadKeyFace	#3D204D	#4F365C	captures, held space bar
+dark	#FF3B30	armenian	trackpadKeyFace	#591C18	#67332F	captures, held space bar
+dark	#FFFFFF	armenian	pressedFace	#373737	#8F8F8F	captures, held shift
+dark	#FF3B30	armenian	pressedFace	#591C18	#A1807D	captures, held shift
+dark	#000000	armenian	pressedFace	#202020	#828282	captures, held return
+dark	#007AFF	armenian	pressedFace	#082E58	#7589A0	captures, held return
+dark	#AF52DE	armenian	pressedFace	#3D204D	#92829A	captures, held return
+light	#FFFFFF	english	suggestionText	#E2E3E8	#4A4A4C	english/suggestion-bar-light/appearance.default
+light	#FFFFFF	english	suggestionDivider	#E2E3E8	#D3D4D9	english/suggestion-bar-light/appearance.default
+light	#000000	english	suggestionDivider	#C1C3C7	#B5B6BB	english/suggestion-bar-dark/appearance.light
+dark	#FFFFFF	english	suggestionText	#373737	#ACACAC	english/suggestion-bar-light/appearance.dark
+dark	#FFFFFF	english	suggestionDivider	#373737	#404042	english/suggestion-bar-light/appearance.dark
+dark	#000000	english	suggestionDivider	#202020	#313133	english/suggestion-bar-dark/appearance.default

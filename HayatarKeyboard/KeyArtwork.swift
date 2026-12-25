@@ -2,10 +2,10 @@ import HayatarKeyboardCore
 import UIKit
 
 extension UIColor {
-    convenience init(rgb: UInt32) {
+    convenience init(_ colour: KeyboardColour) {
         self.init(
-            red: CGFloat((rgb >> 16) & 0xFF) / 255, green: CGFloat((rgb >> 8) & 0xFF) / 255,
-            blue: CGFloat(rgb & 0xFF) / 255, alpha: 1)
+            red: CGFloat((colour.rgb >> 16) & 0xFF) / 255, green: CGFloat((colour.rgb >> 8) & 0xFF) / 255,
+            blue: CGFloat(colour.rgb & 0xFF) / 255, alpha: CGFloat(colour.alpha))
     }
 }
 
@@ -17,22 +17,26 @@ extension KeyRectangle {
 final class KeyArtwork {
     private struct Request: Hashable {
         let face: KeyFace
-        let rgb: UInt32
+        let colour: KeyboardColour
         let pointSize: CGFloat
     }
 
     private var pictures: [Request: UIImage] = [:]
 
-    func picture(of face: KeyFace, onKey role: KeyRole, rgb: UInt32, placement: GlyphPlacement) -> UIImage? {
-        let request = Request(face: face, rgb: rgb, pointSize: placement.pointSize(of: face, onKey: role))
+    func picture(of face: KeyFace, onKey role: KeyRole, colour: KeyboardColour, placement: GlyphPlacement) -> UIImage? {
+        let request = Request(face: face, colour: colour, pointSize: placement.pointSize(of: face, onKey: role))
         if let picture = pictures[request] { return picture }
         let picture = draw(request)
         pictures[request] = picture
         return picture
     }
 
+    func forgetPictures() {
+        pictures = [:]
+    }
+
     private func draw(_ request: Request) -> UIImage? {
-        let color = UIColor(rgb: request.rgb)
+        let color = UIColor(request.colour)
         switch request.face {
         case .blank:
             return nil

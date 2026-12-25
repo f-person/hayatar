@@ -58,6 +58,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     }
 
     private func apply(_ preferences: KeyboardPreferences) {
+        // Pictures outlive appearance changes, which come and go; a theme is changed for good.
+        if preferences.theme != self.preferences?.theme {
+            keyboardView.forgetPictures()
+        }
         self.preferences = preferences
         click.playsHaptics = preferences.playsHaptics && hasFullAccess
         click.playsSounds = preferences.playsSounds && hasFullAccess
@@ -245,15 +249,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
             settings: preferences.settings,
             state: session.state,
             showsNextKeyboardKey: needsInputModeSwitchKey)
-        // A field that asks for a dark keyboard makes the keyboard's own traits dark too; only the screen's tell the system's.
-        let palette: KeyboardPalette
-        if screen.traitCollection.userInterfaceStyle == .dark {
-            palette = .dark
-        } else if traitCollection.userInterfaceStyle == .dark || textDocumentProxy.keyboardAppearance == .dark {
-            palette = .darkOverLight
-        } else {
-            palette = .light
-        }
+        let isDark = traitCollection.userInterfaceStyle == .dark || textDocumentProxy.keyboardAppearance == .dark
+        let palette = KeyboardPalette(theme: preferences.theme, appearance: isDark ? .dark : .light)
         guard request != shownRequest || palette != shownPalette else { return }
         shownRequest = request
         shownPalette = palette

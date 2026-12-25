@@ -5,18 +5,20 @@ import SharedDefaults
 /// A launch with `-inputStateCaptureKeyboard <english|armenian>` (the language to ask iOS for), optionally narrowed by
 /// `-inputStateCaptureOnly <id>` to the state with that id, or to the states whose id starts with it, and turned
 /// on its side by `-inputStateCaptureOrientation landscape`. `-inputStateCaptureBackdrop <RRGGBB>` fills the screen
-/// behind the keyboard with a colour, to show how much of it the keyboard lets through. With
-/// `-inputStateCaptureTypingReport 1` every change typed into the field is reported and the field is put back as
-/// the state has it, so a script can tap many keys in a row and read what each tap typed.
+/// behind the keyboard with a colour, and `bars` with eight bars of colour side by side, to show how much of it the
+/// keyboard lets through. With `-inputStateCaptureTypingReport 1` every change typed into the field is reported and
+/// the field is put back as the state has it, so a script can tap many keys in a row and read what each tap typed.
 struct InputStateCaptureRequest {
     let keyboard: InputStateKeyboard
     let states: [InputState]
     let isLandscape: Bool
-    let backdrop: Color?
+    /// Side by side, left to right; empty leaves the screen as it is.
+    let backdrop: [Color]
     let reportsTyping: Bool
 
     /// Lets a script switch keyboard settings before a run: `-inputStateCaptureSuggestions on|off`,
-    /// `-inputStateCaptureLikelyLetters on|off` and `-inputStateCaptureSwipeTyping on|off`.
+    /// `-inputStateCaptureLikelyLetters on|off`, `-inputStateCaptureSwipeTyping on|off` and
+    /// `-inputStateCaptureTheme standard|brown|darkRed`.
     static func applySettingsLaunchArguments() {
         let arguments = UserDefaults.standard
         let defaults = SharedDefaults(canAccessCloud: false)
@@ -32,6 +34,9 @@ struct InputStateCaptureRequest {
         if let dictionary = arguments.string(forKey: "inputStateCaptureDictionary").flatMap(SpellCheckDictionary.init(rawValue:)) {
             defaults.spellCheckDictionary.value = dictionary.rawValue
         }
+        if let theme = arguments.string(forKey: "inputStateCaptureTheme").flatMap(Theme.init(rawValue:)) {
+            defaults.keyboardTheme.value = theme.rawValue
+        }
     }
 
     static var fromLaunchArguments: InputStateCaptureRequest? {
@@ -44,11 +49,18 @@ struct InputStateCaptureRequest {
             keyboard: keyboard,
             states: exactMatches.isEmpty ? InputStateCatalog.states.filter { $0.id.rawValue.hasPrefix(idFilter) } : exactMatches,
             isLandscape: arguments.string(forKey: "inputStateCaptureOrientation") == "landscape",
-            backdrop: arguments.string(forKey: "inputStateCaptureBackdrop").flatMap { UInt32($0, radix: 16) }.map { rgb in
-                Color(red: Double(rgb >> 16 & 0xFF) / 255, green: Double(rgb >> 8 & 0xFF) / 255, blue: Double(rgb & 0xFF) / 255)
-            },
+            backdrop: backdrop(named: arguments.string(forKey: "inputStateCaptureBackdrop")),
             reportsTyping: arguments.bool(forKey: "inputStateCaptureTypingReport")
         )
+    }
+
+    private static let colourBars: [UInt32] = [0xFFFFFF, 0x000000, 0xFF3B30, 0xFFCC00, 0x34C759, 0x00C7FF, 0x007AFF, 0xAF52DE]
+
+    private static func backdrop(named name: String?) -> [Color] {
+        let colours = name == "bars" ? colourBars : name.flatMap { UInt32($0, radix: 16) }.map { [$0] } ?? []
+        return colours.map { rgb in
+            Color(red: Double(rgb >> 16 & 0xFF) / 255, green: Double(rgb >> 8 & 0xFF) / 255, blue: Double(rgb & 0xFF) / 255)
+        }
     }
 }
 
@@ -230,7 +242,7 @@ final class InputStateCaptureSession: ObservableObject {
 
 struct InputStateCaptureView: View {
     @StateObject private var session: InputStateCaptureSession
-    private let backdrop: Color?
+    private let backdrop: [Color]
 
     init(request: InputStateCaptureRequest) {
         backdrop = request.backdrop
@@ -250,7 +262,7 @@ struct InputStateCaptureView: View {
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background((backdrop ?? Color.clear).ignoresSafeArea())
+        .background(HStack(spacing: 0) { ForEach(backdrop.indices, id: \.self) { backdrop[$0] } }.ignoresSafeArea())
         .onAppear { session.start() }
     }
 }

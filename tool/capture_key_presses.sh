@@ -8,24 +8,33 @@
 #   KEYBOARDS    keyboards to capture, in page order       default: "english armenian hayatar"
 #   KEYS         keys to hold, by the driver's names        default: "ա shift delete space return more"
 #                (a letter is looked up on each keyboard; English gets the key in the same place)
+#   THEME        standard | brown | darkRed keyboard theme                default: standard
+#   BACKDROP     RRGGBB colour, or bars for eight colours, behind the keyboard   default: none
 #   SKIP_BUILD   1 = use the hayatar build already installed
 #
-# Results: misc/key-presses/<simulator>/index.html and the frames beside it
+# Results: misc/key-presses/<simulator>[-backdrop<backdrop>][-<theme>]/index.html and the frames beside it
 set -euo pipefail
 
 simulator_name="${1:-iPhone 18 Pro}"
 project_directory="$(cd "$(dirname "$0")/.." && pwd)"
+theme="${THEME:-standard}"
+case "$theme" in standard | brown | darkRed) ;; *) echo "unknown THEME: $theme" >&2; exit 1 ;; esac
 results_directory="$project_directory/misc/key-presses/$(printf '%s' "$simulator_name" | tr 'A-Z ' 'a-z-' | tr -d '()')"
+backdrop="${BACKDROP:-}"
+[ -z "$backdrop" ] || results_directory="$results_directory-backdrop$backdrop"
+[ "$theme" = standard ] || results_directory="$results_directory-$theme"
 simulator_tools=/mnt/claude-config/skills/ios-simulator/scripts
 source "$project_directory/tool/lib/simulator.sh"
 
 [ "${SKIP_BUILD:-0}" = 1 ] || run_app_in_simulator "$project_directory" "$simulator_name"
 staged_simulator_tools="$(stage_simulator_tools)"
 
-ssh -o BatchMode=yes builder "bash -s -- $(printf "%q %q %q %q %q %q" "$simulator_name" \
-  "${KEYBOARDS:-english armenian hayatar}" "${KEYS:-ա shift delete space return more}" "$results_directory" "$project_directory" "$staged_simulator_tools")" <<'REMOTE'
+ssh -o BatchMode=yes builder "bash -s -- $(printf "%q %q %q %q %q %q %q %q" "$simulator_name" \
+  "${KEYBOARDS:-english armenian hayatar}" "${KEYS:-ա shift delete space return more}" "$results_directory" "$project_directory" "$staged_simulator_tools" "$theme" "$backdrop")" <<'REMOTE'
 set -euo pipefail
-simulator_name="$1" keyboards="$2" keys="$3" results_directory="$4" project_directory="$5" simulator_tools="$6"
+simulator_name="$1" keyboards="$2" keys="$3" results_directory="$4" project_directory="$5" simulator_tools="$6" theme="$7" backdrop="$8"
+backdrop_arguments=()
+[ -z "$backdrop" ] || backdrop_arguments=(-inputStateCaptureBackdrop "$backdrop")
 source "$project_directory/tool/lib/simulator.sh"
 state_id=keyboardType.default
 hold_seconds=3
@@ -55,7 +64,8 @@ for keyboard in $keyboards; do
     stop_app
     : > "$console"
     xcrun simctl launch --console "$simulator_name" "$bundle_identifier" \
-      -inputStateCaptureKeyboard "$keyboard_language" -inputStateCaptureOnly "$state_id" > "$console" 2>&1 < /dev/null &
+      -inputStateCaptureKeyboard "$keyboard_language" -inputStateCaptureOnly "$state_id" \
+      -inputStateCaptureTheme "$theme" ${backdrop_arguments[@]+"${backdrop_arguments[@]}"} > "$console" 2>&1 < /dev/null &
     waited=0
     until grep -q $'^CAPTURE\tready\t'"$state_id"$'\t' "$console"; do
       sleep 1

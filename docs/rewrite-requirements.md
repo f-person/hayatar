@@ -75,17 +75,47 @@ built for those states.
 
 ## Measured facts the design must respect
 
-- **The keyboard background is translucent.** Over a white app it is `#E2E3E8`; over a red one (`#FF3B30`) it
-  becomes `#F0C6C9`, for the iOS keyboards and for Hayatar alike: the backdrop is drawn by iOS for every keyboard.
-  iOS key faces let a little through too (`#FFFFFF` over white, `#FFF5F7` over red). Colours in `reference/` were
-  measured over the app's plain background.
+- **The keyboard background is translucent, and iOS's keys, text and dividers are drawn translucent over it**
+  (measured over plain and coloured apps, 2026-12-25). iOS draws a blurred, dimmed backdrop behind every keyboard,
+  Hayatar's included: over a white app `#E2E3E8`, a red one (`#FF3B30`) `#F0C6C9`, a black one `#C1C3C7`; in dark
+  `#373737`, `#591C18` and `#202020`. Whatever the extension leaves clear shows it, so Hayatar's standard theme
+  leaves its background clear (the keyboard view keeps 0.1 % of any background, only so that touches between the
+  keys arrive) and paints its surfaces as a colour at an opacity over the backdrop. Plain alpha is all an extension
+  can blend with it: a blend mode (`compositingFilter`) drew flat, and a visual-effect view inside the extension would
+  meet the same boundary.
+  Colours in `reference/` were measured over the app's plain background; its `over-backdrops.tsv` holds the
+  coloured ones, captured with `BACKDROP=bars` and with plain colours (`tool/capture_input_states.sh`,
+  `tool/capture_key_presses.sh`).
+- **The standard theme's surfaces, fitted to iOS** over a white app, a black one and up to six colours (worst channel
+  difference from iOS in 1/255, over a plain app / over colour; `ReferenceLayoutTests` pins each from
+  `over-backdrops.tsv`):
+
+  | Surface | Light | Dark |
+  | --- | --- | --- |
+  | Key face | white at 86 %, 4 / 14 | white at 16 %, 0 / 4 |
+  | Held key (shift, return) | black at 12.5 %, 2 / 2 | white at 44 %, 0 / 1 |
+  | Blank keys of caret mode | white at 44.5 %, 5 / 8 | white at 9.5 %, 1 / 3 |
+  | Suggestion text | black at 67.5 %, 1 / 0 | white at 58.5 %, 0 / 0 |
+  | Suggestion dividers | black at 6.5 %, 1 / 1 | `#525258` at 33 %, 1 / 0 |
+  | Disabled return key | `#C0C1C5`, opaque: one backdrop | `#797979`, opaque: one backdrop |
+  | Popup and alternatives menu | `#FFFFFF`, opaque | `#444444`, opaque |
+  | Slide highlight | `#EBEDF0`, opaque: one backdrop | `#737373`, opaque: one backdrop |
+
+  Light keys are worst over yellow and cyan: iOS brightens the backdrop there (by about 51/255) rather than covering
+  it, which alpha cannot do. iOS's held keys in dark are `#828282` over a black app and `#8F8F8F` over a white one;
+  the palettes before 2026-12-25 had `#6B6B6B` and `#7A7A7A`, and `#3A3A3C` for the disabled return key that
+  `reference/` measures at `#797979`. iOS's popup is tinted too (`#FFFAFB` light and `#7B5C5A` dark over red), but
+  it covers keys, so Hayatar's stays opaque: a translucent one would show the keys under it unblurred. Letters,
+  symbols, the return key's blue and the slide's likeliest word stay opaque, as iOS's are.
 - **A held key on iOS 27** shows a small enlarged copy of the key over it, not a tall balloon. Held shift, delete
   and return turn `#C5C5C9` in light appearance. Holding the space bar blanks the keys for moving the caret.
   The numbers are in `reference/keyboard/iphone-18-pro-ios27.2/key-presses-light.tsv`.
 - **The band above the keys** is 51 pt tall when suggestions show and 24 pt when they do not. With three
   suggestions the text is `#4A4A4C`, separated by two dividers of 1 × 24 pt in `#D3D4D9`.
-- **A field that forces a dark keyboard** in light mode gets `#575757` keys on `#373737`; true dark mode is
-  `#444444` on `#202020`.
+- **A field that forces a dark keyboard** in light mode gets iOS's dark keyboard over a white app: `#575757` keys
+  on `#373737`, where dark mode over a black app is `#444444` on `#202020`. Both are white at 16 % over the dark
+  backdrop, so one dark palette serves both; the keyboard is dark when its traits are (a field that asks for dark
+  makes them dark) or the field asks for it.
 
 ## How iOS places keys (found while writing the core, 2026-12-23)
 
@@ -431,9 +461,12 @@ a long press on the globe key, and anything only a phone shows (haptics, the mem
   can read at run time tells it the strip is there). With a 51 pt band of its own Hayatar's keys began 70 pt below
   the keyboard's top edge, where iOS English's begin 52 pt below.
 - **The band is only as tall as a line of suggestions needs** (owner, 2026-12-24): 24 pt with suggestions, 6 pt
-  without. The suggestions are as on iOS English, measured from its «the / they / there»: the system font at
-  17 pt, baseline 31.3 pt below the keyboard's top edge, which is 13.3 pt into the extension's view. iOS leaves
-  20 pt between that text and its keys; Hayatar leaves about 7, so its keys start 10 pt higher than iOS's.
+  without. The suggestions are the system font at 17 pt, as on iOS English.
+- **Text, slide highlight and dividers are centred in the extension's own band and fill it** (owner, 2026-12-25).
+  They cannot be centred between the keyboard's top edge and the keys while the band is this short: the strip
+  above is cut off outside the extension's process (its window is exactly its view; drawing above the view with
+  clipping off in every ancestor shows nothing), so that centre is 3 pt into the view, higher than text can go.
+  iOS English has its text 31.3 pt below the top edge and needs a 42 pt band here to have it centred.
 - **The popup over a pressed top-row key** has no room above the keys any more and cannot leave the view: it comes
   down onto the upper part of its key, a little smaller. The alternatives menu of a top-row key does the same.
 - **Reading `textDocumentProxy.documentIdentifier` stops the extension when the field is not connected yet**,
@@ -490,3 +523,54 @@ again (`DictionaryOverride`).
 - **The rule is fixed once it has run**: moving the classical installs to a classical mix later is one line in
   `DictionaryOverride.dictionary(replacing:)` only if it ships with this marker; after that it needs a marker
   of its own.
+
+## Themes (owner, 2026-12-25)
+
+A setting, "Theme" under Appearance, picks the keyboard's colours: Default, Brown or Dark red (`KeyboardTheme`; stored
+as `keyboardTheme`, and a value this version does not know reads as Default). A theme recolours the keyboard's
+colour roles (`KeyboardPalette`) and adds none.
+
+- **Default is iOS's look**, measured: light or dark, where a dark keyboard that a field asks for in a light app is
+  the dark palette over a lighter backdrop. Its keys, text and dividers are translucent over the backdrop iOS draws
+  for every keyboard (the table under "Measured facts"); its background is clear, and the keyboard view paints it
+  at 0.1 % at least, only so that iOS delivers touches in the gaps between keys.
+- **Brown and Dark red have one look each**, whatever the system's appearance: the owner named only the default as
+  "bright and dark". Each paints its background and every other colour at full opacity over iOS's backdrop, so
+  nothing of the app shows through and each looks the same over any app. iOS's own strips around the extension's
+  view (the 18 pt above it and the globe and dictation row below) keep iOS's colours: they are drawn outside the
+  extension's process.
+- **Each uses four colours of one family**, where Default uses 13: a dark background, the keys, a lighter
+  tone for a held key, and a pale one for every text, the return key and the selected alternative.
+
+| Role | Brown | Dark red |
+| --- | --- | --- |
+| background, popup shadow, return key's symbol | `#2E1F16` | `#2A0A0F` |
+| key face, popup and alternatives menu, blank keys of caret mode, suggestion dividers, slide highlight | `#5A3D2B` | `#621923` |
+| held key, disabled return key | `#8A664E` | `#98404B` |
+| letters and symbols, suggestions, likeliest slide word, return key, slide trail | `#FBF3EA` | `#FDEEEF` |
+
+What `KeyboardThemeTests` pins for every theme but Default:
+
+- No more distinct colours than Default has in the same appearance (13 in each, the popup shadow counted).
+- Every colour has a hue, within 15° to 40° for Brown (it uses 22° to 32°) and 343° to 3° for Dark red (351° to
+  356°).
+- WCAG contrast of at least 4.5 for a letter on its key, a symbol on a held function key (function keys share the
+  letters' face), the return key's symbol, a suggestion on the band and the likeliest slide word on its highlight.
+  Hints (the key's glyph colour at 55 % opacity) need 3: Default's own, over every measured backdrop, are at least
+  4.68 light and 3.45 dark. Brown has 3.95, Dark red 4.34. Default's return key, iOS's blue under white, is 4.02.
+- A held key, the popup and the menu's selected alternative stand apart from what surrounds them at least as much
+  as Default's least over every measured backdrop: held from resting key 1.63 (Brown 1.91, Dark red 1.88), popup
+  from background 1.22 (1.61, 1.46), selected alternative from the menu 2.42 (8.94, 11.09).
+- For Default itself: over every measured backdrop its least contrast for a letter on its key, a symbol on a held
+  key and a suggestion on the band is iOS's own least, to the 3 % that its 1 to 3/255 differences from iOS move
+  it: letters 19.57 against iOS's 19.60 in light and 7.23 against 7.23 in dark, held keys 9.12 against 9.34 and
+  3.23 against 3.23, suggestions 5.95 against 5.95 and 5.20 against 5.24.
+
+The popup's face and shadow are palette roles (Default's shadow is black, the colour Core Animation drew before;
+the face is opaque in every theme, since it covers keys). Key pictures are drawn once per colour, its opacity
+included, and kept across appearance changes; the cache is emptied when the theme changes, so it holds one theme's
+colours at most, as before themes. Emptying it on every palette change instead cost each switch between light and
+dark 20 to 58 ms of redrawing in the simulator, against 0.5 to 2 ms with the pictures kept.
+
+Captures: `THEME=brown bash tool/capture_input_states.sh`, and the same for `tool/capture_key_presses.sh`; both set
+the theme on every run, Default when `THEME` is not given.

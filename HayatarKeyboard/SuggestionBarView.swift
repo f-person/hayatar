@@ -9,18 +9,12 @@ final class SuggestionBarView: UIView {
     private let labels = (0..<SuggestionBar.slotCount).map { _ in UILabel() }
     private let dividers = (0..<SuggestionBar.slotCount - 1).map { _ in CALayer() }
     private let swipeHighlight = CALayer()
-    private var palette = KeyboardPalette.light
+    private var palette = KeyboardPalette(theme: .standard, appearance: .light)
     private var showsSwipeCandidates = false
 
-    /// Measured on iOS English 27.2: suggestions are the system font at 17 pt, their baseline 31.3 pt below the
-    /// keyboard's top edge, which is 13.3 pt into this view (iOS draws the 18 pt above it).
+    /// The system font at 17 pt, as measured on iOS English 27.2.
     private static let font = UIFont.systemFont(ofSize: 17)
-    private static let baseline: CGFloat = 13.3
-    /// The middle of the lowercase letters, which the dividers and the highlight are centred on.
-    private var middleOfText: CGFloat { Self.baseline - Self.font.xHeight / 2 }
-    /// iOS draws the dividers 24 pt tall and the highlight 38 pt, in a band that reaches above this view.
-    private var dividerHeight: CGFloat { min(24, 2 * (middleOfText - 1)) }
-    private var highlightHeight: CGFloat { max(0, bounds.height - 3) }
+    private static let dividerInset: CGFloat = 3
     private static let likeliestSlot = 1
 
     override init(frame: CGRect) {
@@ -48,8 +42,8 @@ final class SuggestionBarView: UIView {
         colourLabels()
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        dividers.forEach { $0.backgroundColor = UIColor(rgb: palette.suggestionDivider).cgColor }
-        swipeHighlight.backgroundColor = UIColor(rgb: palette.swipeHighlight).cgColor
+        dividers.forEach { $0.backgroundColor = UIColor(palette.suggestionDivider).cgColor }
+        swipeHighlight.backgroundColor = UIColor(palette.swipeHighlight).cgColor
         CATransaction.commit()
     }
 
@@ -81,7 +75,7 @@ final class SuggestionBarView: UIView {
     private func colourLabels() {
         for (index, label) in labels.enumerated() {
             let isLikeliest = showsSwipeCandidates && index == Self.likeliestSlot
-            label.textColor = UIColor(rgb: isLikeliest ? palette.swipeLikeliestText : palette.suggestionText)
+            label.textColor = UIColor(isLikeliest ? palette.swipeLikeliestText : palette.suggestionText)
         }
     }
 
@@ -94,18 +88,15 @@ final class SuggestionBarView: UIView {
         super.layoutSubviews()
         let slotWidth = bounds.width / CGFloat(labels.count)
         for (index, label) in labels.enumerated() {
-            label.frame = CGRect(
-                x: CGFloat(index) * slotWidth, y: Self.baseline - Self.font.ascender, width: slotWidth, height: Self.font.lineHeight
-            ).insetBy(dx: 6, dy: 0)
+            label.frame = CGRect(x: CGFloat(index) * slotWidth, y: 0, width: slotWidth, height: bounds.height).insetBy(dx: 6, dy: 0)
         }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        swipeHighlight.frame = CGRect(
-            x: CGFloat(Self.likeliestSlot) * slotWidth, y: 1, width: slotWidth, height: highlightHeight)
-        swipeHighlight.cornerRadius = highlightHeight / 2
+        swipeHighlight.frame = CGRect(x: CGFloat(Self.likeliestSlot) * slotWidth, y: 0, width: slotWidth, height: bounds.height)
+        swipeHighlight.cornerRadius = bounds.height / 2
         for (index, divider) in dividers.enumerated() {
             divider.frame = CGRect(
-                x: CGFloat(index + 1) * slotWidth - 1, y: middleOfText - dividerHeight / 2, width: 1, height: dividerHeight)
+                x: CGFloat(index + 1) * slotWidth - 1, y: Self.dividerInset, width: 1, height: max(0, bounds.height - 2 * Self.dividerInset))
         }
         CATransaction.commit()
     }

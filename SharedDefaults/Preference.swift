@@ -43,6 +43,7 @@ public enum PreferenceKey: String, CaseIterable {
     case favorLikelyLetters
     case enableSwipeTyping
     case vyunKeyTypesU
+    case keyboardTheme
 
     public var defaultValue: Any {
         switch self {
@@ -80,6 +81,8 @@ public enum PreferenceKey: String, CaseIterable {
             return "։"
         case .displayColon:
             return true
+        case .keyboardTheme:
+            return Theme.standard.rawValue
         }
     }
 }
@@ -176,6 +179,28 @@ public enum Layout: String, CaseIterable {
             return "HM QWERTY"
         case .typewriter:
             return "Typewriter"
+        }
+    }
+}
+
+public enum Theme: String, CaseIterable {
+    case standard
+    case brown
+    case darkRed
+
+    /// A value this version does not know, such as one a later version synced, reads as the default.
+    public init(storedValue: String) {
+        self = Theme(rawValue: storedValue) ?? Theme(rawValue: PreferenceKey.keyboardTheme.defaultValue as! String)!
+    }
+
+    public var name: String {
+        switch self {
+        case .standard:
+            return "Default"
+        case .brown:
+            return "Brown"
+        case .darkRed:
+            return "Dark red"
         }
     }
 }

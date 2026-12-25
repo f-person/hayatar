@@ -32,7 +32,7 @@ final class SwipeTrail: NSObject {
     }
 
     func apply(_ palette: KeyboardPalette) {
-        bands.forEach { $0.fillColor = UIColor(rgb: palette.swipeTrail).cgColor }
+        bands.forEach { $0.fillColor = UIColor(palette.swipeTrail).cgColor }
     }
 
     /// `time` is on the clock of `CACurrentMediaTime`, as a touch's timestamp is.

@@ -16,6 +16,23 @@ enum Reference {
             .map { $0.split(separator: "\t", omittingEmptySubsequences: false).map(String.init) }
     }
 
+    /// A file of `rows` whose first row names the columns.
+    struct Table {
+        let rows: [[String]]
+        private let column: [String: Int]
+
+        init(_ file: URL) throws {
+            let all = try Reference.rows(file)
+            column = Dictionary(uniqueKeysWithValues: all[0].enumerated().map { ($1, $0) })
+            rows = Array(all.dropFirst())
+        }
+
+        func text(_ row: [String], _ name: String) -> String { row[column[name]!] }
+        func number(_ row: [String], _ name: String) -> Double { Double(text(row, name)) ?? 0 }
+        /// `#RRGGBB`, or nil for an empty cell.
+        func colour(_ row: [String], _ name: String) -> UInt32? { UInt32(text(row, name).dropFirst(), radix: 16) }
+    }
+
     struct MeasuredKey {
         let name: String
         let drawn: KeyRectangle
@@ -26,19 +43,72 @@ enum Reference {
     }
 
     static func measuredKeys(_ run: URL, keyboard: String, state: String, appearance: String = "light") throws -> [MeasuredKey] {
-        let table = try rows(run.appendingPathComponent("\(keyboard)/metrics-\(appearance)/\(state).tsv"))
-        let column = Dictionary(uniqueKeysWithValues: table[0].enumerated().map { ($1, $0) })
-        func colour(_ row: [String], _ name: String) -> UInt32? { UInt32(row[column[name]!].dropFirst(), radix: 16) }
-        func number(_ row: [String], _ name: String) -> Double { Double(row[column[name]!]) ?? 0 }
-        return table.dropFirst().map { row in
+        let table = try Table(run.appendingPathComponent("\(keyboard)/metrics-\(appearance)/\(state).tsv"))
+        return table.rows.map { row in
             MeasuredKey(
-                name: row[column["name"]!],
+                name: table.text(row, "name"),
                 drawn: KeyRectangle(
-                    x: number(row, "key_x"), y: number(row, "key_y"),
-                    width: number(row, "key_width"), height: number(row, "key_height")),
-                background: colour(row, "background"), face: colour(row, "face"), glyph: colour(row, "glyph"),
-                cornerRadius: number(row, "corner_radius"))
+                    x: table.number(row, "key_x"), y: table.number(row, "key_y"),
+                    width: table.number(row, "key_width"), height: table.number(row, "key_height")),
+                background: table.colour(row, "background"), face: table.colour(row, "face"), glyph: table.colour(row, "glyph"),
+                cornerRadius: table.number(row, "corner_radius"))
         }
+    }
+
+    /// The palette roles iOS was measured to draw over more than one backdrop.
+    enum MeasuredSurface: String, CaseIterable {
+        case keyFace, pressedFace, trackpadKeyFace, suggestionText, suggestionDivider
+
+        var role: KeyPath<KeyboardPalette, KeyboardColour> {
+            switch self {
+            case .keyFace: return \.keyFace
+            case .pressedFace: return \.pressedFace
+            case .trackpadKeyFace: return \.trackpadKeyFace
+            case .suggestionText: return \.suggestionText
+            case .suggestionDivider: return \.suggestionDivider
+            }
+        }
+    }
+
+    /// An iOS surface over the keyboard background iOS drew where the app was filled with `appColour`.
+    struct SurfaceOverBackdrop {
+        let appearance: KeyboardAppearance
+        let appColour: UInt32
+        let surface: MeasuredSurface
+        let background: UInt32
+        let surfaceColour: UInt32
+    }
+
+    struct UnreadableCell: Error {
+        let column: String
+        let text: String
+    }
+
+    static func surfacesOverBackdrops() throws -> [SurfaceOverBackdrop] {
+        let table = try Table(phone.appendingPathComponent("over-backdrops.tsv"))
+        return try table.rows.map { row in
+            func colour(_ name: String) throws -> UInt32 {
+                guard let colour = table.colour(row, name) else { throw UnreadableCell(column: name, text: table.text(row, name)) }
+                return colour
+            }
+            let appearance: KeyboardAppearance
+            switch table.text(row, "appearance") {
+            case "light": appearance = .light
+            case "dark": appearance = .dark
+            case let text: throw UnreadableCell(column: "appearance", text: text)
+            }
+            guard let surface = MeasuredSurface(rawValue: table.text(row, "surface")) else {
+                throw UnreadableCell(column: "surface", text: table.text(row, "surface"))
+            }
+            return SurfaceOverBackdrop(
+                appearance: appearance, appColour: try colour("behind"), surface: surface, background: try colour("background"),
+                surfaceColour: try colour("colour"))
+        }
+    }
+
+    /// Every keyboard background iOS was measured to draw in the appearance, over plain and coloured apps.
+    static func measuredBackdrops(_ appearance: KeyboardAppearance) throws -> [UInt32] {
+        Array(Set(try surfacesOverBackdrops().filter { $0.appearance == appearance }.map(\.background))).sorted()
     }
 
     struct InputState {

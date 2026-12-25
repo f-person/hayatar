@@ -12,7 +12,7 @@ final class KeyboardView: UIView {
     var tapBonuses: [Double]?
 
     private(set) var layout: KeyboardLayout?
-    private var palette = KeyboardPalette.light
+    private var palette = KeyboardPalette(theme: .standard, appearance: .light)
     private var cornerRadius: CGFloat = 0
     private var keyLayers: [KeyID: KeyLayer] = [:]
     private let artwork = KeyArtwork()
@@ -26,8 +26,7 @@ final class KeyboardView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         isMultipleTouchEnabled = true
-        // iOS does not deliver touches on fully transparent parts of a keyboard extension, such as the gaps between keys.
-        backgroundColor = UIColor(white: 1, alpha: 0.001)
+        paintBackground()
         layer.addSublayer(preview.layer)
         layer.addSublayer(swipeTrail.layer)
     }
@@ -36,10 +35,14 @@ final class KeyboardView: UIView {
 
     func show(_ newLayout: KeyboardLayout, palette newPalette: KeyboardPalette, cornerRadius newCornerRadius: Double) {
         withoutAnimation {
-            let looksChanged = newPalette != palette || CGFloat(newCornerRadius) != cornerRadius
+            let paletteChanged = newPalette != palette
+            let looksChanged = paletteChanged || CGFloat(newCornerRadius) != cornerRadius
             let blanksOrReturnsTheKeys = layout.map { ($0.surface == .caretTrackpad) != (newLayout.surface == .caretTrackpad) } ?? false
             let fadeDuration = blanksOrReturnsTheKeys ? TypingTiming.caretModeFadeDuration : nil
-            palette = newPalette
+            if paletteChanged {
+                palette = newPalette
+                paintBackground()
+            }
             cornerRadius = CGFloat(newCornerRadius)
             var unusedLayers = keyLayers
             for key in newLayout.keys {
@@ -81,6 +84,15 @@ final class KeyboardView: UIView {
             swipeTrail.apply(palette)
             refreshPressedLook()
         }
+    }
+
+    private func paintBackground() {
+        // iOS delivers no touches on fully transparent parts of a keyboard extension, such as the gaps between keys.
+        backgroundColor = UIColor(palette.background).withAlphaComponent(max(CGFloat(palette.background.alpha), 0.001))
+    }
+
+    func forgetPictures() {
+        artwork.forgetPictures()
     }
 
     /// Forgets the finger on the keys, as when the keyboard goes away under it.
@@ -239,7 +251,8 @@ private extension CALayer {
 
     func lookLikePopup(_ palette: KeyboardPalette) {
         cornerRadius = 12
-        backgroundColor = UIColor(rgb: palette.keyFace).cgColor
+        backgroundColor = UIColor(palette.popupFace).cgColor
+        shadowColor = UIColor(palette.popupShadow).cgColor
         shadowOpacity = 0.25
         shadowRadius = 6
         shadowOffset = CGSize(width: 0, height: 2)
@@ -278,21 +291,21 @@ private final class KeyLayer: CALayer {
         self.key = key
         frame = key.drawn.cgRect
         cornerRadius = newCornerRadius
-        let faceColor: UInt32
-        let glyphColor: UInt32
+        let faceColor: KeyboardColour
+        let glyphColor: KeyboardColour
         switch (key.style, key.isEnabled) {
         case (.accent, true): (faceColor, glyphColor) = (palette.accentFace, palette.accentGlyph)
         case (.accent, false): (faceColor, glyphColor) = (palette.disabledAccentFace, palette.accentGlyph)
         case (.standard, _): (faceColor, glyphColor) = (isPressed ? palette.pressedFace : palette.keyFace, palette.glyph)
         }
-        glyphLayer.show(artwork.picture(of: key.face, onKey: key.role, rgb: glyphColor, placement: .key(height: key.drawn.height)))
+        glyphLayer.show(artwork.picture(of: key.face, onKey: key.role, colour: glyphColor, placement: .key(height: key.drawn.height)))
         glyphLayer.position = CGPoint(x: bounds.midX, y: bounds.midY)
-        hintLayer.show(key.hint.flatMap { artwork.picture(of: .text($0), onKey: key.role, rgb: glyphColor, placement: .hint) })
+        hintLayer.show(key.hint.flatMap { artwork.picture(of: .text($0), onKey: key.role, colour: glyphColor, placement: .hint) })
         hintLayer.position = CGPoint(x: bounds.maxX - 3 - hintLayer.bounds.width / 2, y: 1 + hintLayer.bounds.height / 2)
 
         let isBlank = surface == .caretTrackpad
         let showLook = { [self] in
-            backgroundColor = UIColor(rgb: isBlank ? palette.trackpadKeyFace : faceColor).cgColor
+            backgroundColor = UIColor(isBlank ? palette.trackpadKeyFace : faceColor).cgColor
             opacity = isPressed && key.style == .accent ? 0.7 : 1
             glyphLayer.opacity = isBlank ? 0 : key.isEnabled ? 1 : 0.5
             hintLayer.opacity = isBlank ? 0 : Self.hintOpacity
@@ -312,7 +325,7 @@ private final class KeyLayer: CALayer {
         if isBlank {
             // iOS drops the space bar's pressed look at once, then fades every key together.
             let fadeFromRest = CABasicAnimation(keyPath: "backgroundColor")
-            fadeFromRest.fromValue = UIColor(rgb: faceColor).cgColor
+            fadeFromRest.fromValue = UIColor(faceColor).cgColor
             fadeFromRest.duration = fadeDuration
             fadeFromRest.timingFunction = pacing
             add(fadeFromRest, forKey: "backgroundColor")
@@ -320,7 +333,7 @@ private final class KeyLayer: CALayer {
         CATransaction.commit()
     }
 
-    private static let hintOpacity: Float = 0.55
+    private static let hintOpacity = Float(KeyboardPalette.hintOpacity)
 }
 
 /// The enlarged copy of a letter above the finger that presses it.
@@ -350,7 +363,7 @@ private final class KeyPreview {
         layer.lookLikePopup(palette)
         let glyphScale = max(0.75, Double(size.height / fullSize.height))
         glyphLayer.show(artwork.picture(
-            of: key.face, onKey: key.role, rgb: palette.glyph, placement: .preview(keyHeight: key.drawn.height * glyphScale)))
+            of: key.face, onKey: key.role, colour: palette.glyph, placement: .preview(keyHeight: key.drawn.height * glyphScale)))
         glyphLayer.position = CGPoint(x: size.width / 2, y: size.height / 2)
         layer.isHidden = false
     }
@@ -386,9 +399,9 @@ private final class AlternativesMenu {
             let background = CALayer()
             background.frame = CGRect(x: 4 + CGFloat(index) * cellSize.width, y: 4, width: cellSize.width, height: cellSize.height)
             background.cornerRadius = 8
-            let glyphs = [palette.glyph, palette.accentGlyph].map { rgb -> CALayer in
+            let glyphs = [palette.glyph, palette.accentGlyph].map { colour -> CALayer in
                 let glyph = CALayer()
-                glyph.show(artwork.picture(of: .text(text), onKey: key.role, rgb: rgb, placement: .alternative))
+                glyph.show(artwork.picture(of: .text(text), onKey: key.role, colour: colour, placement: .alternative))
                 glyph.position = CGPoint(x: cellSize.width / 2, y: cellSize.height / 2)
                 background.addSublayer(glyph)
                 return glyph
@@ -418,7 +431,7 @@ private final class AlternativesMenu {
     private func highlight() {
         for (index, cell) in cells.enumerated() {
             let isSelected = index == selectedIndex
-            cell.background.backgroundColor = isSelected ? UIColor(rgb: palette.accentFace).cgColor : nil
+            cell.background.backgroundColor = isSelected ? UIColor(palette.accentFace).cgColor : nil
             cell.glyph.isHidden = isSelected
             cell.selectedGlyph.isHidden = !isSelected
         }

@@ -8,12 +8,13 @@
 #   ONLY         recapture only states whose id starts so  default: every state (e.g. ONLY=keyboardType.)
 #   APPEARANCE   light | dark system appearance            default: light
 #   ORIENTATION  portrait | landscape                      default: portrait
-#   BACKDROP     RRGGBB colour to fill the screen behind the keyboard with   default: none
+#   BACKDROP     RRGGBB colour to fill the screen behind the keyboard with, or bars for eight colours   default: none
+#   THEME        standard | brown | darkRed keyboard theme                default: standard
 #   SKIP_BUILD   1 = use the hayatar build already installed
 #
 # english and armenian are the built-in iOS keyboards, hayatar is this app's; the script enables any that is
 # missing from the simulator's keyboard list.
-# Results: misc/input-states/<simulator>-<appearance>/ (PNG per state and keyboard, index.html, and for the
+# Results: misc/input-states/<simulator>[-<theme>]-<appearance>/ (PNG per state and keyboard, index.html, and for the
 # iOS keyboards a table of every key's touch area per state)
 set -euo pipefail
 
@@ -26,6 +27,9 @@ run_name="$(printf '%s' "$simulator_name" | tr 'A-Z ' 'a-z-' | tr -d '()')"
 [ "$orientation" = portrait ] || run_name="$run_name-$orientation"
 backdrop="${BACKDROP:-}"
 [ -z "$backdrop" ] || run_name="$run_name-backdrop$backdrop"
+theme="${THEME:-standard}"
+case "$theme" in standard | brown | darkRed) ;; *) echo "unknown THEME: $theme" >&2; exit 1 ;; esac
+[ "$theme" = standard ] || run_name="$run_name-$theme"
 run_name="$run_name-$appearance"
 results_directory="$project_directory/misc/input-states/$run_name"
 
@@ -35,10 +39,10 @@ source "$project_directory/tool/lib/simulator.sh"
 [ "${SKIP_BUILD:-0}" = 1 ] || run_app_in_simulator "$project_directory" "$simulator_name"
 staged_simulator_tools="$(stage_simulator_tools)"
 
-ssh -o BatchMode=yes builder "bash -s -- $(printf "%q %q %q %q %q %q %q %q %q" \
-  "$simulator_name" "$keyboards" "$appearance" "${ONLY:-}" "$results_directory" "$project_directory" "$staged_simulator_tools" "$orientation" "$backdrop")" <<'REMOTE'
+ssh -o BatchMode=yes builder "bash -s -- $(printf "%q %q %q %q %q %q %q %q %q %q" \
+  "$simulator_name" "$keyboards" "$appearance" "${ONLY:-}" "$results_directory" "$project_directory" "$staged_simulator_tools" "$orientation" "$backdrop" "$theme")" <<'REMOTE'
 set -euo pipefail
-simulator_name="$1" keyboards="$2" appearance="$3" only="$4" results_directory="$5" project_directory="$6" simulator_tools="$7" orientation="$8" backdrop="$9"
+simulator_name="$1" keyboards="$2" appearance="$3" only="$4" results_directory="$5" project_directory="$6" simulator_tools="$7" orientation="$8" backdrop="$9" theme="${10}"
 trap 'rm -rf "$simulator_tools"' EXIT
 source "$project_directory/tool/lib/simulator.sh"
 advance_notification="$bundle_identifier.inputStateCapture.advance"
@@ -105,6 +109,7 @@ for keyboard in $keyboards; do
   [ -z "$only" ] || launch_arguments+=(-inputStateCaptureOnly "$only")
   [ "$orientation" = portrait ] || launch_arguments+=(-inputStateCaptureOrientation "$orientation")
   [ -z "$backdrop" ] || launch_arguments+=(-inputStateCaptureBackdrop "$backdrop")
+  launch_arguments+=(-inputStateCaptureTheme "$theme")
 
   xcrun simctl launch --console "$simulator_name" "$bundle_identifier" "${launch_arguments[@]}" 2>&1 |
   {
