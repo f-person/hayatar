@@ -44,6 +44,9 @@ struct PreferencesView: View {
                     .onChange(of: tempSelectedLayout) {
                         defaults.layout.value = $0.rawValue
                     }
+                    Toggle(isOn: defaults.vyunKeyTypesU.binding()) {
+                        Text("«ու» key in place of «ւ»")
+                    }
                     Toggle(isOn: defaults.displayCalloutHints.binding()) {
                         Text("Display callout hints")
                     }

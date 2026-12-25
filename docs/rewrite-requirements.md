@@ -122,8 +122,9 @@ beyond the band's look, which follows iOS English (51 pt band, two 1 × 24 pt di
 `#A2A2A2` on dividers `#313133`). With suggestions switched off the band is 24 pt, as iOS Armenian's.
 
 - Left slot: the typed word, in «quotes» when the dictionary does not know it. Then the dictionary's two best.
-- Candidates take the typed word's capitals; «եւ» is looked up as «և» and written back as two letters when the
-  setting asks.
+- Candidates take the typed word's capitals. The typed word is looked up in the dictionary's spelling: «եւ» as «և»
+  in a reformed dictionary, «և» as «եւ» in a classical one. A reformed dictionary's «և» is written back as two
+  letters when the setting asks; a classical dictionary's words already have them.
 - Tapping a suggestion replaces the word before the caret and adds a space. Nothing is corrected on its own.
 - The dictionary is asked off the main thread and only the latest question is answered.
 
@@ -274,7 +275,9 @@ under `misc/corpus/` (not tracked); the dumps are `hywiki` and `hywikisource` `-
 
 Each dictionary needs text in its own spelling: the two reformed-spelling dictionaries reject the classical and
 Western forms that fill Wikisource, and the classical one rejects «և», «նաև» and «վրա» and so knows only half of
-Wikipedia. It will need the Western Armenian Wikipedia (`hywwiki`).
+Wikipedia. It will need the Western Armenian Wikipedia (`hywwiki`): with its dump at
+`misc/hyw-mix/hywwiki-latest-pages-articles.xml.bz2`, `bash tool/corpus/build_hyw_mix.sh` counts it in classical
+spelling and compiles `hayatar_hyw`, `wooorm_hyw` with those counts.
 
 Owner's direction (2026-12-24): supplementing the dictionaries with the frequent words they lack comes later, and
 ideally ends with one dictionary for `hy` and one for `hyw`.
@@ -286,7 +289,8 @@ between two letters leans towards the one more likely to be typed next. The odds
 `HayatarKeyboard/LetterOdds/hy-letter-triples.tsv`: counts of letter triples over the Armenian Wikipedia words that
 `martakert_hyspell` accepts, each word weighted by its use (`tool/corpus/`). The share of a letter is 0.7 of its share
 after the last two letters, 0.2 after the last one and 0.1 overall, so no letter is ever ruled out. The table is in
-reformed spelling, so the weighting is not applied when the classical dictionary (`wooorm_hyw`) is chosen.
+reformed spelling, so the weighting is applied only with a dictionary of reformed spelling
+(`SpellCheckDictionary.orthography`).
 
 The rule (`KeyboardLayout.tapBonuses`): each letter key's squared distance is reduced by 2 × 60 × (ln of its share
 less the average over the letter keys), so the boundary between two neighbours moves by 60 × ln(ratio of their
@@ -391,9 +395,10 @@ the dictionary's suggestions for the word before the caret.
 - A slide whose last point is above the keyboard's top is dropped. A path the dictionary reads as nothing writes
   nothing. An answer that arrives after the text changed is dropped.
 - Swipe typing is a setting (`enableSwipeTyping`, on by default, "Slide to type" under Behavior). It needs a
-  dictionary compiled with word counts: the keyboard asks `fastspell_frequency` for «և» and, at 0, leaves slides
-  off, which today means the classical dictionary (`wooorm_hyw`). With suggestions switched off slides still write
-  words; the 24 pt band then shows no candidates.
+  dictionary compiled with word counts: the keyboard asks `fastspell_frequency` for «և» in reformed spelling and
+  «եւ» in classical (`SpellCheckDictionary.Orthography.wordEveryCountedDictionaryHas`) and, at 0, leaves slides
+  off, which today means `wooorm_hyw`. With suggestions switched off slides still write words; the 24 pt band then
+  shows no candidates.
 - The setting's effect on a phone: `tool/hayatar_scenarios.tsv` holds the slides a straight stroke can make, with
   expected results in `reference/keyboard/<run>/hayatar-only/`.
 
@@ -446,3 +451,42 @@ English drew none for a scripted stroke (the earlier note above), so nothing of 
 Hayatar's is chosen by eye (`SwipeTrail`: 8 pt wide at the finger thinning to 2 pt, grey, gone after 0.55 s) and
 wants comparing with a screen recording from a phone. It is drawn as one ribbon cut across into bands of falling
 opacity that share their edges; strokes laid end to end overlapped at their joins and showed as dots.
+
+## The «ու» key (owner, 2026-12-25)
+
+A setting, off by default ("«ու» key in place of «ւ»"), turns the key every letter layout shows as «ւ» into an «ու»
+key, in the same place and size (`VyunKey`; HM QWERTY's two «ւ» keys both turn).
+
+- **A tap types «ու»**; under shift «Ու», and shift then goes off as after any letter; under caps lock «ՈՒ».
+  Caps lock capitalises every letter a key types, as it does a slid word; a letter whose capital is two letters,
+  as «և», stays.
+- **Held, it offers «ու», «ւ», «եւ», «աւ», «իւ», «ըւ»**, so the bare letter stays one hold away; under caps lock
+  «ՈՒ», «Ւ», «ԵՒ», «ԱՒ», «ԻՒ», «ԸՒ». With the setting off the «ւ» key keeps «ւ», «ու», «եւ», «աւ», «իւ», «ըւ». It
+  shows no hint.
+- **Its face is drawn at letter size**, as every character key's is; only a page key's «123», «ԱԲԳ», «#+=» is drawn
+  smaller. At 23 pt «ու» measures 21.3 pt, «Ու» 25.2 and «ՈՒ» 23.5 (SF Armenian); the typewriter layout's 13-key
+  row gives the key 18 pt on a 320 pt wide phone, 22 on 375, 24.7 on 402 and 27.3 on 440, so there the face runs
+  into the gaps beside it on narrower phones, as «փ» (19.7) already does on the narrowest.
+- **In a slide it is the letter «ւ»**: the dictionary reads one letter per key and «ո» has a key of its own, so a
+  path over it spells as it did over the «ւ» key, and a slide may start on it.
+- **Likely-letter weighting leaves it alone**: the letter odds know «ւ», not «ու», so its boundaries never move.
+
+## The dictionary moves to Hayatar (mix) once (owner, 2026-12-25)
+
+Every install is moved onto Hayatar (mix) one time; after that the choice is the person's and is never changed
+again (`DictionaryOverride`).
+
+- **Who moves**: an install on Armenian Spell Checker Dictionary, Hyspell by martakert or a dictionary no longer
+  shipped. One on wooorm's classical dictionary stays: the reformed mix would correct classical spelling. A fresh
+  install is only marked.
+- **When**: the first time the keyboard or the app opens the settings after the update, whichever comes first,
+  before anything is read or written (the capture launch arguments included). A marker in the app group's store
+  (`hasAppliedDictionaryOverride`, not a setting) records it, so "reset to defaults" and syncing leave it alone.
+- **With iCloud sync on**: the keyboard cannot reach iCloud, so it moves only the device's copy; the app moves
+  iCloud's copy too and marks it there. The app's fetch from iCloud therefore cannot bring the old dictionary
+  back, and a device updated later sees iCloud's marker and keeps a dictionary picked since. Until that device's
+  app opens, its keyboard uses the mix. iCloud's marker reaches another device only when iCloud delivers it: an
+  app opened there before that moves iCloud's copy again, over a pick made in between.
+- **The rule is fixed once it has run**: moving the classical installs to a classical mix later is one line in
+  `DictionaryOverride.dictionary(replacing:)` only if it ships with this marker; after that it needs a marker
+  of its own.

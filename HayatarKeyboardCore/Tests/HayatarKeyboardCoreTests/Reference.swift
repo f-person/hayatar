@@ -90,9 +90,11 @@ func assertSameBox(_ placed: KeyRectangle, _ measured: KeyRectangle, verticalOff
 
 enum Fixture {
     /// The settings the app ships with.
-    static func settings(_ letterLayout: LetterLayout = .phonetic, colonKey: String? = "։") -> KeyboardSettings {
+    static func settings(
+        _ letterLayout: LetterLayout = .phonetic, colonKey: String? = "։", vyunKey: VyunKey = .letter
+    ) -> KeyboardSettings {
         KeyboardSettings(
-            letterLayout: letterLayout, commaKey: ",", commaAlternatives: ",«»—՟()՚".map(String.init),
+            letterLayout: letterLayout, vyunKey: vyunKey, commaKey: ",", commaAlternatives: ",«»—՟()՚".map(String.init),
             colonKey: colonKey, colonAlternatives: "։,՞֊՛՝՜".map(String.init), showsHints: true)
     }
 

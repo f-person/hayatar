@@ -42,7 +42,8 @@ public enum PreferenceKey: String, CaseIterable {
     case displayColon
     case favorLikelyLetters
     case enableSwipeTyping
-    
+    case vyunKeyTypesU
+
     public var defaultValue: Any {
         switch self {
         case .enableHapticFeedback:
@@ -59,6 +60,8 @@ public enum PreferenceKey: String, CaseIterable {
             return false
         case .enableSwipeTyping:
             return true
+        case .vyunKeyTypesU:
+            return false
         case .enableAutocapitalization:
             return true
         case .displayCalloutHints:
@@ -124,6 +127,30 @@ public enum SpellCheckDictionary: String, CaseIterable {
             return 65344
         case .wooormHyw:
             return 68594
+        }
+    }
+
+    public enum Orthography {
+        case reformed
+        case classical
+
+        /// «And», among the most used words of any text in this spelling: a dictionary compiled with counts has one for it.
+        public var wordEveryCountedDictionaryHas: String {
+            switch self {
+            case .reformed:
+                return "և"
+            case .classical:
+                return "եւ"
+            }
+        }
+    }
+
+    public var orthography: Orthography {
+        switch self {
+        case .hayatarReformed, .armenianSpellCheckDictionary, .martakertHyspell:
+            return .reformed
+        case .wooormHyw:
+            return .classical
         }
     }
 }

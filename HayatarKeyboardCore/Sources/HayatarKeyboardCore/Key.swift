@@ -9,12 +9,19 @@ public enum ShiftState: Hashable, Sendable {
     case once
     case locked
 
-    /// What a key with this text types and shows: «ու» becomes «Ու»; «և», whose capital is two letters, stays.
+    /// What a key with this text types and shows: «ու» becomes «Ու» under shift and «ՈՒ» under caps lock; «և», whose
+    /// capital is two letters, stays.
     public func typedText(_ text: String, on page: KeyboardPage) -> String {
-        guard self != .off, page == .letters, let first = text.first else { return text }
-        let capital = String(first).uppercased()
-        guard capital.count == 1 else { return text }
-        return capital + text.dropFirst()
+        func capital(_ character: Character) -> String {
+            let capital = String(character).uppercased()
+            return capital.count == 1 ? capital : String(character)
+        }
+        guard page == .letters, let first = text.first else { return text }
+        switch self {
+        case .off: return text
+        case .once: return capital(first) + text.dropFirst()
+        case .locked: return text.map(capital).joined()
+        }
     }
 }
 

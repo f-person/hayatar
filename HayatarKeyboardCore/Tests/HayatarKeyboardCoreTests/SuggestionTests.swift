@@ -14,16 +14,40 @@ final class SuggestionTests: XCTestCase {
         XCTAssertEqual(query("Բարի լույ")?.typed, "լույ")
         XCTAssertEqual(query("«բառ")?.typed, "բառ")
         XCTAssertEqual(query("ասա՝ ո՞վ")?.typed, "ո՞վ")
-        XCTAssertEqual(query("արեւ")?.lookup, "արև")
         XCTAssertNil(query("բառ "))
         XCTAssertNil(query(""))
         XCTAssertNil(query("բառ1,"))
         XCTAssertNil(query("բա", selected: "ռ"))
     }
 
+    func testAReformedDictionaryIsAskedForYevAsTheLigature() {
+        XCTAssertEqual(query("արեւ")?.lookup(in: .reformed), "արև")
+        XCTAssertEqual(query("արև")?.lookup(in: .reformed), "արև")
+        XCTAssertEqual(query("եւ")?.lookup(in: .reformed), "և")
+    }
+
+    func testAClassicalDictionaryIsAskedForYevAsTwoLetters() {
+        XCTAssertEqual(query("նաեւ")?.lookup(in: .classical), "նաեւ")
+        XCTAssertEqual(query("եւս")?.lookup(in: .classical), "եւս")
+        XCTAssertEqual(query("նաև")?.lookup(in: .classical), "նաեւ")
+        XCTAssertEqual(query("նաև")?.typed, "նաև")
+        XCTAssertEqual(query("և")?.lookup(in: .classical), "եւ")
+    }
+
     func testCapitalsReachTheDictionaryAsTyped() {
-        XCTAssertEqual(query("Արցախ")?.lookup, "Արցախ")
-        XCTAssertEqual(query("ԲԱՌ")?.lookup, "ԲԱՌ")
+        for dictionaryOrthography in [Orthography.reformed, .classical] {
+            for word in ["Արցախ", "ԲԱՌ", "Եւրոպա", "ԵՒՍ"] {
+                XCTAssertEqual(query(word)?.lookup(in: dictionaryOrthography), word, "\(dictionaryOrthography)")
+            }
+        }
+    }
+
+    func testTheWordASessionAsksAboutIsLookedUpInEachDictionarysSpelling() {
+        var typist = typist("նաե")
+        typist.send(.pressed(.character("ւ")))
+        guard case .suggest(let asked) = typist.send(.released(.character("ւ"))).band else { return XCTFail("no query") }
+        XCTAssertEqual(asked?.lookup(in: .classical), "նաեւ")
+        XCTAssertEqual(asked?.lookup(in: .reformed), "նաև")
     }
 
     func testTheTypedWordComesFirstThenTwoCandidates() throws {
@@ -49,6 +73,15 @@ final class SuggestionTests: XCTestCase {
         let twoLetters = SuggestionBar.suggestions(for: query, isTypedWordKnown: true, candidates: ["արև", "արևելք"], yevSpelling: .twoLetters)
         XCTAssertEqual(ligature.map(\.text), ["արեւ", "արևելք"])
         XCTAssertEqual(twoLetters.map(\.text), ["արեւ", "արեւելք"])
+    }
+
+    func testAClassicalDictionarysYevStaysTwoLettersUnderEitherSetting() throws {
+        let query = try XCTUnwrap(query("արեւ"))
+        for yevSpelling in [YevSpelling.ligature, .twoLetters] {
+            let suggestions = SuggestionBar.suggestions(
+                for: query, isTypedWordKnown: true, candidates: ["արեւ", "արեւելք", "արեւմուտք"], yevSpelling: yevSpelling)
+            XCTAssertEqual(suggestions.map(\.text), ["արեւ", "արեւելք", "արեւմուտք"], "\(yevSpelling)")
+        }
     }
 
     func testChoosingASuggestionReplacesTheWordAndAddsASpace() {

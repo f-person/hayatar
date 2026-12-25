@@ -181,7 +181,7 @@ public struct TypingSession: Sendable {
 
         switch event {
         case .pressed(.character(let character), let finger):
-            let canSwipe = configuration.isSwipeTypingEnabled && SwipeKey.canSpell(with: character, on: page)
+            let canSwipe = configuration.isSwipeTypingEnabled && SwipeKey.letter(spelledBy: character, on: page) != nil
             gesture = .characterDown(character, path: canSwipe ? SwipePath(from: finger, at: time) : nil)
             outcome.feedback = .input
         case .slidOnto(let role):

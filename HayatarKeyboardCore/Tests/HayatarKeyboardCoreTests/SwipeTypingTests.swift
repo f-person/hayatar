@@ -711,7 +711,7 @@ final class SwipeTypingTests: XCTestCase {
             width: 402, sideInset: 0, scale: 3, metrics: .phonePortrait, settings: Fixture.settings(.phonetic),
             state: Fixture.state(page: .letters, shift: .once), showsNextKeyboardKey: false))
         let keys = layout.swipeKeys
-        XCTAssertEqual(keys.map(\.letter).joined(), LetterLayout.phonetic.letterRows.joined().joined())
+        XCTAssertEqual(keys.map(\.letter).joined(), LetterLayout.phonetic.letterRows(vyunKey: .letter).joined().joined())
         let first = try XCTUnwrap(keys.first)
         XCTAssertEqual(first.letter, "է")
         XCTAssertEqual(first.x, 3.5 + 39.5 / 2, accuracy: 0.001)
@@ -727,5 +727,29 @@ final class SwipeTypingTests: XCTestCase {
             width: 402, sideInset: 0, scale: 3, metrics: .phonePortrait, settings: Fixture.settings(.phonetic),
             state: Fixture.state(page: .numbers, shift: .off), showsNextKeyboardKey: false))
         XCTAssertEqual(numbers.swipeKeys, [])
+    }
+
+    func testTheDigraphKeySlidesAsVyunInEveryLayout() {
+        for letterLayout in LetterLayout.allCases {
+            func swipeKeys(_ vyunKey: VyunKey) -> [SwipeKey] {
+                KeyboardLayout(LayoutRequest(
+                    width: 402, sideInset: 0, scale: 3, metrics: .phonePortrait,
+                    settings: Fixture.settings(letterLayout, vyunKey: vyunKey), state: Fixture.state(),
+                    showsNextKeyboardKey: false)).swipeKeys
+            }
+            XCTAssertTrue(swipeKeys(.letter).contains { $0.letter == "ւ" }, "\(letterLayout)")
+            XCTAssertEqual(swipeKeys(.digraph), swipeKeys(.letter), "\(letterLayout)")
+        }
+    }
+
+    func testASlideCanStartOnTheDigraphKeyAndAPressThatStaysTypesItsText() {
+        var typist = Typist(swipingAfter: "")
+        typist.send(.pressed(.character("ու"), at: Typist.slideStart))
+        XCTAssertTrue(typist.session.followsFingerTravel)
+        XCTAssertEqual(typist.send(.released(.character("ու"))).edits, [.insert("ու")])
+
+        typist.send(.pressed(.character("ու"), at: Typist.slideStart))
+        typist.send(.dragged(to: FingerPoint(x: Typist.slideStart.x + SwipeMetrics.travelThatStartsASwipe, y: Typist.slideStart.y)))
+        XCTAssertEqual(typist.session.state.surface, .swipe)
     }
 }

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Counts the Armenian words of a Wikimedia pages-articles dump.
 
-Usage: python3 count_words.py <dump.xml.bz2> <words.tsv to write>
+Usage: python3 count_words.py <dump.xml.bz2> <words.tsv to write> [reformed | classical]
 
 Reads the articles of the main namespace (redirects left out), strips the wiki markup and writes one row per
 word that occurs at least twice: word, count, most frequent first. A word is a run of Armenian letters; the
-question, stress and exclamation marks written inside a word are dropped, «եւ» is counted as «և», and capitals
-are kept as written (a later step decides which capitalised forms are names).
+question, stress and exclamation marks written inside a word are dropped, «և» is counted as the text's
+orthography writes it (reformed, the default: «եւ» as «և»; classical: «և» as «եւ»), and capitals are kept as
+written (a later step decides which capitalised forms are names).
 
 Three things keep a wiki's habits out of the counts. Section headings are left out («Ծանոթագրություններ» heads
 nearly every article). A word counts at most three times per article, so thousands of generated articles of
@@ -20,6 +21,24 @@ import html
 import re
 import sys
 from collections import Counter
+from enum import Enum
+
+
+class Orthography(Enum):
+    REFORMED = "reformed"
+    CLASSICAL = "classical"
+
+    def written(self, word):
+        """
+        >>> [Orthography.REFORMED.written(word) for word in ("նաեւ", "և", "Եւրոպա", "բառ")]
+        ['նաև', 'և', 'Եւրոպա', 'բառ']
+        >>> [Orthography.CLASSICAL.written(word) for word in ("նաև", "եւ", "իւր", "բառ")]
+        ['նաեւ', 'եւ', 'իւր', 'բառ']
+        """
+        if self is Orthography.REFORMED:
+            return word.replace("եւ", "և")
+        return word.replace("և", "եւ")
+
 
 ARMENIAN_WORD = re.compile(r"[Ա-Ֆա-և]+(?:[՛՜՞][Ա-Ֆա-և]+)*[՛՜՞]?")
 MARKS_INSIDE_WORDS = str.maketrans("", "", "՛՜՞")
@@ -102,6 +121,7 @@ def articles(dump_path):
 
 def main():
     dump_path, output_path = sys.argv[1], sys.argv[2]
+    orthography = Orthography(sys.argv[3]) if len(sys.argv) > 3 else Orthography.REFORMED
     counts, article_count, word_count = Counter(), 0, 0
     for wikitext in articles(dump_path):
         article_count += 1
@@ -112,7 +132,7 @@ def main():
             is_abbreviation = len(match.group()) <= 2 and text[match.end():match.end() + 1] == "."
             if ENDING_BEFORE.search(before) or (is_abbreviation and ABBREVIATION_BEFORE.search(before)):
                 continue
-            word = match.group().translate(MARKS_INSIDE_WORDS).replace("եւ", "և")
+            word = orthography.written(match.group().translate(MARKS_INSIDE_WORDS))
             if len(word) == 1 and word not in WORDS_OF_ONE_LETTER:
                 continue
             word_count += 1

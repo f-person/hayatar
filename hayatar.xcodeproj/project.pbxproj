@@ -45,6 +45,7 @@
 		026C77C62A11493B00CDBE33 /* Settings.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 026C77C52A11493B00CDBE33 /* Settings.bundle */; };
 		0274E27D29EB5DC400AC6CB6 /* Preference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0274E27C29EB5DC400AC6CB6 /* Preference.swift */; };
 		0274E27F29EB632600AC6CB6 /* Storage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0274E27E29EB632500AC6CB6 /* Storage.swift */; };
+		0D1C7A0E0000000000000002 /* DictionaryOverride.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1C7A0E0000000000000001 /* DictionaryOverride.swift */; };
 		02B121822A1D82D600A167BA /* ConditionalComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B121802A1D829E00A167BA /* ConditionalComponents.swift */; };
 		0A5717E10000000000000001 /* InputState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000001 /* InputState.swift */; };
 		0A5717E10000000000000002 /* InputStateCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000002 /* InputStateCatalog.swift */; };
@@ -140,6 +141,7 @@
 		026C77C52A11493B00CDBE33 /* Settings.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = Settings.bundle; sourceTree = "<group>"; };
 		0274E27C29EB5DC400AC6CB6 /* Preference.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preference.swift; sourceTree = "<group>"; };
 		0274E27E29EB632500AC6CB6 /* Storage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Storage.swift; sourceTree = "<group>"; };
+		0D1C7A0E0000000000000001 /* DictionaryOverride.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryOverride.swift; sourceTree = "<group>"; };
 		02B121802A1D829E00A167BA /* ConditionalComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConditionalComponents.swift; sourceTree = "<group>"; };
 		02D494BB29D5F1C000C1D087 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		02EE490429DCC375003DDDD8 /* hayatar.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = hayatar.entitlements; sourceTree = "<group>"; };
@@ -324,6 +326,7 @@
 				02485ABB29DFAC2500244E8F /* SharedDefaults.swift */,
 				0274E27C29EB5DC400AC6CB6 /* Preference.swift */,
 				0274E27E29EB632500AC6CB6 /* Storage.swift */,
+				0D1C7A0E0000000000000001 /* DictionaryOverride.swift */,
 			);
 			path = SharedDefaults;
 			sourceTree = "<group>";
@@ -537,6 +540,7 @@
 				0274E27D29EB5DC400AC6CB6 /* Preference.swift in Sources */,
 				02485ABC29DFAC2500244E8F /* SharedDefaults.swift in Sources */,
 				0274E27F29EB632600AC6CB6 /* Storage.swift in Sources */,
+				0D1C7A0E0000000000000002 /* DictionaryOverride.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

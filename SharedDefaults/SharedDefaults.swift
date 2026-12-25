@@ -8,9 +8,17 @@
 import Foundation
 
 public class SharedDefaults {
-    public init(canAccessCloud: Bool) {
+    public convenience init(canAccessCloud: Bool) {
+        self.init(canAccessCloud: canAccessCloud, localSuiteName: SharedDefaults.appGroupID) {
+            FileManager.default.ubiquityIdentityToken != nil ? NSUbiquitousKeyValueStore.default : nil
+        }
+    }
+    
+    init(canAccessCloud: Bool, localSuiteName: String, signedInCloudStore: @escaping () -> NSUbiquitousKeyValueStore?) {
         NSLog("++ Init defaults")
         self.canAccessCloud = canAccessCloud
+        self.localSuiteName = localSuiteName
+        self.signedInCloudStore = signedInCloudStore
     }
     
     deinit {
@@ -18,19 +26,17 @@ public class SharedDefaults {
     }
     
     private let canAccessCloud: Bool
+    private let localSuiteName: String
+    private let signedInCloudStore: () -> NSUbiquitousKeyValueStore?
     
     public static let appGroupID = "group.dev.fperson.hayatar.shareddefaults"
     
     public var localStore: UserDefaults? {
-        UserDefaults(suiteName: SharedDefaults.appGroupID)
+        UserDefaults(suiteName: localSuiteName)
     }
     
     private var cloudStore: NSUbiquitousKeyValueStore? {
-        if canAccessCloud && FileManager.default.ubiquityIdentityToken != nil {
-            return NSUbiquitousKeyValueStore.default
-        } else {
-            return nil
-        }
+        canAccessCloud ? signedInCloudStore() : nil
     }
     
     private var shouldUseCloud: Bool {
@@ -40,7 +46,12 @@ public class SharedDefaults {
         return canAccessCloud && isSyncEnabled
     }
     
-    private lazy var storages = Storage(local: localStore!, cloud: cloudStore, shouldUseCloud: shouldUseCloud)
+    // Every opener (keyboard, app, capture) gets the one-time dictionary move before its first read or write.
+    private lazy var storages: Storage = {
+        let storage = Storage(local: localStore!, cloud: cloudStore, shouldUseCloud: shouldUseCloud)
+        DictionaryOverride.apply(to: storage)
+        return storage
+    }()
     
     public lazy var enableHapticFeedback = Preference<Bool>(storage: storages, key: .enableHapticFeedback)
     public lazy var enableAudioFeedback = Preference<Bool>(storage: storages, key: .enableAudioFeedback)
@@ -57,7 +68,8 @@ public class SharedDefaults {
     public lazy var displayColon = Preference<Bool>(storage: storages, key: .displayColon)
     public lazy var favorLikelyLetters = Preference<Bool>(storage: storages, key: .favorLikelyLetters)
     public lazy var enableSwipeTyping = Preference<Bool>(storage: storages, key: .enableSwipeTyping)
-    
+    public lazy var vyunKeyTypesU = Preference<Bool>(storage: storages, key: .vyunKeyTypesU)
+
     public lazy var enableSync: Preference<Bool> = {
         var storage = storages
         storage.shouldUseCloud = canAccessCloud
@@ -75,6 +87,7 @@ public class SharedDefaults {
         spellCheckDictionary.value = spellCheckDictionary.key.defaultValue as! String
         colonReplacement.value = colonReplacement.key.defaultValue as! String
         displayColon.value = displayColon.key.defaultValue as! Bool
+        vyunKeyTypesU.value = vyunKeyTypesU.key.defaultValue as! Bool
     }
     
     public func syncPreferencesToCloud() {

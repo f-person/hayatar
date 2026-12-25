@@ -23,8 +23,8 @@ final class KeyArtwork {
 
     private var pictures: [Request: UIImage] = [:]
 
-    func picture(of face: KeyFace, rgb: UInt32, placement: GlyphPlacement) -> UIImage? {
-        let request = Request(face: face, rgb: rgb, pointSize: placement.pointSize(of: face))
+    func picture(of face: KeyFace, onKey role: KeyRole, rgb: UInt32, placement: GlyphPlacement) -> UIImage? {
+        let request = Request(face: face, rgb: rgb, pointSize: placement.pointSize(of: face, onKey: role))
         if let picture = pictures[request] { return picture }
         let picture = draw(request)
         pictures[request] = picture
@@ -64,12 +64,14 @@ enum GlyphPlacement {
     case alternative
     case hint
 
-    func pointSize(of face: KeyFace) -> CGFloat {
+    /// Text a key types is drawn at letter size; text naming a page («123», «ԱԲԳ», «#+=») at label size.
+    func pointSize(of face: KeyFace, onKey role: KeyRole) -> CGFloat {
         let base: CGFloat
-        switch face {
-        case .text(let text): base = text.count > 1 ? 16 : 23
-        case .symbol: base = 18
-        case .blank: return 0
+        switch (face, role) {
+        case (.text, .character): base = 23
+        case (.text, _): base = 16
+        case (.symbol, _): base = 18
+        case (.blank, _): return 0
         }
         func scaled(toKeyHeight height: Double) -> CGFloat {
             base * max(CGFloat(height / KeyMetrics.phonePortrait.keyHeight), 0.82)

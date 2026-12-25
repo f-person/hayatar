@@ -229,6 +229,25 @@ final class TypingRuleTests: XCTestCase {
         XCTAssertEqual(typist.document.text, "ու")
     }
 
+    func testTheDigraphKeyTypesItsTextAndShiftCapitalisesItsFirstLetterOnce() {
+        var typist = typist(field: FieldTraits(autocapitalization: .none))
+        typist.tap(.character("ու"))
+        typist.tap(.shift)
+        typist.tap(.character("ու"))
+        XCTAssertEqual(typist.session.shift, .off)
+        typist.tap(.character("ու"))
+        XCTAssertEqual(typist.document.text, "ուՈւու")
+    }
+
+    func testCapsLockCapitalisesBothLettersOfTheDigraphKey() {
+        var typist = typist(field: FieldTraits(autocapitalization: .none))
+        typist.perform("doubletap:shift")
+        typist.tap(.character("ու"))
+        typist.tap(.character("ու"))
+        XCTAssertEqual(typist.session.shift, .locked)
+        XCTAssertEqual(typist.document.text, "ՈՒՈՒ")
+    }
+
     func testOverlappingTouchesTypeInTheOrderTheyWentDown() {
         var typist = typist()
         typist.send(.pressed(.character("ա")))

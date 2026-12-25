@@ -285,9 +285,9 @@ private final class KeyLayer: CALayer {
         case (.accent, false): (faceColor, glyphColor) = (palette.disabledAccentFace, palette.accentGlyph)
         case (.standard, _): (faceColor, glyphColor) = (isPressed ? palette.pressedFace : palette.keyFace, palette.glyph)
         }
-        glyphLayer.show(artwork.picture(of: key.face, rgb: glyphColor, placement: .key(height: key.drawn.height)))
+        glyphLayer.show(artwork.picture(of: key.face, onKey: key.role, rgb: glyphColor, placement: .key(height: key.drawn.height)))
         glyphLayer.position = CGPoint(x: bounds.midX, y: bounds.midY)
-        hintLayer.show(key.hint.flatMap { artwork.picture(of: .text($0), rgb: glyphColor, placement: .hint) })
+        hintLayer.show(key.hint.flatMap { artwork.picture(of: .text($0), onKey: key.role, rgb: glyphColor, placement: .hint) })
         hintLayer.position = CGPoint(x: bounds.maxX - 3 - hintLayer.bounds.width / 2, y: 1 + hintLayer.bounds.height / 2)
 
         let isBlank = surface == .caretTrackpad
@@ -349,7 +349,8 @@ private final class KeyPreview {
         layer.frame = CGRect(x: drawn.midX - size.width / 2, y: top, width: size.width, height: size.height).keptAcross(container)
         layer.lookLikePopup(palette)
         let glyphScale = max(0.75, Double(size.height / fullSize.height))
-        glyphLayer.show(artwork.picture(of: key.face, rgb: palette.glyph, placement: .preview(keyHeight: key.drawn.height * glyphScale)))
+        glyphLayer.show(artwork.picture(
+            of: key.face, onKey: key.role, rgb: palette.glyph, placement: .preview(keyHeight: key.drawn.height * glyphScale)))
         glyphLayer.position = CGPoint(x: size.width / 2, y: size.height / 2)
         layer.isHidden = false
     }
@@ -387,7 +388,7 @@ private final class AlternativesMenu {
             background.cornerRadius = 8
             let glyphs = [palette.glyph, palette.accentGlyph].map { rgb -> CALayer in
                 let glyph = CALayer()
-                glyph.show(artwork.picture(of: .text(text), rgb: rgb, placement: .alternative))
+                glyph.show(artwork.picture(of: .text(text), onKey: key.role, rgb: rgb, placement: .alternative))
                 glyph.position = CGPoint(x: cellSize.width / 2, y: cellSize.height / 2)
                 background.addSublayer(glyph)
                 return glyph

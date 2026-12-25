@@ -11,7 +11,6 @@ struct KeyboardPreferences: Equatable {
     /// Takes effect only with a dictionary that can read slides.
     let wantsSwipeTyping: Bool
     let yevSpelling: YevSpelling
-    /// The letter counts are of reformed spelling, so they do not serve the classical dictionary.
     let favorsLikelyLetters: Bool
 
     init(_ defaults: SharedDefaults) {
@@ -19,6 +18,7 @@ struct KeyboardPreferences: Equatable {
             ?? Layout(rawValue: PreferenceKey.layout.defaultValue as? String ?? "") ?? .phonetic
         settings = KeyboardSettings(
             letterLayout: savedLayout.letterLayout,
+            vyunKey: defaults.vyunKeyTypesU.value ? .digraph : .letter,
             commaKey: defaults.commaReplacement.value,
             commaAlternatives: defaults.commaCalloutCharacters.value.map(String.init),
             colonKey: defaults.displayColon.value ? defaults.colonReplacement.value : nil,
@@ -31,7 +31,8 @@ struct KeyboardPreferences: Equatable {
         showsSuggestions = defaults.enableSuggestions.value
         wantsSwipeTyping = defaults.enableSwipeTyping.value
         yevSpelling = defaults.replaceYev.value ? .twoLetters : .ligature
-        favorsLikelyLetters = defaults.favorLikelyLetters.value && dictionary != .wooormHyw
+        favorsLikelyLetters = defaults.favorLikelyLetters.value
+            && Orthography(dictionary.orthography) == NextLetterOdds.countedTextOrthography
     }
 }
 
@@ -42,6 +43,15 @@ private extension Layout {
         case .western: return .western
         case .hmQwerty: return .hmQwerty
         case .typewriter: return .typewriter
+        }
+    }
+}
+
+extension Orthography {
+    init(_ orthography: SpellCheckDictionary.Orthography) {
+        switch orthography {
+        case .reformed: self = .reformed
+        case .classical: self = .classical
         }
     }
 }

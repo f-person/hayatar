@@ -15,10 +15,10 @@ final class LikelyLetterTests: XCTestCase {
         ար\t$\t100
         """)
 
-    private func layout() -> KeyboardLayout {
+    private func layout(vyunKey: VyunKey = .letter) -> KeyboardLayout {
         KeyboardLayout(LayoutRequest(
             width: 402, sideInset: 0, scale: 3, metrics: .phonePortrait,
-            settings: Fixture.settings(), state: Fixture.state(), showsNextKeyboardKey: false))
+            settings: Fixture.settings(vyunKey: vyunKey), state: Fixture.state(), showsNextKeyboardKey: false))
     }
 
     func testOddsFollowTheLastTwoLettersOfTheWord() {
@@ -27,6 +27,12 @@ final class LikelyLetterTests: XCTestCase {
         XCTAssertGreaterThan(odds.odds(after: "Բա")["ր"]!, 5 * odds.odds(after: "Բա")["ն"]!)
         XCTAssertEqual(odds.odds(after: "բա "), odds.odds(after: ""))
         XCTAssertEqual(odds.odds(after: "բ՞ա"), odds.odds(after: "բա"))
+    }
+
+    func testYevTypedAsTwoLettersIsReadAsTheLigatureTheCountedTextHas() {
+        let odds = NextLetterOdds(triplesTable: "աև\tս\t90\nաև\tլ\t10\nեւ\tր\t50\n")
+        XCTAssertEqual(odds.odds(after: "նաեւ"), odds.odds(after: "նաև"))
+        XCTAssertGreaterThan(odds.odds(after: "նաեւ")["ս"]!, odds.odds(after: "նաեւ")["ր"]!)
     }
 
     func testEveryKnownLetterKeepsAShareAndTheEndOfAWordIsNotALetter() {
@@ -68,6 +74,13 @@ final class LikelyLetterTests: XCTestCase {
         }
         let space = try XCTUnwrap(layout.keys.first { $0.role == .space })
         XCTAssertEqual(layout.key(atX: space.cell.x + 2, y: space.cell.y + 27, bonuses: bonuses)?.role, .space)
+    }
+
+    func testTheDigraphKeyIsNotWeighedThoughVyunIsLikely() throws {
+        let layout = layout(vyunKey: .digraph)
+        let digraphKeyIndex = try XCTUnwrap(layout.keys.firstIndex { $0.role == .character("ու") })
+        let bonuses = try XCTUnwrap(layout.tapBonuses(favouring: ["ւ": 0.9, "ո": 0.0001, "ա": 0.01]))
+        XCTAssertEqual(bonuses[digraphKeyIndex], 0)
     }
 
     func testEqualOddsAndOtherPagesChangeNothing() {

@@ -187,7 +187,7 @@ extension KeyboardRow {
         switch state.page {
         case .letters:
             let letterLayout = request.settings.letterLayout
-            characterRows = letterLayout.letterRows.map { row in
+            characterRows = letterLayout.letterRows(vyunKey: request.settings.vyunKey).map { row in
                 row.map { letter in
                     var key = character(letter, heldAlternatives: letterLayout.heldAlternatives(forLetter: letter))
                     key.hint = request.settings.showsHints ? letterLayout.hint(forLetter: letter) : nil

@@ -62,7 +62,7 @@ int main(int argc, char **argv) {
     expect(counted->frequency("բառարան") >= 1, "«բառարան» is used");
     expect(counted->frequency("Համար") == counted->frequency("համար"), "a capital at the start does not change the level");
     expect(counted->frequency("բառավան") == 0, "a word that is not one has no level");
-    expect(uncounted->frequency("և") == 0, "a dictionary without counts has no levels");
+    expect(uncounted->spell("եւ") && uncounted->frequency("եւ") == 0, "a dictionary without counts has no levels, not even for a word it knows");
 
     for (const char *word : {"համար", "հետո", "մասին", "ժամանակ", "թվականին", "հայերեն", "բառարան"}) {
         std::vector<std::string> read = counted->swipe(keys, pathThrough(keys, word), 3);

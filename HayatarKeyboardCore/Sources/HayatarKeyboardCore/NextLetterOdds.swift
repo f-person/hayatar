@@ -11,6 +11,7 @@ public struct NextLetterOdds: Sendable {
     private static let blend = (twoLetters: 0.7, oneLetter: 0.2, overall: 0.1)
     private static let wordStart: Character = "^"
     private static let wordEnd: Character = "$"
+    public static let countedTextOrthography = Orthography.reformed
 
     /// `triplesTable` has one row per triple: the two letters before («^» for each missing one at the start of
     /// a word), a tab, the letter that follows («$» for the end of the word), a tab, its count.
@@ -38,8 +39,8 @@ public struct NextLetterOdds: Sendable {
     /// The share of each letter after the text before the caret, keyed by the letter as a lowercase key types it.
     /// Every letter the table knows gets a share, however unlikely here.
     public func odds(after beforeCaret: String) -> [String: Double] {
-        let word = YevSpelling.asInDictionaries(
-            DocumentContext(beforeCaret: beforeCaret).wordBeforeCaret.lowercased()
+        let word = Self.countedTextOrthography.writingYev(
+            in: DocumentContext(beforeCaret: beforeCaret).wordBeforeCaret.lowercased()
         ).filter { !DocumentContext.marksInsideWords.contains($0) }
         let last = word.last ?? Self.wordStart
         let secondToLast = word.dropLast().last ?? Self.wordStart

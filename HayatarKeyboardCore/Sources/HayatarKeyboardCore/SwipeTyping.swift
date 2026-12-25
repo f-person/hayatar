@@ -22,15 +22,18 @@ public struct SwipePoint: Hashable, Sendable {
     public let time: Double
 }
 
-/// A letter key a slide may pass: the letter it types with shift off, and the middle of its cell.
+/// A letter key a slide may pass: the letter it spells in a slide, and the middle of its cell.
 public struct SwipeKey: Hashable, Sendable {
     public let letter: String
     public let x: Double
     public let y: Double
 
-    /// Whether a slide can pass a key that types `text`: one letter, on the letters page.
-    static func canSpell(with text: String, on page: KeyboardPage) -> Bool {
-        page == .letters && text.count == 1 && text.allSatisfy(\.isLetter)
+    /// The letter a slide reads from a key of the letters page that types `text`, or nil where it reads none.
+    static func letter(spelledBy text: String, on page: KeyboardPage) -> String? {
+        guard page == .letters else { return nil }
+        // fastspell takes one letter per key and «ո» has a key of its own, so the «ու» key slides as «ւ».
+        if VyunKey(text: text) != nil { return VyunKey.letter.text }
+        return text.count == 1 && text.allSatisfy(\.isLetter) ? text : nil
     }
 }
 
@@ -147,7 +150,7 @@ struct SwipeCapitals: Hashable, Sendable {
         switch extent {
         case .none: return word
         case .firstLetter: return ShiftState.once.typedText(word, on: .letters)
-        case .everyLetter: return word.map { ShiftState.once.typedText(String($0), on: .letters) }.joined()
+        case .everyLetter: return ShiftState.locked.typedText(word, on: .letters)
         }
     }
 }
@@ -243,11 +246,11 @@ struct SwipedWord: Hashable, Sendable {
 }
 
 extension KeyboardLayout {
-    /// The keys a slide can spell with: those of the letters page that type one letter.
+    /// The keys a slide can spell with, each as the one letter it spells.
     public var swipeKeys: [SwipeKey] {
         keys.compactMap { key in
-            guard case .character(let text) = key.role, SwipeKey.canSpell(with: text, on: key.id.page) else { return nil }
-            return SwipeKey(letter: text, x: key.cell.x + key.cell.width / 2, y: key.cell.y + key.cell.height / 2)
+            guard case .character(let text) = key.role, let letter = SwipeKey.letter(spelledBy: text, on: key.id.page) else { return nil }
+            return SwipeKey(letter: letter, x: key.cell.x + key.cell.width / 2, y: key.cell.y + key.cell.height / 2)
         }
     }
 }

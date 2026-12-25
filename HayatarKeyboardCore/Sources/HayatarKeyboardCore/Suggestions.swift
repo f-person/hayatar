@@ -1,21 +1,31 @@
 import Foundation
 
-/// How «և» is written: the dictionaries use the ligature; some writers want two letters.
+/// The spelling a dictionary or counted text is written in: reformed has the ligature «և», classical «եւ».
+public enum Orthography: Hashable, Sendable {
+    case reformed
+    case classical
+
+    private static let ligature = "և"
+    private static let twoLetters = "եւ"
+
+    /// «և» has no capital, so a capital «Եւ» stays as typed.
+    func writingYev(in word: String) -> String {
+        switch self {
+        case .reformed: return word.replacingOccurrences(of: Self.twoLetters, with: Self.ligature)
+        case .classical: return word.replacingOccurrences(of: Self.ligature, with: Self.twoLetters)
+        }
+    }
+}
+
+/// How «և» in the dictionary's words is written: as the dictionary spells it, or as two letters.
 public enum YevSpelling: Hashable, Sendable {
     case ligature
     case twoLetters
 
-    private static let ligatureText = "և"
-    private static let twoLettersText = "եւ"
-
-    static func asInDictionaries(_ word: String) -> String {
-        word.replacingOccurrences(of: twoLettersText, with: ligatureText)
-    }
-
     func written(_ dictionaryWord: String) -> String {
         switch self {
         case .ligature: return dictionaryWord
-        case .twoLetters: return dictionaryWord.replacingOccurrences(of: Self.ligatureText, with: Self.twoLettersText)
+        case .twoLetters: return Orthography.classical.writingYev(in: dictionaryWord)
         }
     }
 }
@@ -23,8 +33,6 @@ public enum YevSpelling: Hashable, Sendable {
 /// The word being typed, as the dictionary is asked about it.
 public struct SuggestionQuery: Hashable, Sendable {
     public let typed: String
-    /// The typed word in the dictionaries' spelling; its capitals stay, the dictionary reads them.
-    public let lookup: String
 
     /// Nil when the caret does not follow a word, or text is selected.
     public init?(_ context: DocumentContext) {
@@ -32,7 +40,11 @@ public struct SuggestionQuery: Hashable, Sendable {
         let word = context.wordBeforeCaret
         guard !word.isEmpty else { return nil }
         typed = word
-        lookup = YevSpelling.asInDictionaries(word)
+    }
+
+    /// The typed word in the dictionary's spelling; its capitals stay, the dictionary reads them.
+    public func lookup(in dictionaryOrthography: Orthography) -> String {
+        dictionaryOrthography.writingYev(in: typed)
     }
 }
 

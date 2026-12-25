@@ -3,11 +3,12 @@ import XCTest
 
 final class HayatarLayoutTests: XCTestCase {
     private func request(
-        _ letterLayout: LetterLayout = .phonetic, page: KeyboardPage = .letters, shift: ShiftState = .off
+        _ letterLayout: LetterLayout = .phonetic, page: KeyboardPage = .letters, shift: ShiftState = .off,
+        vyunKey: VyunKey = .letter
     ) -> LayoutRequest {
         LayoutRequest(
             width: 402, sideInset: 0, scale: 3, metrics: .phonePortrait,
-            settings: Fixture.settings(letterLayout), state: Fixture.state(page: page, shift: shift),
+            settings: Fixture.settings(letterLayout, vyunKey: vyunKey), state: Fixture.state(page: page, shift: shift),
             showsNextKeyboardKey: false)
     }
 
@@ -150,10 +151,13 @@ final class HayatarLayoutTests: XCTestCase {
         XCTAssertEqual(key("ա", in: lowercase)?.heldAlternatives, [])
         XCTAssertEqual(key(",", in: lowercase)?.heldAlternatives, [",", "«", "»", "—", "՟", "(", ")", "՚"])
         XCTAssertEqual(key("։", in: lowercase)?.heldAlternatives, ["։", ",", "՞", "֊", "՛", "՝", "՜"])
-        for shift in [ShiftState.once, .locked] {
+        let vyunMenus: [ShiftState: [String]] = [
+            .once: ["Ւ", "Ու", "Եւ", "Աւ", "Իւ", "Ըւ"], .locked: ["Ւ", "ՈՒ", "ԵՒ", "ԱՒ", "ԻՒ", "ԸՒ"],
+        ]
+        for (shift, vyunMenu) in vyunMenus {
             let capitals = KeyboardLayout(request(shift: shift))
             XCTAssertEqual(key("ե", in: capitals)?.heldAlternatives, ["և"])
-            XCTAssertEqual(key("ւ", in: capitals)?.heldAlternatives, ["Ւ", "Ու", "Եւ", "Աւ", "Իւ", "Ըւ"])
+            XCTAssertEqual(key("ւ", in: capitals)?.heldAlternatives, vyunMenu)
         }
         XCTAssertEqual(key("ժ", in: KeyboardLayout(request(.western)))?.heldAlternatives, ["և"])
         XCTAssertEqual(key("ղ", in: KeyboardLayout(request(.typewriter)))?.heldAlternatives, ["և"])
@@ -173,6 +177,39 @@ final class HayatarLayoutTests: XCTestCase {
         request.settings.showsHints = true
         request.state.page = .numbers
         XCTAssertTrue(KeyboardLayout(request).keys.allSatisfy { $0.hint == nil })
+    }
+
+    func testTheDigraphKeyTakesThePlaceOfVyunInEveryLayout() {
+        for letterLayout in LetterLayout.allCases {
+            let letterKeys = KeyboardLayout(request(letterLayout)).keys
+            let digraphKeys = KeyboardLayout(request(letterLayout, vyunKey: .digraph)).keys
+            XCTAssertTrue(letterKeys.contains { $0.role == .character("ւ") }, "\(letterLayout)")
+            XCTAssertFalse(digraphKeys.contains { $0.role == .character("ւ") }, "\(letterLayout)")
+            XCTAssertEqual(digraphKeys.count, letterKeys.count, "\(letterLayout)")
+            for (letterKey, digraphKey) in zip(letterKeys, digraphKeys) {
+                XCTAssertEqual(digraphKey.id, letterKey.id, "\(letterLayout)")
+                XCTAssertEqual(digraphKey.cell, letterKey.cell, "\(letterLayout)")
+                XCTAssertEqual(
+                    digraphKey.role, letterKey.role == .character("ւ") ? .character("ու") : letterKey.role, "\(letterLayout)")
+            }
+        }
+    }
+
+    func testTheDigraphKeyFollowsShiftAndOffersVyunSecond() {
+        let lowercase = key("ու", in: KeyboardLayout(request(vyunKey: .digraph)))
+        XCTAssertEqual(lowercase?.face, .text("ու"))
+        XCTAssertEqual(lowercase?.heldAlternatives, ["ու", "ւ", "եւ", "աւ", "իւ", "ըւ"])
+        XCTAssertNil(lowercase?.hint)
+        let capitals: [ShiftState: (face: String, menu: [String])] = [
+            .once: ("Ու", ["Ու", "Ւ", "Եւ", "Աւ", "Իւ", "Ըւ"]), .locked: ("ՈՒ", ["ՈՒ", "Ւ", "ԵՒ", "ԱՒ", "ԻՒ", "ԸՒ"]),
+        ]
+        for (shift, expected) in capitals {
+            let capital = key("ու", in: KeyboardLayout(request(shift: shift, vyunKey: .digraph)))
+            XCTAssertEqual(capital?.face, .text(expected.face), "\(shift)")
+            XCTAssertEqual(capital?.heldAlternatives, expected.menu, "\(shift)")
+            XCTAssertNil(capital?.hint)
+        }
+        XCTAssertEqual(key("ւ", in: KeyboardLayout(request()))?.heldAlternatives, ["ւ", "ու", "եւ", "աւ", "իւ", "ըւ"])
     }
 
     func testAColonKeyThatIsAlsoALetterKeepsTheColonsAlternatives() {

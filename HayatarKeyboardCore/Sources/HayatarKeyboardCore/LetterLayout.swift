@@ -5,7 +5,7 @@ public enum LetterLayout: CaseIterable, Sendable {
     case typewriter
 
     /// Four rows; the last one sits between shift and delete.
-    public var letterRows: [[String]] {
+    public func letterRows(vyunKey: VyunKey) -> [[String]] {
         let rows: [String]
         switch self {
         case .phonetic:
@@ -17,7 +17,12 @@ public enum LetterLayout: CaseIterable, Sendable {
         case .typewriter:
             rows = ["՝ֆձ֊՞․՛)օէղ", "ճփբսմուկըթծց»", "ջվգեանիտհպր", "ժդչյզլքխշռ"]
         }
-        return rows.map { $0.map(String.init) }
+        return rows.map { row in
+            row.map { character in
+                let letter = String(character)
+                return letter == VyunKey.letter.text ? vyunKey.text : letter
+            }
+        }
     }
 
     /// The one character a held letter gives, shown small in the corner of its key.
@@ -27,8 +32,7 @@ public enum LetterLayout: CaseIterable, Sendable {
 
     func heldAlternatives(forLetter letter: String) -> [String] {
         if let single = hint(forLetter: letter) { return [single] }
-        if letter == "ւ" { return ["ւ", "ու", "եւ", "աւ", "իւ", "ըւ"] }
-        return []
+        return VyunKey(text: letter)?.heldAlternatives ?? []
     }
 
     private var singleHeldAlternative: [String: String] {
@@ -48,6 +52,36 @@ public enum LetterLayout: CaseIterable, Sendable {
     }
 }
 
+/// What the key in the place of «ւ» types, in every letter layout.
+public enum VyunKey: CaseIterable, Hashable, Sendable {
+    case letter
+    case digraph
+
+    init?(text: String) {
+        switch text {
+        case Self.letter.text: self = .letter
+        case Self.digraph.text: self = .digraph
+        default: return nil
+        }
+    }
+
+    var text: String {
+        switch self {
+        case .letter: return "ւ"
+        case .digraph: return "ու"
+        }
+    }
+
+    var heldAlternatives: [String] {
+        let other: VyunKey
+        switch self {
+        case .letter: other = .digraph
+        case .digraph: other = .letter
+        }
+        return [text, other.text, "եւ", "աւ", "իւ", "ըւ"]
+    }
+}
+
 enum SecondaryPages {
     private static let sharedRows = [".?!’՟ՙ՚֎‹›", "֊—՞՛՜՝«»"]
     static let numbers = (["1234567890", "-/:;()֏&@\""] + sharedRows).map { $0.map(String.init) }
@@ -61,6 +95,7 @@ enum SecondaryPages {
 /// What the owner of the keyboard chose in the app's settings.
 public struct KeyboardSettings: Hashable, Sendable {
     public var letterLayout: LetterLayout
+    public var vyunKey: VyunKey
     public var commaKey: String
     public var commaAlternatives: [String]
     /// Nil leaves its room to the space bar.
@@ -69,11 +104,12 @@ public struct KeyboardSettings: Hashable, Sendable {
     public var showsHints: Bool
 
     public init(
-        letterLayout: LetterLayout, commaKey: String, commaAlternatives: [String],
+        letterLayout: LetterLayout, vyunKey: VyunKey, commaKey: String, commaAlternatives: [String],
         colonKey: String?, colonAlternatives: [String], showsHints: Bool
     ) {
         self.showsHints = showsHints
         self.letterLayout = letterLayout
+        self.vyunKey = vyunKey
         self.commaKey = commaKey
         self.commaAlternatives = commaAlternatives
         self.colonKey = colonKey

@@ -17,14 +17,13 @@ final class SpellChecker {
     }
 
     private let dictionary: OpaquePointer
+    private let dictionaryOrthography: Orthography
     private let queue = DispatchQueue(label: "dev.fperson.hayatar.suggestions", qos: .userInitiated)
     private let latestLock = NSLock()
     private var latest = Asked.nothingYet
     private var latestSwipe: SwipeRequest.ID?
 
     private static let candidateLimit = 6
-    /// Among the most used words of Armenian in either spelling: a dictionary with counts has one for it.
-    private static let wordEveryCountedDictionaryHas = "և"
 
     init?(dictionary dictionaryChoice: SpellCheckDictionary, yevSpelling: YevSpelling) {
         guard let path = Bundle(for: SpellChecker.self).path(forResource: dictionaryChoice.filename, ofType: "fspl"),
@@ -32,7 +31,8 @@ final class SpellChecker {
         self.dictionary = dictionary
         self.dictionaryChoice = dictionaryChoice
         self.yevSpelling = yevSpelling
-        canReadSwipes = fastspell_frequency(dictionary, Self.wordEveryCountedDictionaryHas) > 0
+        dictionaryOrthography = Orthography(dictionaryChoice.orthography)
+        canReadSwipes = fastspell_frequency(dictionary, dictionaryChoice.orthography.wordEveryCountedDictionaryHas) > 0
     }
 
     deinit {
@@ -49,10 +49,11 @@ final class SpellChecker {
         }
         queue.async { [self] in
             guard isLatest(query) else { return }
+            let lookup = query.lookup(in: dictionaryOrthography)
             let suggestions = SuggestionBar.suggestions(
                 for: query,
-                isTypedWordKnown: fastspell_spell(dictionary, query.lookup),
-                candidates: candidates(for: query.lookup),
+                isTypedWordKnown: fastspell_spell(dictionary, lookup),
+                candidates: candidates(for: lookup),
                 yevSpelling: yevSpelling)
             DispatchQueue.main.async { [self] in
                 guard isLatest(query) else { return }
