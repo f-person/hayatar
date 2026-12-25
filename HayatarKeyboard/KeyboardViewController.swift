@@ -116,6 +116,26 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         keyboardView.endContact()
     }
 
+    /// iOS holds back a touch that starts beside the screen's left or right edge until it knows the touch is not
+    /// one of its own edge swipes, so the keys of the first and last column answered late: their popup and their
+    /// held alternatives came well after the other keys'. The keyboard asks to have those touches first, and tells
+    /// the edge recognisers of its window to stop holding them.
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
+
+    private func takeTouchesAtTheScreenEdgesAtOnce() {
+        setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
+        var holder: UIView? = view
+        while let current = holder {
+            current.gestureRecognizers?.forEach { $0.delaysTouchesBegan = false }
+            holder = current.superview
+        }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        takeTouchesAtTheScreenEdgesAtOnce()
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         showKeys()
