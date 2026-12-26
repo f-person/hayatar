@@ -92,7 +92,6 @@ final class ReferenceLayoutTests: XCTestCase {
             let background = try XCTUnwrap(first.background)
             let face = palette.shown(palette.keyFace, over: background)
             print("PALETTE \(folder) \(state): background \(hex(background)), key \(hex(face)) against iOS \(hex(first.face!))")
-            XCTAssertEqual(palette.background.composited(over: background), background, "\(folder) \(state)")
             XCTAssertLessThanOrEqual(
                 channelDifference(face, try XCTUnwrap(first.face)), Reference.MeasuredSurface.keyFace.fitError(appearance, over: appColour),
                 "\(folder) \(state)")

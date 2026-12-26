@@ -9,7 +9,7 @@
 #   APPEARANCE   light | dark system appearance            default: light
 #   ORIENTATION  portrait | landscape                      default: portrait
 #   BACKDROP     RRGGBB colour to fill the screen behind the keyboard with, or bars for eight colours   default: none
-#   THEME        standard | brown | darkRed keyboard theme                default: standard
+#   THEME        standard | brown | darkRed | teal | pink | carrot keyboard theme                default: standard
 #   SKIP_BUILD   1 = use the hayatar build already installed
 #
 # english and armenian are the built-in iOS keyboards, hayatar is this app's; the script enables any that is
@@ -28,7 +28,7 @@ run_name="$(printf '%s' "$simulator_name" | tr 'A-Z ' 'a-z-' | tr -d '()')"
 backdrop="${BACKDROP:-}"
 [ -z "$backdrop" ] || run_name="$run_name-backdrop$backdrop"
 theme="${THEME:-standard}"
-case "$theme" in standard | brown | darkRed) ;; *) echo "unknown THEME: $theme" >&2; exit 1 ;; esac
+case "$theme" in standard | brown | darkRed | teal | pink | carrot) ;; *) echo "unknown THEME: $theme" >&2; exit 1 ;; esac
 [ "$theme" = standard ] || run_name="$run_name-$theme"
 run_name="$run_name-$appearance"
 results_directory="$project_directory/misc/input-states/$run_name"

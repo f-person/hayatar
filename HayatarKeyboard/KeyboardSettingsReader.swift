@@ -68,6 +68,9 @@ private extension Theme {
         case .standard: return .standard
         case .brown: return .brown
         case .darkRed: return .darkRed
+        case .teal: return .teal
+        case .pink: return .pink
+        case .carrot: return .carrot
         }
     }
 }

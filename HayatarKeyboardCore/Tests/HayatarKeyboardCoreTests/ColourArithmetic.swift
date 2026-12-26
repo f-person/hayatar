@@ -15,10 +15,9 @@ extension KeyboardColour {
 }
 
 extension KeyboardPalette {
-    /// What a colour drawn on the keyboard shows where iOS draws `backdrop`: it lies on the palette's background, which
-    /// lies on the backdrop.
+    /// What a colour drawn on the keyboard shows where iOS draws `backdrop`.
     func shown(_ colour: KeyboardColour, over backdrop: UInt32) -> UInt32 {
-        colour.composited(over: background.composited(over: backdrop))
+        colour.composited(over: backdrop)
     }
 }
 

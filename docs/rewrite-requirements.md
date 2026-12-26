@@ -472,10 +472,6 @@ a long press on the globe key, and anything only a phone shows (haptics, the mem
 - **Key size is the user's choice: standard (default, iOS English's 54 pt rows and 43 pt keys) or compact (iOS
   Armenian's, 43.2 pt rows and 37 pt keys; 32 and 27 pt in landscape)** (owner, 2026-12-26). Width is unchanged:
   ten keys share the row in both.
-- **A theme colours the keys, their labels, the popups and the trail, never the keyboard's background** (owner,
-  2026-12-26): iOS draws its own panel around and above the extension's view (the strip above), which the
-  extension cannot paint, so a coloured background would always sit inside a frame of system grey. The
-  background stays clear and the system's panel shows through.
 - **The popup over a pressed top-row key** has no room above the keys any more and cannot leave the view: it comes
   down onto the upper part of its key, a little smaller. The alternatives menu of a top-row key does the same.
 - **Reading `textDocumentProxy.documentIdentifier` stops the extension when the field is not connected yet**,
@@ -533,43 +529,49 @@ again (`DictionaryOverride`).
   `DictionaryOverride.dictionary(replacing:)` only if it ships with this marker; after that it needs a marker
   of its own.
 
-## Themes (owner, 2026-12-25)
+## Themes (owner, 2026-12-25; keys only since 2026-12-26)
 
-A setting, "Theme" under Appearance, picks the keyboard's colours: Default, Brown or Dark red (`KeyboardTheme`; stored
-as `keyboardTheme`, and a value this version does not know reads as Default). A theme recolours the keyboard's
-colour roles (`KeyboardPalette`) and adds none.
+A setting, "Theme" under Appearance, picks the colours of the keys: Default, Brown, Dark red, Teal, Pink or Carrot
+(`KeyboardTheme`; stored as `keyboardTheme`, and a value this version does not know reads as Default).
 
 - **Default is iOS's look**, measured: light or dark, where a dark keyboard that a field asks for in a light app is
   the dark palette over a lighter backdrop. Its keys, text and dividers are translucent over the backdrop iOS draws
-  for every keyboard (the table under "Measured facts"); its background is clear, and the keyboard view paints it
-  at 0.1 % at least, only so that iOS delivers touches in the gaps between keys.
-- **Brown and Dark red have one look each**, whatever the system's appearance: the owner named only the default as
-  "bright and dark". Each paints its background and every other colour at full opacity over iOS's backdrop, so
-  nothing of the app shows through and each looks the same over any app. iOS's own strips around the extension's
-  view (the 18 pt above it and the globe and dictation row below) keep iOS's colours: they are drawn outside the
-  extension's process.
-- **Each uses four colours of one family**, where Default uses 13: a dark background, the keys, a lighter
-  tone for a held key, and a pale one for every text, the return key and the selected alternative.
+  for every keyboard (the table under "Measured facts").
+- **A theme colours the keys and nothing else** (owner, 2026-12-26: "on this iOS version the background is fully
+  controlled by iOS. It should only color the keys"). The keyboard's background is clear in every theme (the view
+  paints 0.1 % of white, only so that iOS delivers touches in the gaps between keys), so iOS's backdrop shows
+  behind and between the keys and joins the strips iOS draws around the extension's view. What lies on the
+  backdrop (suggestions, their dividers, the slide highlight and its word, the slide trail) keeps Default's
+  colours for the appearance, which are the ones measured to read there.
+- **A theme's keys look the same in light and dark** and are opaque. Each theme has four tones of one family
+  (`KeyTones`): the keys, a lighter tone for a held key and the popup, a pale one for letters and the return key,
+  and a deep one for the return key's symbol.
 
-| Role | Brown | Dark red |
-| --- | --- | --- |
-| background, popup shadow, return key's symbol | `#2E1F16` | `#2A0A0F` |
-| key face, popup and alternatives menu, blank keys of caret mode, suggestion dividers, slide highlight | `#5A3D2B` | `#621923` |
-| held key, disabled return key | `#8A664E` | `#98404B` |
-| letters and symbols, suggestions, likeliest slide word, return key, slide trail | `#FBF3EA` | `#FDEEEF` |
+| Role | Brown | Dark red | Teal | Pink | Carrot |
+| --- | --- | --- | --- | --- | --- |
+| return key's symbol | `#2E1F16` | `#2A0A0F` | `#042F2E` | `#3D0A26` | `#3A1503` |
+| key face, blank keys of caret mode | `#5A3D2B` | `#621923` | `#0B514B` | `#7F1552` | `#7A3306` |
+| held key, disabled return key, popup and alternatives menu | `#8A664E` | `#98404B` | `#147E74` | `#BA3A82` | `#B5540F` |
+| letters and symbols, return key, selected alternative | `#FBF3EA` | `#FDEEEF` | `#EEFDF9` | `#FFF0F7` | `#FFF3E8` |
 
-What `KeyboardThemeTests` pins for every theme but Default:
+The popup takes the held tone, lighter than the keys: with the keys' own tone a dark theme's popup was as dark as
+iOS's dark backdrop (Dark red 1.01 against it) and no different from the keys it covers.
 
-- No more distinct colours than Default has in the same appearance (13 in each, the popup shadow counted).
-- Every colour has a hue, within 15° to 40° for Brown (it uses 22° to 32°) and 343° to 3° for Dark red (351° to
-  356°).
+What `KeyboardThemeTests` pins for every theme but Default, in light and in dark:
+
+- Every role off the keys equals Default's for the appearance; every key role differs from it and is the theme's
+  tone, the same in both appearances.
+- Every key tone has a hue, within 15° to 40° for Brown, 343° to 3° for Dark red, 160° to 180° for Teal, 320° to
+  335° for Pink and 18° to 30° for Carrot (more saturated than Brown in the same hues).
 - WCAG contrast of at least 4.5 for a letter on its key, a symbol on a held function key (function keys share the
   letters' face), the return key's symbol, a suggestion on the band and the likeliest slide word on its highlight.
   Hints (the key's glyph colour at 55 % opacity) need 3: Default's own, over every measured backdrop, are at least
-  4.68 light and 3.45 dark. Brown has 3.95, Dark red 4.34. Default's return key, iOS's blue under white, is 4.02.
+  4.68 light and 3.45 dark. Brown has 3.95, Dark red 4.34, Teal 3.86, Pink 3.65, Carrot 3.67. Default's return key, iOS's blue
+  under white, is 4.02.
 - A held key, the popup and the menu's selected alternative stand apart from what surrounds them at least as much
-  as Default's least over every measured backdrop: held from resting key 1.63 (Brown 1.91, Dark red 1.88), popup
-  from background 1.22 (1.61, 1.46), selected alternative from the menu 2.42 (8.94, 11.09).
+  as Default's least over every measured backdrop: held from resting key 1.63 (Brown 1.91, Dark red 1.88, Teal
+  1.86, Pink 1.88, Carrot 1.84), popup from the backdrop 1.22 (least, in dark: 2.32, 1.80, 2.42, 2.28, 2.40),
+  selected alternative from the menu 2.42 (4.67, 5.88, 4.70, 4.75, 4.54).
 - For Default itself: over every measured backdrop its least contrast for a letter on its key, a symbol on a held
   key and a suggestion on the band is iOS's own least, to the 3 % that its 1 to 3/255 differences from iOS move
   it: letters 19.57 against iOS's 19.60 in light and 7.23 against 7.23 in dark, held keys 9.12 against 9.34 and
@@ -581,5 +583,5 @@ included, and kept across appearance changes; the cache is emptied when the them
 colours at most, as before themes. Emptying it on every palette change instead cost each switch between light and
 dark 20 to 58 ms of redrawing in the simulator, against 0.5 to 2 ms with the pictures kept.
 
-Captures: `THEME=brown bash tool/capture_input_states.sh`, and the same for `tool/capture_key_presses.sh`; both set
+Captures: `THEME=brown bash tool/capture_input_states.sh` (or `darkRed`, `teal`, `pink`, `carrot`), and the same for `tool/capture_key_presses.sh`; both set
 the theme on every run, Default when `THEME` is not given.

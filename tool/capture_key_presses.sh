@@ -8,7 +8,7 @@
 #   KEYBOARDS    keyboards to capture, in page order       default: "english armenian hayatar"
 #   KEYS         keys to hold, by the driver's names        default: "ա shift delete space return more"
 #                (a letter is looked up on each keyboard; English gets the key in the same place)
-#   THEME        standard | brown | darkRed keyboard theme                default: standard
+#   THEME        standard | brown | darkRed | teal | pink | carrot keyboard theme                default: standard
 #   BACKDROP     RRGGBB colour, or bars for eight colours, behind the keyboard   default: none
 #   SKIP_BUILD   1 = use the hayatar build already installed
 #
@@ -18,7 +18,7 @@ set -euo pipefail
 simulator_name="${1:-iPhone 18 Pro}"
 project_directory="$(cd "$(dirname "$0")/.." && pwd)"
 theme="${THEME:-standard}"
-case "$theme" in standard | brown | darkRed) ;; *) echo "unknown THEME: $theme" >&2; exit 1 ;; esac
+case "$theme" in standard | brown | darkRed | teal | pink | carrot) ;; *) echo "unknown THEME: $theme" >&2; exit 1 ;; esac
 results_directory="$project_directory/misc/key-presses/$(printf '%s' "$simulator_name" | tr 'A-Z ' 'a-z-' | tr -d '()')"
 backdrop="${BACKDROP:-}"
 [ -z "$backdrop" ] || results_directory="$results_directory-backdrop$backdrop"

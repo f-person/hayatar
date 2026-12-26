@@ -3,6 +3,9 @@ public enum KeyboardTheme: CaseIterable, Hashable, Sendable {
     case standard
     case brown
     case darkRed
+    case teal
+    case pink
+    case carrot
 }
 
 public enum KeyboardAppearance: CaseIterable, Hashable, Sendable {
@@ -27,7 +30,6 @@ public struct KeyboardColour: Hashable, Sendable, ExpressibleByIntegerLiteral {
 }
 
 public struct KeyboardPalette: Hashable, Sendable {
-    public var background: KeyboardColour
     public var keyFace: KeyboardColour
     public var glyph: KeyboardColour
     public var accentFace: KeyboardColour
@@ -51,43 +53,59 @@ public struct KeyboardPalette: Hashable, Sendable {
     public static let hintOpacity = 0.55
 }
 
-extension KeyboardPalette {
-    public init(theme: KeyboardTheme, appearance: KeyboardAppearance) {
-        switch (theme, appearance) {
-        case (.standard, .light): self = .light
-        case (.standard, .dark): self = .dark
-        case (.brown, _): self = .brown
-        case (.darkRed, _): self = .darkRed
+/// The four tones a theme paints its keys in. Everything off the keys stays iOS's: the backdrop behind the
+/// keyboard and the strip above it are drawn by iOS and cannot be painted, so what lies on them keeps the
+/// standard colours that read on them.
+struct KeyTones {
+    var deep: KeyboardColour
+    var face: KeyboardColour
+    var held: KeyboardColour
+    var light: KeyboardColour
+}
+
+extension KeyboardTheme {
+    var keyTones: KeyTones? {
+        switch self {
+        case .standard: return nil
+        case .brown: return KeyTones(deep: 0x2E1F16, face: 0x5A3D2B, held: 0x8A664E, light: 0xFBF3EA)
+        case .darkRed: return KeyTones(deep: 0x2A0A0F, face: 0x621923, held: 0x98404B, light: 0xFDEEEF)
+        case .teal: return KeyTones(deep: 0x042F2E, face: 0x0B514B, held: 0x147E74, light: 0xEEFDF9)
+        case .pink: return KeyTones(deep: 0x3D0A26, face: 0x7F1552, held: 0xBA3A82, light: 0xFFF0F7)
+        case .carrot: return KeyTones(deep: 0x3A1503, face: 0x7A3306, held: 0xB5540F, light: 0xFFF3E8)
         }
     }
+}
 
-    /// The backdrop iOS draws behind every keyboard is the standard theme's background.
-    static let clear = KeyboardColour(0xFFFFFF, alpha: 0)
+extension KeyboardPalette {
+    public init(theme: KeyboardTheme, appearance: KeyboardAppearance) {
+        switch appearance {
+        case .light: self = .light
+        case .dark: self = .dark
+        }
+        guard let tones = theme.keyTones else { return }
+        keyFace = tones.face
+        trackpadKeyFace = tones.face
+        pressedFace = tones.held
+        // Lighter than the keys, so the popup stands off them and off iOS's dark backdrop.
+        popupFace = tones.held
+        disabledAccentFace = tones.held
+        glyph = tones.light
+        accentFace = tones.light
+        accentGlyph = tones.deep
+    }
 
     // Measured on the iOS 27 keyboards; a translucent colour is iOS's own surface fitted over plain and coloured apps.
     static let light = KeyboardPalette(
-        background: clear, keyFace: KeyboardColour(0xFFFFFF, alpha: 0.86), glyph: 0x000000, accentFace: 0x007AFF,
+        keyFace: KeyboardColour(0xFFFFFF, alpha: 0.86), glyph: 0x000000, accentFace: 0x007AFF,
         accentGlyph: 0xFFFFFF, pressedFace: KeyboardColour(0x000000, alpha: 0.125), disabledAccentFace: 0xC0C1C5,
         trackpadKeyFace: KeyboardColour(0xFFFFFF, alpha: 0.445), suggestionText: KeyboardColour(0x000000, alpha: 0.675),
         suggestionDivider: KeyboardColour(0x000000, alpha: 0.065), swipeHighlight: 0xEBEDF0, swipeLikeliestText: 0x2C2E31,
         swipeTrail: 0x8E8E93, popupFace: 0xFFFFFF, popupShadow: 0x000000)
 
     static let dark = KeyboardPalette(
-        background: clear, keyFace: KeyboardColour(0xFFFFFF, alpha: 0.16), glyph: 0xFFFFFF, accentFace: 0x007AFF,
+        keyFace: KeyboardColour(0xFFFFFF, alpha: 0.16), glyph: 0xFFFFFF, accentFace: 0x007AFF,
         accentGlyph: 0xFFFFFF, pressedFace: KeyboardColour(0xFFFFFF, alpha: 0.44), disabledAccentFace: 0x797979,
         trackpadKeyFace: KeyboardColour(0xFFFFFF, alpha: 0.095), suggestionText: KeyboardColour(0xFFFFFF, alpha: 0.585),
         suggestionDivider: KeyboardColour(0x525258, alpha: 0.33), swipeHighlight: 0x737373, swipeLikeliestText: 0xFFFFFF,
         swipeTrail: 0xD1D1D6, popupFace: 0x444444, popupShadow: 0x000000)
-
-    static let brown = KeyboardPalette(
-        background: 0x2E1F16, keyFace: 0x5A3D2B, glyph: 0xFBF3EA, accentFace: 0xFBF3EA, accentGlyph: 0x2E1F16,
-        pressedFace: 0x8A664E, disabledAccentFace: 0x8A664E, trackpadKeyFace: 0x5A3D2B, suggestionText: 0xFBF3EA,
-        suggestionDivider: 0x5A3D2B, swipeHighlight: 0x5A3D2B, swipeLikeliestText: 0xFBF3EA, swipeTrail: 0xFBF3EA,
-        popupFace: 0x5A3D2B, popupShadow: 0x2E1F16)
-
-    static let darkRed = KeyboardPalette(
-        background: 0x2A0A0F, keyFace: 0x621923, glyph: 0xFDEEEF, accentFace: 0xFDEEEF, accentGlyph: 0x2A0A0F,
-        pressedFace: 0x98404B, disabledAccentFace: 0x98404B, trackpadKeyFace: 0x621923, suggestionText: 0xFDEEEF,
-        suggestionDivider: 0x621923, swipeHighlight: 0x621923, swipeLikeliestText: 0xFDEEEF, swipeTrail: 0xFDEEEF,
-        popupFace: 0x621923, popupShadow: 0x2A0A0F)
 }
