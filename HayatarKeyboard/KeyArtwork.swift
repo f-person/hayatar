@@ -1,3 +1,4 @@
+import CoreText
 import HayatarKeyboardCore
 import UIKit
 
@@ -21,7 +22,14 @@ final class KeyArtwork {
         let pointSize: CGFloat
     }
 
+    private struct MarkRequest: Hashable {
+        let text: String
+        let colour: KeyboardColour
+        let inkHeight: Double
+    }
+
     private var pictures: [Request: UIImage] = [:]
+    private var markPictures: [MarkRequest: MarkPicture] = [:]
 
     func picture(of face: KeyFace, onKey role: KeyRole, colour: KeyboardColour, placement: GlyphPlacement) -> UIImage? {
         let request = Request(face: face, colour: colour, pointSize: placement.pointSize(of: face, onKey: role))
@@ -31,8 +39,74 @@ final class KeyArtwork {
         return picture
     }
 
+    /// The mark's text sized so its ink is as tall as `mark.drawn`.
+    func picture(of mark: LanguageMark, colour: KeyboardColour) -> MarkPicture? {
+        let request = MarkRequest(text: mark.text, colour: colour, inkHeight: mark.drawn.height)
+        if let picture = markPictures[request] { return picture }
+        let picture = draw(request)
+        markPictures[request] = picture
+        return picture
+    }
+
     func forgetPictures() {
         pictures = [:]
+        markPictures = [:]
+    }
+
+    private func draw(_ request: MarkRequest) -> MarkPicture? {
+        func line(pointSize: CGFloat) -> CTLine {
+            CTLineCreateWithAttributedString(NSAttributedString(string: request.text, attributes: [
+                .font: UIFont.systemFont(ofSize: pointSize, weight: .regular),
+                NSAttributedString.Key(kCTForegroundColorAttributeName as String): UIColor(request.colour).cgColor,
+            ]))
+        }
+        let referencePointSize: CGFloat = 100
+        let referenceInk = CTLineGetImageBounds(line(pointSize: referencePointSize), nil)
+        guard referenceInk.height > 0 else { return nil }
+        let fitted = line(pointSize: referencePointSize * CGFloat(request.inkHeight) / referenceInk.height)
+        let ink = CTLineGetImageBounds(fitted, nil)
+        let format = UIGraphicsImageRendererFormat.preferred()
+        // CoreText's image bounds leave out the faintest edge pixels, so a pixel of room is kept around them.
+        let pixel = 1 / format.scale
+        let size = CGSize(
+            width: ceil(ink.width * format.scale) / format.scale + 2 * pixel,
+            height: ceil(ink.height * format.scale) / format.scale + 2 * pixel)
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { rendererContext in
+            let context = rendererContext.cgContext
+            context.translateBy(x: 0, y: size.height)
+            context.scaleBy(x: 1, y: -1)
+            context.textMatrix = .identity
+            context.textPosition = CGPoint(x: size.width - pixel - ink.maxX, y: pixel - ink.minY)
+            CTLineDraw(fitted, context)
+        }
+        return halfInkedBox(of: image).map { MarkPicture(image: image, halfInkedBox: $0) }
+    }
+
+    /// In points, the box of the pixels at least half as opaque as the most opaque one, as iOS's mark was measured.
+    private func halfInkedBox(of image: UIImage) -> CGRect? {
+        guard let cgImage = image.cgImage else { return nil }
+        let width = cgImage.width, height = cgImage.height
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        let isRead = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(
+                data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        let alpha = stride(from: 3, to: pixels.count, by: 4).map { Int(pixels[$0]) }
+        guard isRead, let mostOpaque = alpha.max(), mostOpaque > 0 else { return nil }
+        var left = width, right = 0, top = height, bottom = 0
+        for row in 0..<height {
+            for column in 0..<width where alpha[row * width + column] * 2 >= mostOpaque {
+                left = min(left, column)
+                right = max(right, column + 1)
+                top = min(top, row)
+                bottom = max(bottom, row + 1)
+            }
+        }
+        return CGRect(x: left, y: top, width: right - left, height: bottom - top)
+            .applying(CGAffineTransform(scaleX: 1 / image.scale, y: 1 / image.scale))
     }
 
     private func draw(_ request: Request) -> UIImage? {
@@ -59,6 +133,12 @@ final class KeyArtwork {
             }
         }
     }
+}
+
+struct MarkPicture {
+    let image: UIImage
+    /// In the image's points; it lies where `LanguageMark.drawn` does.
+    let halfInkedBox: CGRect
 }
 
 /// Where a glyph is drawn, which sets its size.

@@ -11,6 +11,9 @@ dictionary engine (`fastspell/`). Behaviour decisions and measurements are in `d
   settings (`SharedDefaults/Tests/`); `bash fastspell/tests/run.sh` for the dictionary engine.
 - hot path: a key press to its drawn response (`KeyboardView`, `TypingSession`, `KeyboardLayout`,
   `TapAttribution`) and a swipe's path to its words (`fastspell/src/swipe.cpp`).
+- themes: everything the keyboard draws takes its colour from a `KeyboardPalette` role, never a literal or a
+  system colour. An addition uses an existing role or adds one with a value for every `KeyboardTheme` and
+  appearance, and `KeyboardThemeTests` pins its contrast (owner, 2026-12-26).
 - changelog: none; commit messages carry the kind (`feat(keyboard): …`).
 - sealed-variant delimiter: default.
 

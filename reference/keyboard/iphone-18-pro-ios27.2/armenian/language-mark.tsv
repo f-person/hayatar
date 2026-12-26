@@ -1,0 +1,12 @@
+# iOS's language mark per screenshot, written by tool/measure_language_mark.sh on 2026-12-26.
+appearance	behind	state	face	mark	mark_x	mark_y	mark_width	mark_height
+light	#FFFFFF	keyboardType.default	#FFFFFF	#CCCCCC	282.67	787.67	7.67	10.00
+light	#FFFFFF	keyboardType.numbersAndPunctuation	#FFFFFF	#CCCCCC	282.67	787.67	7.67	10.00
+dark	#000000	keyboardType.default	#444444	#7C7C7C	282.67	787.67	7.67	10.00
+dark	#000000	keyboardType.numbersAndPunctuation	#444444	#7C7C7C	282.67	787.67	7.67	10.00
+dark	#FFFFFF	appearance.dark	#575757	#8A8A8A	282.67	787.67	7.67	10.00
+light	#000000	appearance.light	#F6F7FA	#C5C6C8	282.67	787.67	7.67	10.00
+light	#FF3B30	keyboardType.default	#FFF5F7	#CCC4C6	282.67	787.67	7.67	10.00
+light	#00C7FF	keyboardType.default	#E6FFFF	#B8CCCC	282.67	787.67	7.67	10.00
+dark	#FF3B30	keyboardType.default	#70423F	#9B7B79	282.67	787.67	7.67	10.00
+dark	#00C7FF	keyboardType.default	#2D5966	#6C8B94	282.67	787.67	7.67	10.00

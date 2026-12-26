@@ -26,6 +26,7 @@ public struct LayoutRequest: Hashable, Sendable {
 
 public struct KeyboardLayout: Hashable, Sendable {
     public let keys: [PlacedKey]
+    public let languageMark: LanguageMark?
     public let surface: KeyboardSurface
     public let width: Double
     public let height: Double
@@ -36,6 +37,7 @@ public struct KeyboardLayout: Hashable, Sendable {
         keys = KeyboardRow.place(
             rows, page: request.state.page, width: request.width, sideInset: request.sideInset,
             scale: request.scale, metrics: request.metrics)
+        languageMark = LanguageMark(over: keys, request: request)
         surface = request.state.surface
         tapAttribution = TapAttribution(cells: keys.map(\.cell))
         width = request.width
@@ -79,6 +81,8 @@ public enum LikelyLetterWeighting {
     public static let largestBoundaryShift = 8.0
 }
 
+func snappedToPixels(_ value: Double, scale: Double) -> Double { (value * scale + 0.5).rounded(.down) / scale }
+
 struct KeySpecification {
     var role: KeyRole
     var face: KeyFace
@@ -109,7 +113,7 @@ enum KeyboardRow {
         let rowWidth = width - 2 * rowLeft
         let rowRight = rowLeft + rowWidth
         let standardCell = rowWidth / columnsOfStandardRow
-        func snapped(_ value: Double) -> Double { (value * scale + 0.5).rounded(.down) / scale }
+        func snapped(_ value: Double) -> Double { snappedToPixels(value, scale: scale) }
 
         var placedKeys: [PlacedKey] = []
         for (rowIndex, row) in rows.enumerated() {

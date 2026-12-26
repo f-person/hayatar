@@ -91,18 +91,56 @@ enum Reference {
                 guard let colour = table.colour(row, name) else { throw UnreadableCell(column: name, text: table.text(row, name)) }
                 return colour
             }
-            let appearance: KeyboardAppearance
-            switch table.text(row, "appearance") {
-            case "light": appearance = .light
-            case "dark": appearance = .dark
-            case let text: throw UnreadableCell(column: "appearance", text: text)
-            }
+            let appearance = try Reference.appearance(table.text(row, "appearance"))
             guard let surface = MeasuredSurface(rawValue: table.text(row, "surface")) else {
                 throw UnreadableCell(column: "surface", text: table.text(row, "surface"))
             }
             return SurfaceOverBackdrop(
                 appearance: appearance, appColour: try colour("behind"), surface: surface, background: try colour("background"),
                 surfaceColour: try colour("colour"))
+        }
+    }
+
+    static func appearance(_ text: String) throws -> KeyboardAppearance {
+        switch text {
+        case "light": return .light
+        case "dark": return .dark
+        default: throw UnreadableCell(column: "appearance", text: text)
+        }
+    }
+
+    /// iOS Armenian's «Ա» in the space bar's corner, in one capture.
+    struct MeasuredLanguageMark {
+        let appearance: KeyboardAppearance
+        let appColour: UInt32
+        let state: String
+        let face: UInt32
+        let mark: UInt32
+        let drawn: KeyRectangle
+        /// From the key measurements of the same capture, which exist over a white app in light and a black one in dark.
+        let spaceKey: KeyRectangle?
+    }
+
+    static func measuredLanguageMarks(_ run: URL) throws -> [MeasuredLanguageMark] {
+        let table = try Table(run.appendingPathComponent("armenian/language-mark.tsv"))
+        return try table.rows.map { row in
+            func colour(_ name: String) throws -> UInt32 {
+                guard let colour = table.colour(row, name) else { throw UnreadableCell(column: name, text: table.text(row, name)) }
+                return colour
+            }
+            let appColour = try colour("behind")
+            let state = table.text(row, "state")
+            let metricsFolder: String? = appColour == 0xFFFFFF ? "light" : appColour == 0x000000 ? "dark" : nil
+            let spaceKey = try metricsFolder.flatMap { folder in
+                try measuredKeys(run, keyboard: "armenian", state: state, appearance: folder).first { $0.name == "space" }?.drawn
+            }
+            return MeasuredLanguageMark(
+                appearance: try appearance(table.text(row, "appearance")), appColour: appColour, state: state,
+                face: try colour("face"), mark: try colour("mark"),
+                drawn: KeyRectangle(
+                    x: table.number(row, "mark_x"), y: table.number(row, "mark_y"),
+                    width: table.number(row, "mark_width"), height: table.number(row, "mark_height")),
+                spaceKey: spaceKey)
         }
     }
 

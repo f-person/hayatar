@@ -11,6 +11,7 @@ final class KeyboardThemeTests: XCTestCase {
 
     private static let keyRoles: [String] = [
         "keyFace", "glyph", "accentFace", "accentGlyph", "pressedFace", "disabledAccentFace", "trackpadKeyFace", "popupFace",
+        "languageMark",
     ]
 
     /// Letters, the return key, the slide's likeliest word and what covers the keys stay opaque, as iOS's are.
@@ -43,13 +44,15 @@ final class KeyboardThemeTests: XCTestCase {
         }
     }
 
-    func testAddedThemesPaintTheirKeysTheSameInLightAndDarkAndOpaque() {
+    /// Opaque but for the language mark: the letters' tone at the opacity of iOS's dark mark, over the opaque face.
+    func testAddedThemesPaintTheirKeysWithTheirTonesTheSameInLightAndDark() {
         let rolesByTone = [
             ["accentGlyph"],
             ["keyFace", "trackpadKeyFace"],
             ["pressedFace", "disabledAccentFace", "popupFace"],
             ["glyph", "accentFace"],
         ]
+        let darkMarkOpacity = KeyboardPalette(theme: .standard, appearance: .dark).languageMark.alpha
         let tones: [KeyboardTheme: [UInt32]] = [
             .brown: [0x2E1F16, 0x5A3D2B, 0x8A664E, 0xFBF3EA], .darkRed: [0x2A0A0F, 0x621923, 0x98404B, 0xFDEEEF],
             .teal: [0x042F2E, 0x0B514B, 0x147E74, 0xEEFDF9], .pink: [0x3D0A26, 0x7F1552, 0xBA3A82, 0xFFF0F7],
@@ -57,9 +60,10 @@ final class KeyboardThemeTests: XCTestCase {
         ]
         XCTAssertEqual(Set(tones.keys), Set(addedThemes))
         for theme in addedThemes {
-            let expected = Dictionary(uniqueKeysWithValues: zip(rolesByTone, tones[theme]!).flatMap { roles, rgb in
+            var expected = Dictionary(uniqueKeysWithValues: zip(rolesByTone, tones[theme]!).flatMap { roles, rgb in
                 roles.map { ($0, KeyboardColour(rgb)) }
             })
+            expected["languageMark"] = KeyboardColour(tones[theme]![3], alpha: darkMarkOpacity)
             for appearance in KeyboardAppearance.allCases {
                 let keyColours = colourRoles(of: KeyboardPalette(theme: theme, appearance: appearance)).filter { Self.keyRoles.contains($0.key) }
                 XCTAssertEqual(keyColours, expected, "\(theme) \(appearance)")
@@ -85,6 +89,7 @@ final class KeyboardThemeTests: XCTestCase {
     /// no lower, to the 3 % that the fits' 1 to 3/255 differences from iOS move these ratios.
     func testTheStandardThemeKeepsTheLeastContrastIOSHas() throws {
         let measured = try Reference.surfacesOverBackdrops()
+        let marks = try Reference.measuredLanguageMarks(Reference.phone)
         for appearance in KeyboardAppearance.allCases {
             let palette = KeyboardPalette(theme: .standard, appearance: appearance)
             let ours = try leastTextContrasts(of: palette, over: Reference.measuredBackdrops(appearance))
@@ -92,14 +97,15 @@ final class KeyboardThemeTests: XCTestCase {
             func least(_ surface: Reference.MeasuredSurface, _ measure: (Reference.SurfaceOverBackdrop) -> Double) -> Double {
                 samples.filter { $0.surface == surface }.map(measure).min()!
             }
-            let iOS = [
-                "letter on key": least(.keyFace) { contrast(palette.glyph.rgb, $0.surfaceColour) },
-                "symbol on held function key": least(.pressedFace) { contrast(palette.glyph.rgb, $0.surfaceColour) },
-                "suggestion on band": least(.suggestionText) { contrast($0.surfaceColour, $0.background) },
+            let iOS: [TextContrast: Double] = [
+                .letterOnKey: least(.keyFace) { contrast(palette.glyph.rgb, $0.surfaceColour) },
+                .symbolOnHeldFunctionKey: least(.pressedFace) { contrast(palette.glyph.rgb, $0.surfaceColour) },
+                .suggestionOnBand: least(.suggestionText) { contrast($0.surfaceColour, $0.background) },
+                .languageMarkOnSpaceBar: marks.filter { $0.appearance == appearance }.map { contrast($0.mark, $0.face) }.min()!,
             ]
-            for (name, least) in iOS.sorted(by: { $0.key < $1.key }) {
-                print("CONTRAST standard \(appearance) \(name): \(twoDecimals(ours[name]!)), iOS \(twoDecimals(least))")
-                XCTAssertGreaterThanOrEqual(ours[name]!, least * 0.97, "\(appearance) \(name)")
+            for (name, least) in iOS.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
+                print("CONTRAST standard \(appearance) \(name.rawValue): \(twoDecimals(ours[name]!)), iOS \(twoDecimals(least))")
+                XCTAssertGreaterThanOrEqual(ours[name]!, least * 0.97, "\(appearance) \(name.rawValue)")
             }
         }
     }
@@ -109,19 +115,28 @@ final class KeyboardThemeTests: XCTestCase {
             try leastTextContrasts(of: KeyboardPalette(theme: .standard, appearance: appearance), over: Reference.measuredBackdrops(appearance))
         }
         for (appearance, contrasts) in zip(KeyboardAppearance.allCases, standardLeast) {
-            for contrast in contrasts.sorted(by: { $0.key < $1.key }) {
-                print("THEME standard \(appearance) least \(contrast.key): \(twoDecimals(contrast.value))")
+            for contrast in contrasts.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
+                print("THEME standard \(appearance) least \(contrast.key.rawValue): \(twoDecimals(contrast.value))")
             }
         }
-        XCTAssertLessThan(standardLeast.map { $0["hint on key"]! }.min()!, 4.5, "the added themes' hints may stay below 4.5 only while the default's do")
-        let leastHintContrast = 3.0
+        func standardLeastOfBoth(_ name: TextContrast) -> Double { standardLeast.map { $0[name]! }.min()! }
+        XCTAssertLessThan(standardLeastOfBoth(.hintOnKey), 4.5, "the added themes' hints may stay below 4.5 only while the default's do")
+        let iOSLeastMarkContrast = try Reference.measuredLanguageMarks(Reference.phone).map { contrast($0.mark, $0.face) }.min()!
+        print("THEME iOS least language mark on space bar: \(twoDecimals(iOSLeastMarkContrast))")
+        func leastForAddedThemes(_ name: TextContrast) -> Double {
+            switch name {
+            case .hintOnKey: return 3
+            case .languageMarkOnSpaceBar: return iOSLeastMarkContrast
+            case .languageMarkOnHeldSpaceBar: return standardLeastOfBoth(.languageMarkOnHeldSpaceBar)
+            case .letterOnKey, .symbolOnHeldFunctionKey, .returnKeySymbol, .suggestionOnBand, .likeliestSlideWord: return 4.5
+            }
+        }
         for theme in addedThemes {
             for appearance in KeyboardAppearance.allCases {
                 let contrasts = try leastTextContrasts(of: KeyboardPalette(theme: theme, appearance: appearance), over: Reference.measuredBackdrops(appearance))
-                for contrast in contrasts.sorted(by: { $0.key < $1.key }) {
-                    print("THEME \(theme) \(appearance) \(contrast.key): \(twoDecimals(contrast.value))")
-                    let least = contrast.key == "hint on key" ? leastHintContrast : 4.5
-                    XCTAssertGreaterThanOrEqual(contrast.value, least, "\(theme) \(appearance) \(contrast.key)")
+                for contrast in contrasts.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
+                    print("THEME \(theme) \(appearance) \(contrast.key.rawValue): \(twoDecimals(contrast.value))")
+                    XCTAssertGreaterThanOrEqual(contrast.value, leastForAddedThemes(contrast.key), "\(theme) \(appearance) \(contrast.key.rawValue)")
                 }
             }
         }
@@ -155,28 +170,30 @@ final class KeyboardThemeTests: XCTestCase {
         }
     }
 
-    private func leastTextContrasts(of palette: KeyboardPalette, over backdrops: [UInt32]) -> [String: Double] {
+    private func leastTextContrasts(of palette: KeyboardPalette, over backdrops: [UInt32]) -> [TextContrast: Double] {
         least(textContrasts, of: palette, over: backdrops)
     }
 
-    private func least(
-        _ measure: (KeyboardPalette, UInt32) -> [String: Double], of palette: KeyboardPalette, over backdrops: [UInt32]
-    ) -> [String: Double] {
+    private func least<Name: Hashable>(
+        _ measure: (KeyboardPalette, UInt32) -> [Name: Double], of palette: KeyboardPalette, over backdrops: [UInt32]
+    ) -> [Name: Double] {
         backdrops.map { measure(palette, $0) }.reduce([:]) { least, contrasts in least.merging(contrasts, uniquingKeysWith: min) }
     }
 
-    private func textContrasts(of palette: KeyboardPalette, over backdrop: UInt32) -> [String: Double] {
+    private func textContrasts(of palette: KeyboardPalette, over backdrop: UInt32) -> [TextContrast: Double] {
         let key = palette.shown(palette.keyFace, over: backdrop)
         let heldKey = palette.shown(palette.pressedFace, over: backdrop)
         let returnKey = palette.shown(palette.accentFace, over: backdrop)
         let highlight = palette.shown(palette.swipeHighlight, over: backdrop)
         return [
-            "letter on key": contrast(palette.glyph.composited(over: key), key),
-            "symbol on held function key": contrast(palette.glyph.composited(over: heldKey), heldKey),
-            "hint on key": contrast(palette.glyph.fading(to: KeyboardPalette.hintOpacity).composited(over: key), key),
-            "return key symbol": contrast(palette.accentGlyph.composited(over: returnKey), returnKey),
-            "suggestion on band": contrast(palette.suggestionText.composited(over: backdrop), backdrop),
-            "likeliest slide word": contrast(palette.swipeLikeliestText.composited(over: highlight), highlight),
+            .letterOnKey: contrast(palette.glyph.composited(over: key), key),
+            .symbolOnHeldFunctionKey: contrast(palette.glyph.composited(over: heldKey), heldKey),
+            .hintOnKey: contrast(palette.glyph.fading(to: KeyboardPalette.hintOpacity).composited(over: key), key),
+            .languageMarkOnSpaceBar: contrast(palette.languageMark.composited(over: key), key),
+            .languageMarkOnHeldSpaceBar: contrast(palette.languageMark.composited(over: heldKey), heldKey),
+            .returnKeySymbol: contrast(palette.accentGlyph.composited(over: returnKey), returnKey),
+            .suggestionOnBand: contrast(palette.suggestionText.composited(over: backdrop), backdrop),
+            .likeliestSlideWord: contrast(palette.swipeLikeliestText.composited(over: highlight), highlight),
         ]
     }
 
@@ -189,6 +206,17 @@ final class KeyboardThemeTests: XCTestCase {
             "selected alternative from menu": contrast(palette.accentFace.composited(over: popup), popup),
         ]
     }
+}
+
+private enum TextContrast: String {
+    case letterOnKey = "letter on key"
+    case symbolOnHeldFunctionKey = "symbol on held function key"
+    case hintOnKey = "hint on key"
+    case languageMarkOnSpaceBar = "language mark on space bar"
+    case languageMarkOnHeldSpaceBar = "language mark on held space bar"
+    case returnKeySymbol = "return key symbol"
+    case suggestionOnBand = "suggestion on band"
+    case likeliestSlideWord = "likeliest slide word"
 }
 
 private struct HueRange: CustomStringConvertible {

@@ -15,6 +15,7 @@ final class KeyboardView: UIView {
     private var palette = KeyboardPalette(theme: .standard, appearance: .light)
     private var cornerRadius: CGFloat = 0
     private var keyLayers: [KeyID: KeyLayer] = [:]
+    private let languageMark = LanguageMarkLayer()
     private let artwork = KeyArtwork()
 
     private var activeTouch: UITouch?
@@ -27,6 +28,7 @@ final class KeyboardView: UIView {
         super.init(frame: frame)
         isMultipleTouchEnabled = true
         paintBackground()
+        layer.addSublayer(languageMark.layer)
         layer.addSublayer(preview.layer)
         layer.addSublayer(swipeTrail.layer)
     }
@@ -65,6 +67,7 @@ final class KeyboardView: UIView {
                 unused.removeFromSuperlayer()
                 keyLayers[id] = nil
             }
+            languageMark.show(newLayout.languageMark, colour: palette.languageMark, artwork: artwork, fadingOver: fadeDuration)
             layout = newLayout
             tapBonuses = nil
             if let activeKeyID, newLayout.key(activeKeyID) == nil {
@@ -234,6 +237,33 @@ private func withoutAnimation(_ changes: () -> Void) {
     CATransaction.commit()
 }
 
+private let caretModeFadePacing = CAMediaTimingFunction(name: .default)
+
+/// Makes the layer changes in `changes` at once, or fades them in over `fadeDuration` as the keys blank or return for
+/// caret mode. Call with layer actions switched off.
+private func setLook(of layers: [CALayer], fadingOver fadeDuration: Double?, _ changes: () -> Void) {
+    guard let fadeDuration else {
+        // A fade still running would hold back a look set now, such as a key pressed while the labels return.
+        layers.forEach { $0.removeAllAnimations() }
+        changes()
+        return
+    }
+    CATransaction.begin()
+    CATransaction.setDisableActions(false)
+    CATransaction.setAnimationDuration(fadeDuration)
+    CATransaction.setAnimationTimingFunction(caretModeFadePacing)
+    changes()
+    CATransaction.commit()
+}
+
+/// Front to back over the keys, which stay at 0.
+enum LayerDepth: CGFloat {
+    case alternativesMenu = 11
+    case keyPreview = 10
+    case swipeTrail = 5
+    case languageMark = 1
+}
+
 private extension PlacedKey {
     var showsPreview: Bool {
         if case .character = role { return true }
@@ -304,36 +334,45 @@ private final class KeyLayer: CALayer {
         hintLayer.position = CGPoint(x: bounds.maxX - 3 - hintLayer.bounds.width / 2, y: 1 + hintLayer.bounds.height / 2)
 
         let isBlank = surface == .caretTrackpad
-        let showLook = { [self] in
+        setLook(of: [self, glyphLayer, hintLayer], fadingOver: fadeDuration) {
             backgroundColor = UIColor(isBlank ? palette.trackpadKeyFace : faceColor).cgColor
             opacity = isPressed && key.style == .accent ? 0.7 : 1
             glyphLayer.opacity = isBlank ? 0 : key.isEnabled ? 1 : 0.5
             hintLayer.opacity = isBlank ? 0 : Self.hintOpacity
+            if let fadeDuration, isBlank {
+                // iOS drops the space bar's pressed look at once, then fades every key together.
+                let fadeFromRest = CABasicAnimation(keyPath: "backgroundColor")
+                fadeFromRest.fromValue = UIColor(faceColor).cgColor
+                fadeFromRest.duration = fadeDuration
+                fadeFromRest.timingFunction = caretModeFadePacing
+                add(fadeFromRest, forKey: "backgroundColor")
+            }
         }
-        guard let fadeDuration else {
-            // A fade still running would hold back a look set now, such as a key pressed while the labels return.
-            [self, glyphLayer, hintLayer].forEach { $0.removeAllAnimations() }
-            showLook()
-            return
-        }
-        let pacing = CAMediaTimingFunction(name: .default)
-        CATransaction.begin()
-        CATransaction.setDisableActions(false)
-        CATransaction.setAnimationDuration(fadeDuration)
-        CATransaction.setAnimationTimingFunction(pacing)
-        showLook()
-        if isBlank {
-            // iOS drops the space bar's pressed look at once, then fades every key together.
-            let fadeFromRest = CABasicAnimation(keyPath: "backgroundColor")
-            fadeFromRest.fromValue = UIColor(faceColor).cgColor
-            fadeFromRest.duration = fadeDuration
-            fadeFromRest.timingFunction = pacing
-            add(fadeFromRest, forKey: "backgroundColor")
-        }
-        CATransaction.commit()
     }
 
     private static let hintOpacity = Float(KeyboardPalette.hintOpacity)
+}
+
+/// The letter for the keyboard's language in the space bar's corner.
+private final class LanguageMarkLayer {
+    let layer = CALayer()
+    private var drawn: (mark: LanguageMark, colour: KeyboardColour)?
+
+    init() {
+        layer.zPosition = LayerDepth.languageMark.rawValue
+    }
+
+    /// Call with layer actions switched off. Nil hides the mark; `fadingOver` fades it out or in with the keys' labels.
+    func show(_ mark: LanguageMark?, colour: KeyboardColour, artwork: KeyArtwork, fadingOver fadeDuration: Double?) {
+        if let mark, drawn?.mark != mark || drawn?.colour != colour, let picture = artwork.picture(of: mark, colour: colour) {
+            layer.show(picture.image)
+            layer.frame.origin = CGPoint(x: mark.drawn.maxX - picture.halfInkedBox.maxX, y: mark.drawn.maxY - picture.halfInkedBox.maxY)
+            drawn = (mark, colour)
+        }
+        let opacity: Float = mark == nil ? 0 : 1
+        guard layer.opacity != opacity else { return }
+        setLook(of: [layer], fadingOver: fadeDuration) { layer.opacity = opacity }
+    }
 }
 
 /// The enlarged copy of a letter above the finger that presses it.
@@ -344,7 +383,7 @@ private final class KeyPreview {
 
     init() {
         layer.isHidden = true
-        layer.zPosition = 10
+        layer.zPosition = LayerDepth.keyPreview.rawValue
         layer.addSublayer(glyphLayer)
     }
 
@@ -393,7 +432,7 @@ private final class AlternativesMenu {
             x: drawn.midX - cellSize.width / 2 - 4, y: max(KeyPreview.margin, drawn.minY - cellSize.height - 12), width: width,
             height: cellSize.height + 8)
             .keptAcross(view.bounds)
-        container.zPosition = 11
+        container.zPosition = LayerDepth.alternativesMenu.rawValue
         container.lookLikePopup(palette)
         for (index, text) in texts.enumerated() {
             let background = CALayer()

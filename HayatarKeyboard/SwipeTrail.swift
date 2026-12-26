@@ -20,7 +20,7 @@ final class SwipeTrail: NSObject {
     private static let leastDistanceBetweenPoints: CGFloat = 1.5
 
     override init() {
-        layer.zPosition = 5
+        layer.zPosition = LayerDepth.swipeTrail.rawValue
         bands = (0..<Self.bandCount).map { index in
             let band = CAShapeLayer()
             band.strokeColor = nil

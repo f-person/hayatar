@@ -11,6 +11,9 @@ public struct KeyMetrics: Hashable, Sendable {
     public var flankShareOfRow: Double
     /// Width of the return key in tenths of the row.
     public var returnKeyTenths: Double
+    /// From the space bar's right and bottom edges to the ink of the language mark in its corner.
+    public var languageMarkRightInset: Double
+    public var languageMarkBottomInset: Double
 
     /// With a band of another height above the keys.
     public func withBand(height: Double) -> KeyMetrics {
@@ -28,11 +31,13 @@ public struct KeyMetrics: Hashable, Sendable {
 
     public static let phonePortrait = KeyMetrics(
         suggestionBandHeight: 51, rowHeight: 54, keyTopInset: 1, keyHeight: 43,
-        rowSideInset: 3.5, keySideInset: 3, cornerRadius: 8.12, flankShareOfRow: 0.13, returnKeyTenths: 2.5)
+        rowSideInset: 3.5, keySideInset: 3, cornerRadius: 8.12, flankShareOfRow: 0.13, returnKeyTenths: 2.5,
+        languageMarkRightInset: 6.33, languageMarkBottomInset: 5.33)
 
     public static let phoneLandscape = KeyMetrics(
         suggestionBandHeight: 49, rowHeight: 40, keyTopInset: 1, keyHeight: 32,
-        rowSideInset: 3.5, keySideInset: 3, cornerRadius: 8.1, flankShareOfRow: 0.13, returnKeyTenths: 2)
+        rowSideInset: 3.5, keySideInset: 3, cornerRadius: 8.1, flankShareOfRow: 0.13, returnKeyTenths: 2,
+        languageMarkRightInset: 5.67, languageMarkBottomInset: 5.67)
 
     /// Rows and keys as tall as iOS Armenian's, which fits five rows of eleven keys where iOS English has four of ten.
     public static let phonePortraitCompact = phonePortrait.withRows(height: 43.2, keyHeight: 37)

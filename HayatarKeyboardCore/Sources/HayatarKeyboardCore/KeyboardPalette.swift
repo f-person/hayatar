@@ -38,6 +38,8 @@ public struct KeyboardPalette: Hashable, Sendable {
     public var disabledAccentFace: KeyboardColour
     /// Every key's face while the keys are blank for moving the caret.
     public var trackpadKeyFace: KeyboardColour
+    /// The letter for the keyboard's language in the space bar's corner, over the key's face.
+    public var languageMark: KeyboardColour
     public var suggestionText: KeyboardColour
     public var suggestionDivider: KeyboardColour
     /// Behind the likeliest word of a slide in progress, and that word's text.
@@ -89,6 +91,8 @@ extension KeyboardPalette {
         // Lighter than the keys, so the popup stands off them and off iOS's dark backdrop.
         popupFace = tones.held
         disabledAccentFace = tones.held
+        // A theme's pale letters on dark keys match iOS's dark keyboard, whose mark is its letters' colour, translucent.
+        languageMark = KeyboardColour(tones.light.rgb, alpha: KeyboardPalette.dark.languageMark.alpha)
         glyph = tones.light
         accentFace = tones.light
         accentGlyph = tones.deep
@@ -98,14 +102,16 @@ extension KeyboardPalette {
     static let light = KeyboardPalette(
         keyFace: KeyboardColour(0xFFFFFF, alpha: 0.86), glyph: 0x000000, accentFace: 0x007AFF,
         accentGlyph: 0xFFFFFF, pressedFace: KeyboardColour(0x000000, alpha: 0.125), disabledAccentFace: 0xC0C1C5,
-        trackpadKeyFace: KeyboardColour(0xFFFFFF, alpha: 0.445), suggestionText: KeyboardColour(0x000000, alpha: 0.675),
+        trackpadKeyFace: KeyboardColour(0xFFFFFF, alpha: 0.445), languageMark: KeyboardColour(0x000000, alpha: 0.2),
+        suggestionText: KeyboardColour(0x000000, alpha: 0.675),
         suggestionDivider: KeyboardColour(0x000000, alpha: 0.065), swipeHighlight: 0xEBEDF0, swipeLikeliestText: 0x2C2E31,
         swipeTrail: 0x8E8E93, popupFace: 0xFFFFFF, popupShadow: 0x000000)
 
     static let dark = KeyboardPalette(
         keyFace: KeyboardColour(0xFFFFFF, alpha: 0.16), glyph: 0xFFFFFF, accentFace: 0x007AFF,
         accentGlyph: 0xFFFFFF, pressedFace: KeyboardColour(0xFFFFFF, alpha: 0.44), disabledAccentFace: 0x797979,
-        trackpadKeyFace: KeyboardColour(0xFFFFFF, alpha: 0.095), suggestionText: KeyboardColour(0xFFFFFF, alpha: 0.585),
+        trackpadKeyFace: KeyboardColour(0xFFFFFF, alpha: 0.095), languageMark: KeyboardColour(0xFFFFFF, alpha: 0.3),
+        suggestionText: KeyboardColour(0xFFFFFF, alpha: 0.585),
         suggestionDivider: KeyboardColour(0x525258, alpha: 0.33), swipeHighlight: 0x737373, swipeLikeliestText: 0xFFFFFF,
         swipeTrail: 0xD1D1D6, popupFace: 0x444444, popupShadow: 0x000000)
 }

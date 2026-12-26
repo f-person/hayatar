@@ -97,6 +97,7 @@ built for those states.
   | Blank keys of caret mode | white at 44.5 %, 5 / 8 | white at 9.5 %, 1 / 3 |
   | Suggestion text | black at 67.5 %, 1 / 0 | white at 58.5 %, 0 / 0 |
   | Suggestion dividers | black at 6.5 %, 1 / 1 | `#525258` at 33 %, 1 / 0 |
+  | Language mark «Ա», over the space bar's face (`language-mark.tsv`, `LanguageMarkTests`) | black at 20 %, 0 / 0 | white at 30 %, 1 / 0 |
   | Disabled return key | `#C0C1C5`, opaque: one backdrop | `#797979`, opaque: one backdrop |
   | Popup and alternatives menu | `#FFFFFF`, opaque | `#444444`, opaque |
   | Slide highlight | `#EBEDF0`, opaque: one backdrop | `#737373`, opaque: one backdrop |
@@ -553,6 +554,7 @@ A setting, "Theme" under Appearance, picks the colours of the keys: Default, Bro
 | key face, blank keys of caret mode | `#5A3D2B` | `#621923` | `#0B514B` | `#7F1552` | `#7A3306` |
 | held key, disabled return key, popup and alternatives menu | `#8A664E` | `#98404B` | `#147E74` | `#BA3A82` | `#B5540F` |
 | letters and symbols, return key, selected alternative | `#FBF3EA` | `#FDEEEF` | `#EEFDF9` | `#FFF0F7` | `#FFF3E8` |
+| language mark on the space bar: the letters' tone at 30 % | `#FBF3EA` | `#FDEEEF` | `#EEFDF9` | `#FFF0F7` | `#FFF3E8` |
 
 The popup takes the held tone, lighter than the keys: with the keys' own tone a dark theme's popup was as dark as
 iOS's dark backdrop (Dark red 1.01 against it) and no different from the keys it covers.
@@ -567,7 +569,9 @@ What `KeyboardThemeTests` pins for every theme but Default, in light and in dark
   letters' face), the return key's symbol, a suggestion on the band and the likeliest slide word on its highlight.
   Hints (the key's glyph colour at 55 % opacity) need 3: Default's own, over every measured backdrop, are at least
   4.68 light and 3.45 dark. Brown has 3.95, Dark red 4.34, Teal 3.86, Pink 3.65, Carrot 3.67. Default's return key, iOS's blue
-  under white, is 4.02.
+  under white, is 4.02. The language mark on the space bar needs iOS's own mark's least over every measured face,
+  1.60: Brown 2.23, Dark red 2.26, Teal 2.18, Pink 2.02, Carrot 2.09. On a held space bar it needs Default's own
+  least there, 1.51 (iOS's held space bar was not measured): 1.72, 1.82, 1.68, 1.63, 1.64.
 - A held key, the popup and the menu's selected alternative stand apart from what surrounds them at least as much
   as Default's least over every measured backdrop: held from resting key 1.63 (Brown 1.91, Dark red 1.88, Teal
   1.86, Pink 1.88, Carrot 1.84), popup from the backdrop 1.22 (least, in dark: 2.32, 1.80, 2.42, 2.28, 2.40),
@@ -575,7 +579,8 @@ What `KeyboardThemeTests` pins for every theme but Default, in light and in dark
 - For Default itself: over every measured backdrop its least contrast for a letter on its key, a symbol on a held
   key and a suggestion on the band is iOS's own least, to the 3 % that its 1 to 3/255 differences from iOS move
   it: letters 19.57 against iOS's 19.60 in light and 7.23 against 7.23 in dark, held keys 9.12 against 9.34 and
-  3.23 against 3.23, suggestions 5.95 against 5.95 and 5.20 against 5.24.
+  3.23 against 3.23, suggestions 5.95 against 5.95 and 5.20 against 5.24, the language mark 1.59 against 1.60 and
+  2.07 against 2.09.
 
 The popup's face and shadow are palette roles (Default's shadow is black, the colour Core Animation drew before;
 the face is opaque in every theme, since it covers keys). Key pictures are drawn once per colour, its opacity
@@ -585,3 +590,43 @@ dark 20 to 58 ms of redrawing in the simulator, against 0.5 to 2 ms with the pic
 
 Captures: `THEME=brown bash tool/capture_input_states.sh` (or `darkRed`, `teal`, `pink`, `carrot`), and the same for `tool/capture_key_presses.sh`; both set
 the theme on every run, Default when `THEME` is not given.
+
+## The language mark on the space bar (owner, measured 2026-12-26)
+
+The owner: "To the bottom right of the keyboard, add a small Ա symbol, similar to how native iOS armenian keyboard has
+it. Make it so that it respects the theme." iOS 27.2 draws it on the space bar itself, inside the keys, so Hayatar
+draws it in the same place.
+
+- **What iOS draws**: «Ա» in the space bar's lower right corner (iOS English draws a narrow «A» there). It is the
+  system font at 13.5 pt, regular: SF Armenian has no narrow width, so its ink box is 7.67 × 10 pt with the tail
+  below the baseline, and the stroke is 1.19 pt. Drawing «Ա» at 13.5 pt gives the same box and stroke to the pixel,
+  and the narrow system font at 13.5 pt gives iOS English's «A», 5.33 × 9.67 pt. The ink ends 6.33 pt from the
+  face's right edge and 5.33 pt above its bottom in portrait, whether the keys are iOS Armenian's 37.33 pt or iOS
+  English's 43 pt (both baselines sit 6 pt above the bottom). In landscape it ends 5.67 and 5.67 pt in.
+- **Colour**: black at 20 % over the key's face in light and white at 30 % in dark. That is `#CCCCCC` on a white key
+  and `#7C7C7C` on `#444444`, within 1/255 over all 8 measured faces (plain and coloured apps, and a field asking
+  for dark). Its contrast with the face is at least 1.60 in light and 2.09 in dark.
+- **When**: on every captured state with a space bar. That is 183 captures: the letters and numbers pages, every
+  keyboard type, shift and caps lock, light and dark. It is also there with iOS Armenian as the only keyboard
+  (iOS then drops the globe row and labels the page key «.?123»). It goes when holding the space bar blanks the
+  keys for moving the caret, and comes back with them. In screen recordings it reaches full colour 0.12 to 0.19 s
+  after the keyboard settles, over 1 to 3 frames, and then stays until the keyboard goes (up to 26 s were
+  recorded) without fading.
+- **What Hayatar does**: `KeyboardLayout.languageMark` (`LanguageMark`: the text and the box its ink fills) sits in
+  the space bar's corner, at iOS's insets for the orientation (`KeyMetrics.languageMarkRightInset`,
+  `languageMarkBottomInset`), and its lower right corner lands on a whole pixel. It is there on every page, letter
+  layout, key size and field, and nil in caret mode. It takes no touches: a tap on it goes to the space key, as
+  before. The extension draws it as one layer above the keys (`LanguageMarkLayer`). `KeyArtwork` sizes the system
+  font so that its ink is as tall as the box (13.5 pt) and finds the picture's pixels that are at least half inked,
+  as iOS's were measured. Those pixels' lower right corner goes on the box's. Placing CoreText's image bounds there
+  instead put the letter a pixel left of iOS's and cut off its faintest left column. The layer is redrawn only when
+  the mark or its colour changes, never on a key press, and it fades with the keys in caret mode. Hayatar shows it
+  from the keys' first frame; iOS's 0.15 s delay is not copied.
+- **Theme**: the palette role `languageMark`. Default is iOS's colour above. A theme's pale letters on dark keys
+  look like iOS's dark keyboard, so a theme's mark is its letters' tone at iOS's dark opacity, 30 %. Contrast is 2.02
+  to 2.26 on the space bar against iOS's least of 1.60, and 1.63 to 1.82 on a held space bar against Default's 1.51.
+  The held tone was tried first and read 1.84 to 1.91 at rest, but a held space bar takes that same tone, so the
+  mark went for the whole of every tap.
+- `tool/measure_language_mark.sh` writes `reference/keyboard/*/armenian/language-mark.tsv` from the input-state and
+  backdrop captures: each capture's face, mark and box. The space bar it sits in comes from the same capture's key
+  measurements. `LanguageMarkTests` and `KeyboardThemeTests` pin them.
