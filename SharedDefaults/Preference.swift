@@ -44,6 +44,8 @@ public enum PreferenceKey: String, CaseIterable {
     case enableSwipeTyping
     case vyunKeyTypesU
     case keyboardTheme
+    case suggestionBarHeight
+    case keySize
 
     public var defaultValue: Any {
         switch self {
@@ -83,6 +85,10 @@ public enum PreferenceKey: String, CaseIterable {
             return true
         case .keyboardTheme:
             return Theme.standard.rawValue
+        case .suggestionBarHeight:
+            return SuggestionBarHeight.medium.rawValue
+        case .keySize:
+            return KeySizePreference.standard.rawValue
         }
     }
 }
@@ -201,6 +207,60 @@ public enum Theme: String, CaseIterable {
             return "Brown"
         case .darkRed:
             return "Dark red"
+        }
+    }
+}
+
+public enum SuggestionBarHeight: String, CaseIterable {
+    case compact
+    case medium
+    case tall
+
+    /// A value this version does not know, such as one a later version synced, reads as the default.
+    public init(storedValue: String) {
+        self = SuggestionBarHeight(rawValue: storedValue)
+            ?? SuggestionBarHeight(rawValue: PreferenceKey.suggestionBarHeight.defaultValue as! String)!
+    }
+
+    public var name: String {
+        switch self {
+        case .compact:
+            return "Compact"
+        case .medium:
+            return "Medium"
+        case .tall:
+            return "Tall"
+        }
+    }
+
+    /// Tall leaves as much below the suggestions as the 18 pt iOS 26 and later put above a keyboard extension.
+    public var points: Double {
+        switch self {
+        case .compact:
+            return 24
+        case .medium:
+            return 32
+        case .tall:
+            return 42
+        }
+    }
+}
+
+public enum KeySizePreference: String, CaseIterable {
+    case standard
+    case compact
+
+    /// A value this version does not know, such as one a later version synced, reads as the default.
+    public init(storedValue: String) {
+        self = KeySizePreference(rawValue: storedValue) ?? KeySizePreference(rawValue: PreferenceKey.keySize.defaultValue as! String)!
+    }
+
+    public var name: String {
+        switch self {
+        case .standard:
+            return "Standard"
+        case .compact:
+            return "Compact (as iOS Armenian)"
         }
     }
 }

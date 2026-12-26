@@ -33,4 +33,29 @@ public struct KeyMetrics: Hashable, Sendable {
     public static let phoneLandscape = KeyMetrics(
         suggestionBandHeight: 49, rowHeight: 40, keyTopInset: 1, keyHeight: 32,
         rowSideInset: 3.5, keySideInset: 3, cornerRadius: 8.1, flankShareOfRow: 0.13, returnKeyTenths: 2)
+
+    /// Rows and keys as tall as iOS Armenian's, which fits five rows of eleven keys where iOS English has four of ten.
+    public static let phonePortraitCompact = phonePortrait.withRows(height: 43.2, keyHeight: 37)
+    public static let phoneLandscapeCompact = phoneLandscape.withRows(height: 32, keyHeight: 27)
+
+    public static func phone(isLandscape: Bool, keySize: KeySize) -> KeyMetrics {
+        switch keySize {
+        case .standard: return isLandscape ? phoneLandscape : phonePortrait
+        case .compact: return isLandscape ? phoneLandscapeCompact : phonePortraitCompact
+        }
+    }
+
+    private func withRows(height: Double, keyHeight: Double) -> KeyMetrics {
+        var metrics = self
+        metrics.rowHeight = height
+        metrics.keyHeight = keyHeight
+        return metrics
+    }
+}
+
+public enum KeySize: CaseIterable, Sendable {
+    /// As tall as iOS English's keys.
+    case standard
+    /// As tall as iOS Armenian's keys.
+    case compact
 }

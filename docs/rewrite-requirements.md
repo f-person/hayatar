@@ -462,11 +462,20 @@ a long press on the globe key, and anything only a phone shows (haptics, the mem
   the keyboard's top edge, where iOS English's begin 52 pt below.
 - **The band is only as tall as a line of suggestions needs** (owner, 2026-12-24): 24 pt with suggestions, 6 pt
   without. The suggestions are the system font at 17 pt, as on iOS English.
-- **Text, slide highlight and dividers are centred in the extension's own band and fill it** (owner, 2026-12-25).
-  They cannot be centred between the keyboard's top edge and the keys while the band is this short: the strip
-  above is cut off outside the extension's process (its window is exactly its view; drawing above the view with
-  clipping off in every ancestor shows nothing), so that centre is 3 pt into the view, higher than text can go.
-  iOS English has its text 31.3 pt below the top edge and needs a 42 pt band here to have it centred.
+- **The suggestion bar's height is the user's choice: compact 24 pt, medium 32 pt (default), tall 42 pt**
+  (owner, 2026-12-26: "as small as possible" must be available, the default "a bit taller", and it "doesn't have
+  to be fully centered, but it has to look good"). Text, slide highlight and dividers fill the top 24 pt of the
+  bar and are centred there; a taller bar adds room below them. Where iOS draws its 18 pt strip above the view
+  that room balances it: at 42 pt the suggestions are centred between the keyboard's top edge and the keys. The
+  strip itself cannot be drawn in: it is outside the extension's process (its window is exactly its view, and
+  drawing above the view with clipping off in every ancestor shows nothing).
+- **Key size is the user's choice: standard (default, iOS English's 54 pt rows and 43 pt keys) or compact (iOS
+  Armenian's, 43.2 pt rows and 37 pt keys; 32 and 27 pt in landscape)** (owner, 2026-12-26). Width is unchanged:
+  ten keys share the row in both.
+- **A theme colours the keys, their labels, the popups and the trail, never the keyboard's background** (owner,
+  2026-12-26): iOS draws its own panel around and above the extension's view (the strip above), which the
+  extension cannot paint, so a coloured background would always sit inside a frame of system grey. The
+  background stays clear and the system's panel shows through.
 - **The popup over a pressed top-row key** has no room above the keys any more and cannot leave the view: it comes
   down onto the upper part of its key, a little smaller. The alternatives menu of a top-row key does the same.
 - **Reading `textDocumentProxy.documentIdentifier` stops the extension when the field is not connected yet**,

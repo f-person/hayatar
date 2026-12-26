@@ -70,6 +70,8 @@ public class SharedDefaults {
     public lazy var enableSwipeTyping = Preference<Bool>(storage: storages, key: .enableSwipeTyping)
     public lazy var vyunKeyTypesU = Preference<Bool>(storage: storages, key: .vyunKeyTypesU)
     public lazy var keyboardTheme = Preference<String>(storage: storages, key: .keyboardTheme)
+    public lazy var suggestionBarHeight = Preference<String>(storage: storages, key: .suggestionBarHeight)
+    public lazy var keySize = Preference<String>(storage: storages, key: .keySize)
 
     public lazy var enableSync: Preference<Bool> = {
         var storage = storages
@@ -90,6 +92,8 @@ public class SharedDefaults {
         displayColon.value = displayColon.key.defaultValue as! Bool
         vyunKeyTypesU.value = vyunKeyTypesU.key.defaultValue as! Bool
         keyboardTheme.value = keyboardTheme.key.defaultValue as! String
+        suggestionBarHeight.value = suggestionBarHeight.key.defaultValue as! String
+        keySize.value = keySize.key.defaultValue as! String
     }
     
     public func syncPreferencesToCloud() {

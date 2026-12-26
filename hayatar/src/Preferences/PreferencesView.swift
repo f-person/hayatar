@@ -44,6 +44,8 @@ private struct PreferencesForm: View {
     @State private var tempSelectedDictionary: SpellCheckDictionary
     @State private var tempSelectedLayout: SLayout
     @State private var tempSelectedTheme: Theme
+    @State private var tempSelectedSuggestionBarHeight: SuggestionBarHeight
+    @State private var tempSelectedKeySize: KeySizePreference
     @State private var defaults: SharedDefaults
 
     init(defaults sharedDefaults: SharedDefaults) {
@@ -51,6 +53,8 @@ private struct PreferencesForm: View {
         self.tempSelectedDictionary = SpellCheckDictionary(rawValue: sharedDefaults.spellCheckDictionary.value) ?? .hayatarReformed
         self.tempSelectedLayout = SLayout(rawValue: sharedDefaults.layout.value) ?? .phonetic
         self.tempSelectedTheme = Theme(storedValue: sharedDefaults.keyboardTheme.value)
+        self.tempSelectedSuggestionBarHeight = SuggestionBarHeight(storedValue: sharedDefaults.suggestionBarHeight.value)
+        self.tempSelectedKeySize = KeySizePreference(storedValue: sharedDefaults.keySize.value)
     }
 
     var body: some View {
@@ -73,6 +77,22 @@ private struct PreferencesForm: View {
                     }
                     .onChange(of: tempSelectedTheme) {
                         defaults.keyboardTheme.value = $0.rawValue
+                    }
+                    Picker("Suggestion bar height", selection: $tempSelectedSuggestionBarHeight) {
+                        ForEach(SuggestionBarHeight.allCases, id: \.self) { height in
+                            Text(height.name).tag(height)
+                        }
+                    }
+                    .onChange(of: tempSelectedSuggestionBarHeight) {
+                        defaults.suggestionBarHeight.value = $0.rawValue
+                    }
+                    Picker("Key size", selection: $tempSelectedKeySize) {
+                        ForEach(KeySizePreference.allCases, id: \.self) { keySize in
+                            Text(keySize.name).tag(keySize)
+                        }
+                    }
+                    .onChange(of: tempSelectedKeySize) {
+                        defaults.keySize.value = $0.rawValue
                     }
                 }
                 
@@ -137,6 +157,8 @@ private struct PreferencesForm: View {
                         defaults = SharedDefaults(canAccessCloud: true)
                         self.tempSelectedDictionary = SpellCheckDictionary(rawValue: defaults.spellCheckDictionary.value) ?? .hayatarReformed
                         self.tempSelectedTheme = Theme(storedValue: defaults.keyboardTheme.value)
+                        self.tempSelectedSuggestionBarHeight = SuggestionBarHeight(storedValue: defaults.suggestionBarHeight.value)
+                        self.tempSelectedKeySize = KeySizePreference(storedValue: defaults.keySize.value)
                     })
                 }
             }.navigationTitle("Preferences")

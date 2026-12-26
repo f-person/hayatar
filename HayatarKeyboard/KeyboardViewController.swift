@@ -107,10 +107,6 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         }
     }
 
-    /// The band above the keys is as tall as a line of suggestions needs and no taller: the text sits where iOS
-    /// English has it (at the very top of this view, since iOS draws 18 pt of its own above an extension), with a
-    /// little room below it. iOS itself leaves 20 pt more between its suggestions and its keys.
-    private static let bandHeightWithSuggestions = 24.0
     private static let bandHeightWithoutSuggestions = 6.0
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -238,8 +234,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         guard let preferences, let session, view.bounds.width > 0 else { return }
         let screen = view.window?.screen ?? UIScreen.main
         let isLandscape = screen.bounds.width > screen.bounds.height
-        var metrics = isLandscape ? KeyMetrics.phoneLandscape : .phonePortrait
-        metrics = metrics.withBand(height: preferences.showsSuggestions ? Self.bandHeightWithSuggestions : Self.bandHeightWithoutSuggestions)
+        var metrics = KeyMetrics.phone(isLandscape: isLandscape, keySize: preferences.keySize)
+        metrics = metrics.withBand(height: preferences.showsSuggestions ? preferences.suggestionBarHeight.points : Self.bandHeightWithoutSuggestions)
         suggestionBar.frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: CGFloat(metrics.suggestionBandHeight))
         let request = LayoutRequest(
             width: Double(view.bounds.width),

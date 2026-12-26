@@ -18,7 +18,8 @@ struct InputStateCaptureRequest {
 
     /// Lets a script switch keyboard settings before a run: `-inputStateCaptureSuggestions on|off`,
     /// `-inputStateCaptureLikelyLetters on|off`, `-inputStateCaptureSwipeTyping on|off` and
-    /// `-inputStateCaptureTheme standard|brown|darkRed`.
+    /// `-inputStateCaptureTheme standard|brown|darkRed`,
+    /// `-inputStateCaptureSuggestionBarHeight compact|medium|tall` and `-inputStateCaptureKeySize standard|compact`.
     static func applySettingsLaunchArguments() {
         let arguments = UserDefaults.standard
         let defaults = SharedDefaults(canAccessCloud: false)
@@ -36,6 +37,12 @@ struct InputStateCaptureRequest {
         }
         if let theme = arguments.string(forKey: "inputStateCaptureTheme").flatMap(Theme.init(rawValue:)) {
             defaults.keyboardTheme.value = theme.rawValue
+        }
+        if let height = arguments.string(forKey: "inputStateCaptureSuggestionBarHeight").flatMap(SuggestionBarHeight.init(rawValue:)) {
+            defaults.suggestionBarHeight.value = height.rawValue
+        }
+        if let keySize = arguments.string(forKey: "inputStateCaptureKeySize").flatMap(KeySizePreference.init(rawValue:)) {
+            defaults.keySize.value = keySize.rawValue
         }
     }
 

@@ -9,6 +9,8 @@ struct KeyboardPreferences: Equatable {
     let playsSounds: Bool
     let dictionary: SpellCheckDictionary
     let showsSuggestions: Bool
+    let suggestionBarHeight: SuggestionBarHeight
+    let keySize: KeySize
     /// Takes effect only with a dictionary that can read slides.
     let wantsSwipeTyping: Bool
     let yevSpelling: YevSpelling
@@ -31,6 +33,8 @@ struct KeyboardPreferences: Equatable {
         playsSounds = defaults.enableAudioFeedback.value
         dictionary = SpellCheckDictionary(rawValue: defaults.spellCheckDictionary.value) ?? .hayatarReformed
         showsSuggestions = defaults.enableSuggestions.value
+        suggestionBarHeight = SuggestionBarHeight(storedValue: defaults.suggestionBarHeight.value)
+        keySize = KeySizePreference(storedValue: defaults.keySize.value).coreKeySize
         wantsSwipeTyping = defaults.enableSwipeTyping.value
         yevSpelling = defaults.replaceYev.value ? .twoLetters : .ligature
         favorsLikelyLetters = defaults.favorLikelyLetters.value
@@ -45,6 +49,15 @@ private extension Layout {
         case .western: return .western
         case .hmQwerty: return .hmQwerty
         case .typewriter: return .typewriter
+        }
+    }
+}
+
+private extension KeySizePreference {
+    var coreKeySize: KeySize {
+        switch self {
+        case .standard: return .standard
+        case .compact: return .compact
         }
     }
 }
