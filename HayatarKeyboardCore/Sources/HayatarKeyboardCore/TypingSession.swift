@@ -13,8 +13,6 @@ public enum KeyEvent: Hashable, Sendable {
     case suggestionChosen(Suggestion)
     /// The finger that is down moved; sent only while `followsFingerTravel`.
     case dragged(to: FingerPoint)
-    /// Another finger came down while the first moves the caret: from where the caret is, its travel selects.
-    case anotherFingerPressed
     /// The time asked for by the last outcome's `timerAfter` has passed with no other event.
     case timerFired
     /// An emoji was tapped in the panel or among the search's results: it is written into the field's text.
@@ -91,7 +89,7 @@ public struct TypingSession: Sendable {
         case shiftTapped(at: Double)
         case spaceTyped(at: Double)
         case spaceDown(since: Double, lastSpaceAt: Double?, pressedAt: FingerPoint, finger: FingerPoint)
-        case movingCaret(CaretDrag, selecting: CaretSelection?)
+        case movingCaret(CaretDrag)
         /// The finger lifted without having moved; the keys stay blank a moment longer.
         case caretModeStaying
         case deleteRepeating(count: Int)
@@ -112,14 +110,7 @@ public struct TypingSession: Sendable {
     private var swipeRequests = SwipeRequestCounter()
     /// The slide whose word is still being read, and the text it is to be written into.
     private var awaitedSwipe: (request: SwipeRequest.ID, context: DocumentContext)?
-    /// What the keyboard's last edit left in the field for the next one to treat differently; any other edit ends it.
-    private enum EditAftermath: Hashable {
-        case slide(SwipeAftermath)
-        /// A selection the caret's travel made: the field holds it as marked text.
-        case markedSelection
-    }
-
-    private var editAftermath: EditAftermath?
+    private var swipeAftermath: SwipeAftermath?
     /// The text as last read or as the session's own edits left it: enough for an event that arrives many times a second.
     public private(set) var knownContext: DocumentContext
 
@@ -185,10 +176,9 @@ public struct TypingSession: Sendable {
         }
         guard context != knownContext else { return nil }
         awaitedSwipe = nil
-        let keepsItsMarkedSelection = editAftermath == .markedSelection && context.holdsTheSameSelection(as: knownContext)
         adopt(context)
-        if standingAftermath(before: context) == nil, !keepsItsMarkedSelection {
-            editAftermath = nil
+        if standingAftermath(before: context) == nil {
+            swipeAftermath = nil
         }
         return surface == .keys ? bandCatchingUp(with: context) : nil
     }
@@ -245,8 +235,8 @@ public struct TypingSession: Sendable {
         var outcome = KeyOutcome()
         var context = context
         let continuedGesture = gesture
-        if case .movingCaret(let drag, let selection) = continuedGesture {
-            moveCaret(drag, selecting: selection, on: event, at: time, in: &context, &outcome)
+        if case .movingCaret(let drag) = continuedGesture {
+            moveCaret(drag, on: event, at: time, in: &context, &outcome)
             return outcome
         }
         if case .swiping(let path, let lastAsked) = continuedGesture {
@@ -255,7 +245,7 @@ public struct TypingSession: Sendable {
         }
         if case .pressed(_, let finger) = event, continuedGesture == .caretModeStaying {
             // Measured on iOS: a finger that comes down while the keys are still blank moves the caret at once and types nothing.
-            startMovingCaret(from: finger, at: time, in: &context, &outcome)
+            gesture = .movingCaret(CaretDrag(from: finger, at: time))
             return outcome
         }
         gesture = nil
@@ -291,7 +281,7 @@ public struct TypingSession: Sendable {
             let replacesTheSwipedWord = standingAftermath(before: context) == .word(suggestion.replacing)
             apply(
                 [.deleteBackward(suggestion.replacing.count), .insert(written)], to: &context, &outcome,
-                leaving: replacesTheSwipedWord ? .slide(.chosenAlternative(written)) : nil)
+                leaving: replacesTheSwipedWord ? .chosenAlternative(written) : nil)
             outcome.feedback = .input
         case .pressed(.shift, _):
             if case .shiftTapped(let last) = continuedGesture, time - last <= TypingTiming.capsLockDoubleTapInterval {
@@ -307,13 +297,8 @@ public struct TypingSession: Sendable {
             page = target
             outcome.feedback = .modifier
         case .pressed(.delete, _):
-            if holdsSelectionAsMarkedText(in: context) {
-                let takesTheSpaceBefore = context.isSelectionAWordBetweenSpaces
-                apply([.deleteMarkedSelection] + (takesTheSpaceBefore ? [.deleteBackward(1)] : []), to: &context, &outcome)
-            } else {
-                // Measured on iOS: the first delete after a slide takes the whole word it wrote.
-                apply([.deleteBackward(standingAftermath(before: context)?.lengthOfFirstDelete ?? 1)], to: &context, &outcome)
-            }
+            // Measured on iOS: the first delete after a slide takes the whole word it wrote.
+            apply([.deleteBackward(standingAftermath(before: context)?.lengthOfFirstDelete ?? 1)], to: &context, &outcome)
             outcome.timerAfter = TypingTiming.deleteRepeatDelay
             outcome.feedback = .delete
             gesture = .deleteRepeating(count: 0)
@@ -331,7 +316,7 @@ public struct TypingSession: Sendable {
                 gesture = .deleteRepeating(count: count + 1)
             case .spaceDown(_, _, let pressedAt, let finger):
                 if finger.distance(from: pressedAt) <= CaretModeMetrics.travelAllowedBeforeStart {
-                    startMovingCaret(from: finger, at: time, in: &context, &outcome)
+                    gesture = .movingCaret(CaretDrag(from: finger, at: time))
                 } else {
                     gesture = continuedGesture
                 }
@@ -410,7 +395,7 @@ public struct TypingSession: Sendable {
             outcome.band = bandCatchingUp(with: context)
         case .cancelled:
             gesture = pathThatMayBecomeASwipe(continuedGesture).map(Gesture.offTheLetters)
-        case .released(.delete), .released(.pageSwitch), .liftedOffTheKeys, .emojiSearchQueryEdited, .anotherFingerPressed:
+        case .released(.delete), .released(.pageSwitch), .liftedOffTheKeys, .emojiSearchQueryEdited:
             break
         }
         return outcome
@@ -454,7 +439,7 @@ public struct TypingSession: Sendable {
             gesture = nil
             outcome.band = .suggest(SuggestionQuery(context))
         case .pressed, .slidOnto, .alternativeChosen, .suggestionChosen, .timerFired, .emojiChosen, .emojiSearchOpened,
-             .emojiPanelClosed, .emojiSearchQueryEdited, .anotherFingerPressed:
+             .emojiPanelClosed, .emojiSearchQueryEdited:
             break
         }
     }
@@ -476,7 +461,7 @@ public struct TypingSession: Sendable {
             outcome.band = .suggest(SuggestionQuery(context))
             return outcome
         }
-        apply(word.edits, to: &context, &outcome, leaving: .slide(word.aftermath))
+        apply(word.edits, to: &context, &outcome, leaving: word.aftermath)
         outcome.band = .show(.suggestions(word.alternatives))
         return outcome
     }
@@ -489,8 +474,7 @@ public struct TypingSession: Sendable {
     }
 
     private func standingAftermath(before context: DocumentContext) -> SwipeAftermath? {
-        guard case .slide(let aftermath) = editAftermath, aftermath.stands(before: context) else { return nil }
-        return aftermath
+        swipeAftermath.flatMap { $0.stands(before: context) ? $0 : nil }
     }
 
     private mutating func type(_ character: String, in context: inout DocumentContext, _ outcome: inout KeyOutcome) {
@@ -502,46 +486,18 @@ public struct TypingSession: Sendable {
         apply([.insert((needsSpace ? " " : "") + text)], to: &context, &outcome)
     }
 
-    /// Measured on iOS: a selection gives way to a caret at its start the moment the keys blank.
-    private mutating func startMovingCaret(
-        from finger: FingerPoint, at time: Double, in context: inout DocumentContext, _ outcome: inout KeyOutcome
-    ) {
-        gesture = .movingCaret(CaretDrag(from: finger, at: time), selecting: nil)
-        guard !context.selected.isEmpty else { return }
-        // A caret moved off marked text takes that text out of the field, so the text is typed back first.
-        let edits: [Edit] = holdsSelectionAsMarkedText(in: context)
-            ? [.insert(context.selected), .moveCaret(by: -context.selected.count)] : [.moveCaret(by: 0)]
-        apply(edits, to: &context, &outcome)
-    }
-
-    private func holdsSelectionAsMarkedText(in context: DocumentContext) -> Bool {
-        editAftermath == .markedSelection && !context.selected.isEmpty
-    }
-
-    /// While the finger moves the caret every key is blank: that finger's travel and its lift count, and another
-    /// finger coming down, after which the travel selects.
+    /// While the finger moves the caret every key is blank: only that finger's travel and its lift count.
     private mutating func moveCaret(
-        _ drag: CaretDrag, selecting selection: CaretSelection?, on event: KeyEvent, at time: Double,
-        in context: inout DocumentContext, _ outcome: inout KeyOutcome
+        _ drag: CaretDrag, on event: KeyEvent, at time: Double, in context: inout DocumentContext, _ outcome: inout KeyOutcome
     ) {
         switch event {
         case .dragged(let finger):
             var drag = drag
-            var selection = selection
             let characters = drag.charactersToMove(for: finger, at: time)
-            let growth = selection?.growth(forCaretMoveBy: characters, in: context)
-            gesture = .movingCaret(drag, selecting: selection)
-            if let growth {
-                if growth != 0 {
-                    apply([.extendSelection(by: growth)], to: &context, &outcome, leaving: .markedSelection)
-                }
-            } else if characters != 0 {
+            gesture = .movingCaret(drag)
+            if characters != 0 {
                 apply([.moveCaret(by: characters)], to: &context, &outcome)
             }
-        case .anotherFingerPressed:
-            guard selection == nil else { break }
-            gesture = .movingCaret(drag, selecting: CaretSelection())
-            adopt(context)
         case .released, .liftedOffTheKeys, .cancelled:
             if drag.returnsTheKeysAtOnce {
                 gesture = nil
@@ -557,12 +513,12 @@ public struct TypingSession: Sendable {
 
     /// Every edit goes through here: it ends what a slide left behind, unless `aftermath` says this edit is a slide's.
     private mutating func apply(
-        _ edits: [Edit], to context: inout DocumentContext, _ outcome: inout KeyOutcome, leaving aftermath: EditAftermath? = nil
+        _ edits: [Edit], to context: inout DocumentContext, _ outcome: inout KeyOutcome, leaving aftermath: SwipeAftermath? = nil
     ) {
         outcome.edits += edits
         context = context.applying(edits)
         awaitedSwipe = nil
-        editAftermath = aftermath
+        swipeAftermath = aftermath
         outcome.band = .suggest(SuggestionQuery(context))
         adopt(context)
     }

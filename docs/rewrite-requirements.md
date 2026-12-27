@@ -271,7 +271,8 @@ Differences from iOS, all following from the one call a keyboard extension has f
 - **No floating caret and no glow**: the field draws its ordinary caret.
 - **Past an end of the text** extra travel is dropped, and turning back moves the caret at once.
 - Fast strokes return the keys at once; iOS keeps them blank half a second.
-- No haptic is played when the mode starts.
+- A second finger is ignored while the caret is being moved (the next section says why). No haptic is played when
+  the mode starts.
 
 ## Selecting in caret mode (measured 2026-12-27)
 
@@ -316,39 +317,26 @@ instead (`secondFingerBeforeTheMode`). Nothing here was done with real fingers o
 
 Not measurable here: haptics, and anything a real finger does that a script does not.
 
-### What Hayatar does
+### Why Hayatar does not do it (owner, 2026-12-27)
 
-The rules are in the core (`TypingSession`, `CaretSelection`), pinned by `CaretSelectionTests`; `KeyboardView` reports
-the second finger. Same start, same growing only, same indifference to further fingers, same lift, same drop of a
-selection when the keys blank.
+A second finger is ignored while the caret is being moved. Selecting was built, recorded against the tables above and
+taken out again (commit `f547a92` has it):
 
-**A keyboard extension has no call that selects.** Hayatar holds the selection as marked text, all of it selected:
-the text beside the selection is deleted and put back as marked text one step wider (`FieldReader`). The field then
-shows a selection with its handles, typing replaces it and delete removes it. What probing a text view showed, and the
-code keeps to:
+- **A keyboard extension has no call that selects.** The one way to make a field show a selection is marked text, the
+  provisional text of an input method: the words are deleted and put back with `setMarkedText`, all of them selected.
+- **The field goes on taking those words for provisional.** When the selection is tapped away in the field, the next
+  key typed replaces them (`selectThenTapInTheTextThenType`: iOS keeps the text, the marked text was replaced). The
+  keyboard cannot prevent it: while text is marked the test view sent no `textDidChange` or `selectionDidChange`, and
+  the proxy went on reading the old selection, also after `unmarkText` and a caret step either way.
+- The field underlines marked text, and the words lose their formatting when put back (a red underlined word beside a
+  bold one came back bold): the proxy takes plain strings.
+- Other things probing showed: `adjustTextPosition` while text is marked takes the marked text out of the field;
+  `unmarkText` keeps the text and collapses the selection; calls made in one turn of the main thread reach the field
+  merged (a delete sent with `setMarkedText("")` was lost while the proxy's copy of the text said it happened), which
+  other keyboards have measured too and which Flutter hosts answer differently from UIKit ones.
 
-- `adjustTextPosition` while text is marked takes the marked text out of the field. Before the caret is moved off a
-  held selection the selection is typed back (`insertText`), and every caret move over a selection unmarks first.
-- `unmarkText` keeps the text and collapses the selection, so a selection cannot be handed over as an ordinary one.
-- After `setMarkedText("")` the field drops the next delete or caret step sent with it while the proxy's copy of the
-  text says it happened, and a marked character put in the selection's place and deleted stays in the field when
-  nothing follows. A step therefore deletes the selection itself (one `deleteBackward`), then the text beside it.
-- Deleting marked text leaves the spaces around it, where a field takes the space before a selected word; Hayatar
-  deletes that space itself.
-- The text put back is the keyboard's copy of the field's text, read when the second finger came down; while the
-  finger moves the field is not read, as in caret mode.
-
-Differences from iOS:
-
-- **The field's text is rewritten at every step.** An app sees edits where iOS only moves a selection, so an undo
-  history and a "typing" notice may be touched. In a text view with formatting the selected text loses its own:
-  probed with a red underlined word beside a bold one, both came back in the formatting at the place they were put
-  back (bold). The proxy takes plain strings only, so a keyboard cannot put formatting back.
-- **The selection ends where the text the field shows the keyboard ends** (often the paragraph); iOS ends at the line.
-- **No selecting by lines**: vertical travel does nothing, as in caret mode.
-- The selection steps by characters of 8 pt, as the caret does.
-- A selection later changed by its handles is still marked text underneath; typing replaces the marked part.
-- A finger on the suggestion bar does not start it; any place on the keys does.
+Input methods use marked text for what is being typed, where a replaced or stranded stretch costs a few letters; here
+it would hold text the user wrote before.
 
 ## Which key a tap goes to (measured 2026-12-23)
 

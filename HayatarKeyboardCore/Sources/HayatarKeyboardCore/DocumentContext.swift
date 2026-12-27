@@ -5,11 +5,6 @@ public enum Edit: Hashable, Sendable {
     case deleteBackward(Int)
     /// Characters towards the end of the text, negative towards its start, counted from the start of a selection.
     case moveCaret(by: Int)
-    /// Widens the selection, or starts one at the caret: by characters before it when negative, after it when
-    /// positive. A keyboard has no call that selects, so it holds such a selection as marked text.
-    case extendSelection(by: Int)
-    /// Removes a selection held as marked text, which a field takes out without the space it takes with a selected word.
-    case deleteMarkedSelection
 }
 
 public struct DocumentContext: Hashable, Sendable {
@@ -43,10 +38,6 @@ public struct DocumentContext: Hashable, Sendable {
                 }
             case .moveCaret(let characters):
                 result.moveCaret(by: characters)
-            case .extendSelection(let characters):
-                result.extendSelection(by: characters)
-            case .deleteMarkedSelection:
-                result.selected = ""
             }
         }
         return result
@@ -70,18 +61,6 @@ public struct DocumentContext: Hashable, Sendable {
         }
     }
 
-    private mutating func extendSelection(by characters: Int) {
-        if characters < 0 {
-            let taken = beforeCaret.suffix(-characters)
-            selected = String(taken) + selected
-            beforeCaret.removeLast(taken.count)
-        } else {
-            let taken = afterCaret.prefix(characters)
-            selected.append(contentsOf: taken)
-            afterCaret.removeFirst(taken.count)
-        }
-    }
-
     /// The same move as a text field counts it: in UTF-16 units from the end of a selection; characters outside the
     /// known text count as one unit each.
     public func utf16Offset(forCaretMoveBy characters: Int) -> Int {
@@ -90,21 +69,10 @@ public struct DocumentContext: Hashable, Sendable {
         return (characters < 0 ? -units : units) - selected.utf16.count
     }
 
-    /// Whether both are one selection at one place, as far as each shows the text around it: a field shows a
-    /// keyboard more or less of that text from one reading to the next.
-    func holdsTheSameSelection(as other: DocumentContext) -> Bool {
-        selected == other.selected
-            && (beforeCaret.hasSuffix(other.beforeCaret) || other.beforeCaret.hasSuffix(beforeCaret))
-            && (afterCaret.hasPrefix(other.afterCaret) || other.afterCaret.hasPrefix(afterCaret))
-    }
-
-    /// A text field that deletes a selected word between two spaces takes the space before it as well.
-    var isSelectionAWordBetweenSpaces: Bool {
-        !selected.isEmpty && !selected.contains(where: \.isWhitespace) && beforeCaret.last == " " && afterCaret.first == " "
-    }
-
+    /// A text field that deletes a selected word between two spaces takes one of the spaces with it.
     private mutating func removeSelectionAsTheFieldDoes() {
-        if isSelectionAWordBetweenSpaces {
+        let isWholeWord = !selected.contains(where: \.isWhitespace)
+        if isWholeWord, beforeCaret.last == " ", afterCaret.first == " " {
             beforeCaret.removeLast()
         }
         selected = ""

@@ -18,25 +18,6 @@ public enum CaretModeMetrics {
     }
 }
 
-/// What the caret's travel has selected since a second finger came down. Measured on iOS: the selection spans the
-/// furthest the caret has been either way from where it was then, and travel back over it takes nothing out.
-struct CaretSelection: Hashable, Sendable {
-    /// The caret's place and the ends of the selection, in characters from where selecting started.
-    private var position = 0
-    private var start = 0
-    private var end = 0
-
-    /// How far the selection grows for a caret step in `context`: negative at its start, positive at its end.
-    mutating func growth(forCaretMoveBy characters: Int, in context: DocumentContext) -> Int {
-        position = min(max(position + characters, start - context.beforeCaret.count), end + context.afterCaret.count)
-        defer {
-            start = min(start, position)
-            end = max(end, position)
-        }
-        return position < start ? position - start : max(0, position - end)
-    }
-}
-
 /// Turns the finger's travel while caret mode lasts into caret steps along the text.
 struct CaretDrag: Hashable, Sendable {
     private let start: FingerPoint

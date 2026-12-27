@@ -41,3 +41,4 @@ tapThenLeftPastTextStart	documentContext.endOfWord	1=0:{space+30,0} 1:{space+30,
 tapThenFastLeft	realWorld.selectionRecordingText	1=0:{space+30,0} 1:{space+30,0} 2:{space-10,0} 3:{space-10,0} 3.25:{space-70,0} 3.7:{space-70,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100}
 withWordSelected	documentContext.wordSelected	1=0:{space} 1:{space} 2:{space-16,0} 3:{space-16,0} 4:{space-50,0} 4.5:{space-50,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100}
 acrossEmoji	documentContext.afterEmoji	1=0:{space} 1:{space} 1.5:{space+0,0} 3:{space-30,0} 3.5:{space-30,0} | 2=0.9:{space+60,-100} 1.0:{space+60,-100}
+selectThenTapInTheTextThenType	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space-70,0} 4.3:{space-70,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100} | 1=6:{screen+300,297} 6.1:{screen+300,297} | 1=8:{space+60,-100} 8.1:{space+60,-100}
