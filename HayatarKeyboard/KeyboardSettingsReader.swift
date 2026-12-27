@@ -26,7 +26,8 @@ struct KeyboardPreferences: Equatable {
             commaAlternatives: defaults.commaCalloutCharacters.value.map(String.init),
             colonKey: defaults.displayColon.value ? defaults.colonReplacement.value : nil,
             colonAlternatives: defaults.colonCalloutCharacters.value.map(String.init),
-            showsHints: defaults.displayCalloutHints.value)
+            showsHints: defaults.displayCalloutHints.value,
+            showsEmojiKey: defaults.showEmojiKey.value)
         theme = Theme(storedValue: defaults.keyboardTheme.value).keyboardTheme
         typing = TypingConfiguration(isAutocapitalizationEnabled: defaults.enableAutocapitalization.value)
         playsHaptics = defaults.enableHapticFeedback.value

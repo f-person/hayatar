@@ -10,6 +10,11 @@ extension UIColor {
     }
 }
 
+extension UIColor {
+    /// iOS delivers no touches on fully transparent parts of a keyboard extension, such as the gaps between keys.
+    static let allButClear = UIColor(white: 1, alpha: 0.001)
+}
+
 extension KeyRectangle {
     var cgRect: CGRect { CGRect(x: x, y: y, width: width, height: height) }
 }
@@ -177,6 +182,7 @@ private extension KeySymbol {
         case .capsLock: return "capslock.fill"
         case .delete: return "delete.left"
         case .nextKeyboard: return "globe"
+        case .emoji: return "face.smiling"
         case .returnArrow: return "return"
         case .chevronForward: return "chevron.right"
         case .arrowForward: return "arrow.right"

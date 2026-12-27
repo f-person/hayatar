@@ -72,6 +72,7 @@ public class SharedDefaults {
     public lazy var keyboardTheme = Preference<String>(storage: storages, key: .keyboardTheme)
     public lazy var suggestionBarHeight = Preference<String>(storage: storages, key: .suggestionBarHeight)
     public lazy var keySize = Preference<String>(storage: storages, key: .keySize)
+    public lazy var showEmojiKey = Preference<Bool>(storage: storages, key: .showEmojiKey)
 
     public lazy var enableSync: Preference<Bool> = {
         var storage = storages

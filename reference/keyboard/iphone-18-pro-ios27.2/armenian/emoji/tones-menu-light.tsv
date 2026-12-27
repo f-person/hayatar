@@ -1,0 +1,16 @@
+part	what	x	y	width	height	colour	value	source
+tone menu, first hold, nothing chosen yet	menu bar (drawn: what differs from the screen without the menu)	20	610.67	287	57.33	#C7BFA9	colour: 4 pt inside its left edge; the bar is translucent	pixels
+tone menu, first hold, nothing chosen yet	stem joining the bar to the held key (drawn: its flat colour, top quarter to half)	147	668	35	50.67	#C7C0B4		pixels
+tone menu, first hold, nothing chosen yet	highlighted option: none							pixels
+tone menu, first hold, nothing chosen yet	options, left to right (drawn columns, left-right in points)						22-24.67 32-61 89.33-118 134-162 177.33-206 221-250 265-294	pixels
+tone menu, first hold, nothing chosen yet	divider after the plain option (drawn column)	73.33	610.67	0.33	57	#B3AE9F		pixels
+tone menu, after the third tone was chosen	menu bar (drawn: what differs from the screen without the menu)	20	610.67	287	57.33	#C7BFA9	colour: 4 pt inside its left edge; the bar is translucent	pixels
+tone menu, after the third tone was chosen	stem joining the bar to the held key (drawn: its flat colour, top quarter to half)	147	668	35	50.67	#C3BCB7		pixels
+tone menu, after the third tone was chosen	highlighted option (drawn)	171	619.67	38	38	#0088FF		pixels
+tone menu, after the third tone was chosen	options, left to right (drawn columns, left-right in points)						22-24.67 32-61 89.33-118 134-162 171-209 221-250 265-294	pixels
+tone menu, after the third tone was chosen	divider after the plain option (drawn column)	73.33	610.67	0.33	57	#B3AE9F		pixels
+tone menu, held in the search results	menu bar (drawn: what differs from the screen without the menu)	1.33	479	304	69	#D1D2D7	colour: 4 pt inside its left edge; the bar is translucent	pixels
+tone menu, held in the search results	stem joining the bar to the held key (drawn: its flat colour, top quarter to half)	8.67	548	41.67	38.33	#FEFEFE		pixels
+tone menu, held in the search results	highlighted option: none							pixels
+tone menu, held in the search results	options, left to right (drawn columns, left-right in points)						3.33-11.67 14.67-48.33	pixels
+tone menu, held in the search results	divider after the plain option (drawn column)	12.67	479	0.33	68.67	#FEFEFE		pixels

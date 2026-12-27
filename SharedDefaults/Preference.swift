@@ -46,6 +46,7 @@ public enum PreferenceKey: String, CaseIterable {
     case keyboardTheme
     case suggestionBarHeight
     case keySize
+    case showEmojiKey
 
     public var defaultValue: Any {
         switch self {
@@ -62,6 +63,8 @@ public enum PreferenceKey: String, CaseIterable {
         case .favorLikelyLetters:
             return false
         case .enableSwipeTyping:
+            return true
+        case .showEmojiKey:
             return true
         case .vyunKeyTypesU:
             return false

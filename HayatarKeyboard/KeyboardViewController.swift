@@ -18,6 +18,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     private let click = KeyClick()
     private var heightConstraint: NSLayoutConstraint?
     private var gestureTimer: Timer?
+    private lazy var emoji = EmojiPresenter(
+        loadingOn: startQueue,
+        send: { [weak self] event in self?.send(event, at: ProcessInfo.processInfo.systemUptime) },
+        contentChanged: { [weak self] in
+            self?.showKeys()
+            self?.reportDrawnKeys()
+        })
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -114,6 +121,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         gestureTimer?.invalidate()
         gestureTimer = nil
         keyboardView.endContact()
+        emoji.discardViews()
+    }
+
+    override func didReceiveMemoryWarning() {
+        super.didReceiveMemoryWarning()
+        emoji.discardWhatIsNotShown()
     }
 
     /// iOS holds back a touch that starts beside the screen's left or right edge until it knows the touch is not
@@ -235,7 +248,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         let screen = view.window?.screen ?? UIScreen.main
         let isLandscape = screen.bounds.width > screen.bounds.height
         var metrics = KeyMetrics.phone(isLandscape: isLandscape, keySize: preferences.keySize)
-        metrics = metrics.withBand(height: preferences.showsSuggestions ? preferences.suggestionBarHeight.points : Self.bandHeightWithoutSuggestions)
+        let emojiSearchQuery = session.emojiSearchQuery
+        let bandHeight = emojiSearchQuery != nil ? EmojiSearchBarView.Metrics.height
+            : preferences.showsSuggestions ? preferences.suggestionBarHeight.points : Self.bandHeightWithoutSuggestions
+        metrics = metrics.withBand(height: bandHeight)
         suggestionBar.frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: CGFloat(metrics.suggestionBandHeight))
         let request = LayoutRequest(
             width: Double(view.bounds.width),
@@ -247,11 +263,20 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
             showsNextKeyboardKey: needsInputModeSwitchKey)
         let isDark = traitCollection.userInterfaceStyle == .dark || textDocumentProxy.keyboardAppearance == .dark
         let palette = KeyboardPalette(theme: preferences.theme, appearance: isDark ? .dark : .light)
-        guard request != shownRequest || palette != shownPalette else { return }
+        let showsEmojiPanel = request.state.surface == .emojiPanel
+        suggestionBar.isHidden = !preferences.showsSuggestions || showsEmojiPanel || emojiSearchQuery != nil
+        keyboardView.isHidden = showsEmojiPanel
+        emoji.show(panelQuery: session.emojiPanelQuery, searchQuery: emojiSearchQuery, band: suggestionBar.frame, palette: palette, in: view)
+        guard request != shownRequest || palette != shownPalette else {
+            if showsEmojiPanel || emojiSearchQuery != nil { reportDrawnKeys() }
+            return
+        }
         shownRequest = request
         shownPalette = palette
         let layout = KeyboardLayout(request)
-        heightConstraint?.constant = CGFloat(layout.height)
+        // iOS's own panel is taller than its keys as well; lying down, the panel keeps to the keys' height.
+        let showsTallPanel = showsEmojiPanel && !isLandscape
+        heightConstraint?.constant = CGFloat(showsTallPanel ? max(layout.height, EmojiPanelView.Metrics.heightInPortrait) : layout.height)
         keyboardView.show(layout, palette: palette, cornerRadius: request.metrics.cornerRadius)
         suggestionBar.apply(palette)
         reportDrawnKeys()
@@ -281,8 +306,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     }
 
     private func reportDrawnKeys() {
+        #if targetEnvironment(simulator)
         guard let layout = keyboardView.layout else { return }
-        let suggestionBoxes = suggestionBar.shownSlotFrames.map { suggestionBar.convert($0, to: keyboardView) }
-        DrawnKeysReport.write(layout, suggestionBoxes: suggestionBoxes, in: keyboardView)
+        let suggestionBoxes: [DrawnKeysReport.NamedBox] = suggestionBar.isHidden ? [] : suggestionBar.shownSlotFrames.enumerated().map {
+            ("suggestion\($0.offset + 1)", suggestionBar.convert($0.element, to: view))
+        }
+        DrawnKeysReport.write(keyboardView.isHidden ? [] : layout.keys, suggestionBoxes + emoji.drawnBoxes(in: view), in: view)
+        #endif
     }
 }

@@ -630,3 +630,110 @@ draws it in the same place.
 - `tool/measure_language_mark.sh` writes `reference/keyboard/*/armenian/language-mark.tsv` from the input-state and
   backdrop captures: each capture's face, mark and box. The space bar it sits in comes from the same capture's key
   measurements. `LanguageMarkTests` and `KeyboardThemeTests` pin them.
+
+## Emoji (owner, 2026-12-26)
+
+An emoji key right before the space bar opens an emoji panel in place of the keys, with a search typed in Armenian on
+Hayatar's own keys. The key is the setting `showEmojiKey` («Emoji key next to the space bar» under Layout), on by
+default; switched off, the row is as before and the panel cannot be reached. A keyboard extension cannot open iOS's
+own emoji keyboard, so the panel and the search are Hayatar's.
+
+### Where the emoji and their words come from
+
+- The list, its categories, its order and each emoji's version: Unicode's `emoji-test.txt` (17.0). Names and
+  keywords in Armenian: CLDR's `annotations/hy.xml` and `annotationsDerived/hy.xml` (release 48). Both under the
+  Unicode License v3. `tool/fetch_emoji_sources.sh` downloads them to `misc/emoji/` (not tracked);
+  `tool/build_emoji_table.pl` turns them into `HayatarKeyboard/Emoji/emoji-hy.tsv` (1,914 emoji, 195 KB), which is
+  checked in.
+- iOS has no public call that lists emoji, and its own Armenian search words are in a private framework
+  (`CoreEmoji.framework/…/hy.lproj`, about 1,770 words on macOS 27.2). They are Apple's and are neither read nor
+  shipped; CLDR's words are fewer and worded differently, so the same query can find other emoji than on iOS.
+- English names are not shipped: Hayatar's keys cannot type Latin letters.
+- An emoji with skin tones is one cell; its tones are offered when it is held, and the tone chosen is written by the
+  next tap. Of the emoji with two people only the forms where both have one tone are offered.
+- The device's font decides what is shown: the newest Emoji version of which the font draws one emoji is found when
+  the table is read, and later versions are left out. One table serves every iOS version.
+
+### What iOS does (recorded 2026-12-26)
+
+iOS's emoji keyboard, opened from iOS Armenian, was recorded on its own simulator «iPhone 18 Pro Emoji» by
+`tool/capture_emoji_keyboard.sh` (enabling the emoji keyboard turns every globe key into an emoji key, so it stays
+off the other simulators). Tables: `reference/keyboard/iphone-18-pro-ios27.2/armenian/emoji/`. Frames are the
+screen tree's and exact; colours and drawn sizes are read off screenshots, to a third of a point.
+
+- The panel is taller than the letters (388 pt of keyboard frame against 306): a 53 pt band with the search field
+  (384 × 40 at 9, 10; corners of about 13 pt), a 30 pt section title, five rows of 32 pt keys every 46 × 38.67 pt
+  that scroll sideways and fill column by column, 14 pt more between sections, and a bar of nine section icons and
+  delete. Round faces are drawn 29.33 pt across. The key for the letters is under the keyboard, where iOS keeps the
+  globe. Every change between letters, panel and search is a cut, with no animation.
+- The emoji used lately are 30, newest first. The panel opens where it was left.
+- Search: the band grows to 97 pt (the field, then a strip of found emoji 41 pt tall, one every 53 pt, drawn 38 pt)
+  over the ordinary letters, whose return key becomes a blue Done. The query's last word has to begin a word of the
+  emoji and every word before it has to be one; capitals do not matter; a fragment from inside a word finds nothing.
+  A tap on a found emoji writes it and the search stays as it is. Done goes back to the letters and forgets the
+  query; the emoji key goes back to the panel, whose field keeps the query. Nothing typed shows the emoji used
+  lately; nothing found shows a notice. The field draws no caret.
+- iOS orders what it finds by the matched word in alphabetical order, then by weights of its own. Its words spell
+  «եւ» and the «և» its own key types finds nothing («արև» nothing, «արեւ» 12).
+- Holding an emoji with skin tones opens a bar of the plain form and five tones 44 pt apart, 16.67 pt above the key;
+  it stays when the finger lifts, a tap on a tone writes it, a tap elsewhere closes it, and the tone is remembered
+  for that emoji. Holding an emoji without tones writes nothing.
+- A held delete repeats after 0.45 s, every 0.1 s, and by words after 21 emoji.
+- iOS 27.2 has no Armenian for the panel's texts: titles, «Search Emoji» and «No Results» show in the system's
+  language.
+
+### What Hayatar does
+
+- Bottom row with the key: page switch 1.5 · comma 1 · emoji 1 · space the rest (3 of 10 in portrait) · colon 1 ·
+  return; in an email field the emoji key comes right before the space bar as well. The key acts when it is let go,
+  and only if the finger went down on it.
+- The panel has iOS's sizes and colours (`EmojiPanelView.Metrics`, the `emoji…` roles of `KeyboardPalette`, pinned
+  to the tables by `EmojiPanelColourTests`) and is 330 pt tall in portrait, so the keyboard grows as iOS's does; lying
+  down it keeps the keys' height and shows the rows that fit. Like the suggestions it lies on iOS's backdrop, so a
+  theme does not colour it.
+- Every section has its title over its first key, 2 pt right of it, as iOS has; the title of the section under the
+  panel's left edge stays at 16 pt until the section's end pushes it out, and a section's icon brings its first key
+  to 14 pt. A section narrower than its title (a few emoji used lately; iOS starts with thirty) is given the title's
+  width, so the next title stays clear of it.
+- A tap writes the emoji and the panel stays. The 30 written last are kept on the device by the keyboard alone, in
+  the order written; they are not synced and need no full access. The panel opens where it was left.
+- Search as iOS: the same band, the same matching rule, Done, the kept query, the emoji used lately while nothing
+  is typed. Every typing rule works on the query as on a field (delete and its repeat, caret mode on the space bar,
+  shift), except that the query starts without a capital and a slide over the letters writes no word. The field's
+  caps lock is kept across a search.
+- The skin tones as iOS: the bar stays, a tap or the lifting finger chooses, the tone is remembered.
+
+Differences from iOS, all intended or forced:
+
+- **The texts are Armenian** («Փնտրել», «Արդյունք չկա», the section titles in capitals). They are
+  Hayatar's own wording; iOS has none to match.
+- **«ԱԲԳ» leads the bar**, since an extension cannot draw under the keyboard; the nine sections share what is left,
+  32.9 pt each against iOS's 37. The icons are the nearest SF Symbols iOS 15 has, where iOS draws its own.
+- **What a query finds.** CLDR's words find more than iOS's (the same rule gives «սիր» 51 emoji against iOS's 13,
+  «դրոշ» 276 against 9: every flag has the word; `search-vs-cldr.tsv`) and three of iOS's results are missed. With
+  no weights to order by, a name comes before a keyword, a whole word before the start of one, and equals stay in
+  the panel's order; at most 100 are shown. «և» finds «եւ».
+- **Order inside a section** is Unicode's; iOS has its own, which was recorded only for what one screen shows.
+- **A found emoji is drawn 32 pt**, not 38: above 32 pt the font costs 2.8 times the memory (below).
+- **Delete repeats as Hayatar's delete key does** (0.5 s, then 0.1 s, words after 20), one rule for both.
+- Not built: the clear button in the search field, the tip iOS shows at the first hold, the growing of a pressed
+  emoji, iOS's snapping of a scroll to whole columns, the couples' two-tone forms, Smileys after the recent ones
+  in an empty search.
+
+### What it costs (measured on the simulator, debug build, 2026-12-26)
+
+- Nothing is read until the panel is first opened. Then, off the main thread: the table in 21 ms and the search's
+  index in 35 ms. A search runs at each key of the query: 0.25 ms on average, 0.8 ms for the slowest one-letter
+  query (`CostTests`).
+- Memory, by `tool/measure_emoji_memory.sh` (the extension's footprint): 14 MB with the keys alone, 30 MB with the
+  panel open, 36 MB after swiping through every emoji.
+- Getting there took three measured changes. A font keeps a decoded picture of every emoji it has drawn (about 47 KB
+  at 32 pt) for as long as it lives, and the system's emoji font lives as long as the keyboard: drawn with labels, a
+  look through every emoji left the extension at 121 MB, and neither closing the panel nor a memory warning gave it
+  back. So (1) emoji are drawn at 32 pt at most, where the font uses its 96-pixel pictures; above that it scales
+  down from 160-pixel ones at 2.8 times the memory; (2) the panel draws with a font of its own, read from the
+  system font's file, and replaces it every 150 emoji (`EmojiPainter`); (3) a closed panel is discarded, cells and
+  all, and built anew when opened.
+- Not measured: a phone. Whether a keyboard extension may read the font's file there decides whether (2) holds; if
+  it may not, the painter falls back to the system's font and memory grows with the emoji seen, as before. What
+  replacing the font costs in a scroll's smoothness was not measured either.

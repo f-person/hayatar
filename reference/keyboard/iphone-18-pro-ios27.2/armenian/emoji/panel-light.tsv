@@ -1,0 +1,88 @@
+part	what	x	y	width	height	colour	value	source
+panel	keyboard background (most frequent colour under the categories)					#E2E3E8		pixels
+panel	app background					#FFFFFF		pixels
+panel	keyboard top edge at the middle, value: y						485.23	pixels
+panel	keyboard top edge, every pixel (1/3 pt) from just above the edge down						#FFFFFF #FFFFFF #EBEBEC #DCDDDF #F2F3F8 #EEEFF5 #EAEBF1 #E5E6EB #E4E5EA #E4E5EA #E4E5EA #E4E5EA #E3E4EA #E3E4E9 #E3E4E9 #E3E4E9 #E3E4E9 #E3E4E9 #E3E4E9	pixels
+panel	keyboard right edge at y 650, the last 6 pixels						#D5AA77 #FF9100 #FFA304 #FCB213 #FABC16 #F9C316	pixels
+panel	keyboard left edge inset by point below its top (corner shape)						0:- 1:22.9 2:17.9 3:15.0 4:12.9 5:11.2 6:9.9 7:8.6 8:7.5 9:6.5 10:5.7 11:4.8 12:4.1 13:3.5 14:2.9 15:2.4 16:1.9 17:1.5 18:1.1 19:0.8 20:0.6 21:0.4 22:0.1 23:0.1 24:0.0 25:0.0 26:0.0 27:0.0 28:0.0 29:0.0 30:0.0 31:0.0 32:0.0 33:0.0 34:0.0 35:0.0 36:0.0 37:0.0 38:0.0 39:0.0 40:0.0 41:0.0 42:0.0 43:0.0 44:0.0 45:0.0 46:0.0 47:0.0 48:0.0 49:0.0 50:0.0 51:0.0 52:0.0 53:0.0 54:0.0 55:0.0 56:0.0 57:0.0 58:0.0 59:0.0 60:0.0 61:0.0 62:0.0 63:0.0 64:0.0 65:0.0 66:0.0 67:0.0 68:0.0 69:0.0 70:0.0 71:0.0 72:0.0 73:0.0 74:0.0 75:0.0 76:0.0 77:0.0 78:0.0 79:0.0	pixels
+panel	search field (frame)	9	496	384	40		Search Emoji	tree
+panel	search field (drawn box), value: corner radius of a circular fit	8.83	495.83	384	40	#EFF0F5	13.1	pixels
+panel	magnifier (frame)	22	506.3	30.3	19.3		Search	tree
+panel	magnifier (drawn)	29	508	16.33	16.33	#898A8F		pixels
+panel	placeholder «Search Emoji» (drawn, all glyphs)	55	509.67	95.33	16	#898A8F		pixels
+panel	placeholder «Search Emoji», first glyph (drawn), value: its height	55	510	7	12.67	#898A8F	12.67	pixels
+panel	section title (frame)	12	539	116	30		FREQUENTLY USED	tree
+panel	section title «FREQUENTLY USED» (drawn, visible part)	13	549.67	114	9.67	#A5A6A9		pixels
+panel	section title «FREQUENTLY USED», first letter (drawn), value: cap height	13	549.67	5.67	8.67	#A5A6A9	8.67	pixels
+panel	section title (frame)	302	539	115	30		SMILEYS & PEOPLE	tree
+panel	section title «SMILEYS & PEOPLE» (drawn, visible part)	302.67	549.67	99	9	#A5A6A9		pixels
+panel	section title «SMILEYS & PEOPLE», first letter (drawn), value: cap height	302.67	549.67	6.33	9	#A5A6A9	9.0	pixels
+panel	grid rows (key tops)						569 607.7 646 684.7 723	tree
+panel	grid columns on screen (key lefts)						10 56 102 148 194 240 300 346 392	tree
+panel	emoji key (frame of the first)	10	569	32	32		😂	tree
+panel	emoji 😂 (drawn) in key at 10,569, value: centre offset from the key centre	10.33	570	31.67	29.33		+0.16,-0.34	pixels
+panel	emoji 😀 (drawn) in key at 300,569, value: centre offset from the key centre	301.33	570	29.33	29.33		-0.00,-0.34	pixels
+panel	emoji ❤️ (drawn) in key at 10,607.7, value: centre offset from the key centre	10.67	608.67	30.67	30		+0.01,-0.03	pixels
+panel	emoji 😃 (drawn) in key at 300,607.7, value: centre offset from the key centre	301.33	608.67	29.33	29.33		-0.00,-0.37	pixels
+panel	emoji 😍 (drawn) in key at 10,646, value: centre offset from the key centre	11.33	647	29.33	29.33		-0.01,-0.34	pixels
+panel	emoji 😂 (drawn) in key at 346,646, value: centre offset from the key centre	346.33	647	31.67	29.33		+0.16,-0.34	pixels
+panel	category (frame)	14.3	768	38	19		Frequently Used category (selected)	tree
+panel	category (frame)	51.3	768	38	19		Smileys & People category	tree
+panel	category (frame)	88.3	768	37	19		Animals & Nature category	tree
+panel	category (frame)	124.3	768	38	19		Food & Drink category	tree
+panel	category (frame)	161.3	768	38	19		Activity category	tree
+panel	category (frame)	198.3	768	38	19		Travel & Places category	tree
+panel	category (frame)	235.3	768	38	19		Objects category	tree
+panel	category (frame)	272.3	768	38	19		Symbols category	tree
+panel	category (frame)	309.3	768	37	19		Flags category	tree
+panel	delete key (frame)	352.6	759	49.3	40		delete	tree
+panel	delete glyph (drawn)	366.67	770	21.67	18	#2B2B2C		pixels
+panel	delete key, colour 3 pt inside its frame corner					#E2E3E8		pixels
+panel	letters key under the keyboard (frame)	8.5	805.7	68.1	68.7		Next keyboard հայերեն	tree
+panel	letters key label «ԱԲԳ» (frame)	25.5	830.5	34.3	19.1		ԱԲԳ	tree
+panel	letters key label «ԱԲԳ» (drawn), value: height	26.67	834	33	12.67	#39393A	12.67	pixels
+categories	Smileys & People category icon, not selected (drawn)	59	771	16.33	16	#717174		pixels
+categories	Animals & Nature category icon, not selected (drawn)	97	771	16	16	#717174		pixels
+categories	Food & Drink category icon, not selected (drawn)	134.67	771	16.33	16	#717174		pixels
+categories	Activity category icon, not selected (drawn)	172.33	771	16.33	16	#717174		pixels
+categories	Travel & Places category icon, not selected (drawn)	210.33	771	16.33	16	#717174		pixels
+categories	Objects category icon, not selected (drawn)	250.33	771	11.67	16	#717174		pixels
+categories	Symbols category icon, not selected (drawn)	286.67	771	14.67	16	#717174		pixels
+categories	Flags category icon, not selected (drawn)	326	772	11.33	14.33	#717174		pixels
+categories	Smileys & People category selected backdrop (drawn)	52.33	764	29.67	30	#BDBFCA		pixels
+categories	Smileys & People category icon, selected (drawn)	59	771	16.33	16	#000000		pixels
+categories	after tapping Smileys & People category: section title «SMILEYS & PEOPLE»	16	539	115	30			tree
+categories	after tapping Smileys & People category: first key on screen	14	569	32	32		😀😃😄😁😆	tree
+categories	Animals & Nature category selected backdrop (drawn)	90	764	29.67	30	#BDBFCA		pixels
+categories	Animals & Nature category icon, selected (drawn)	97	771	16	16	#000000		pixels
+categories	after tapping Animals & Nature category: section title «ANIMALS & NATURE»	16	539	119.7	30			tree
+categories	after tapping Animals & Nature category: first key on screen	14	569	32	32		🐶🐱🐭🐹🐰	tree
+categories	Food & Drink category selected backdrop (drawn)	127.67	764	30	30	#BDBFCA		pixels
+categories	Food & Drink category icon, selected (drawn)	134.67	771	16.33	16	#000000		pixels
+categories	after tapping Food & Drink category: section title «FOOD & DRINK»	16	539	88	30			tree
+categories	after tapping Food & Drink category: first key on screen	14	569	32	32		🍏🍎🍐🍊🍋	tree
+categories	Activity category selected backdrop (drawn)	165.67	764	29.67	30	#BDBFCA		pixels
+categories	Activity category icon, selected (drawn)	172.33	771	16.33	16	#000000		pixels
+categories	after tapping Activity category: section title «ACTIVITY»	16	539	56.3	30			tree
+categories	after tapping Activity category: first key on screen	14	569	32	32		⚽️🏀🏈⚾️🥎	tree
+categories	Travel & Places category selected backdrop (drawn)	203.33	764	30	30	#BDBFCA		pixels
+categories	Travel & Places category icon, selected (drawn)	210.33	771	16.33	16	#000000		pixels
+categories	after tapping Travel & Places category: section title «TRAVEL & PLACES»	16	539	109	30			tree
+categories	after tapping Travel & Places category: first key on screen	14	569	32	32		🚗🚕🚙🚌🚎	tree
+categories	Objects category selected backdrop (drawn)	241.33	764	29.67	30	#BDBFCA		pixels
+categories	Objects category icon, selected (drawn)	250.33	771	11.67	16	#000000		pixels
+categories	after tapping Objects category: section title «OBJECTS»	16	539	56.3	30			tree
+categories	after tapping Objects category: first key on screen	14	569	32	32		⌚️📱📲💻⌨️	tree
+categories	Symbols category selected backdrop (drawn)	279	764	29.67	30	#BDBFCA		pixels
+categories	Symbols category icon, selected (drawn)	286.67	771	14.67	16	#000000		pixels
+categories	after tapping Symbols category: section title «SYMBOLS»	16	539	59.3	30			tree
+categories	after tapping Symbols category: first key on screen	14	569	32	32		🩷❤️🧡💛💚	tree
+categories	Flags category selected backdrop (drawn)	317	764	29.67	30	#BDBFCA		pixels
+categories	Flags category icon, selected (drawn)	326	772	11.33	14.33	#000000		pixels
+categories	after tapping Flags category: section title «FLAGS»	16	539	39.3	30			tree
+categories	after tapping Flags category: first key on screen	14	569	32	32		🏳️🏴🏴‍☠️🏁🚩	tree
+categories	Frequently Used category selected backdrop (drawn)	14.33	764	29.67	30	#BDBFCA		pixels
+categories	Frequently Used category icon, selected (drawn)	21.33	771	16	16	#000000		pixels
+categories	after tapping Frequently Used category: section title «FREQUENTLY USED»	12	539	116	30			tree
+categories	after tapping Frequently Used category: section title «SMILEYS & PEOPLE»	302	539	115	30			tree
+categories	after tapping Frequently Used category: first key on screen	10	569	32	32		😂❤️😍😒👌	tree

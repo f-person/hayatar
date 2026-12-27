@@ -1,0 +1,26 @@
+id	query	tests	count	results
+sir	սիր	prefix	13	🦚 🏩 💍 💎 💏 💑 💒 💙 💚 😻 🧡 🩺 🫀
+kat	կատ	prefix	13	👩‍🎤 👨‍🎤 🎭 ⏭️ 🔀 😹 😻 😸 🐱 😺 😼 🐈 🐈‍⬛
+drosh	դրոշ	prefix	9	🏁 🏴 🏳️ 🎋 🎌 📪 📫 📬 📭
+zhp	ժպ	prefix	8	🙂 😇 😻 😸 😺 😼 😄 😃
+k1	ք	one letter	57	🌆 🏙️ 🍰 🍪 🍩 🍫 🍬 🍨 🍧 🧁 🎐 🌬️ 🤏 📐 📏 🟫 🟨 🟩 🟥 🟦 🟪 🟧 🔲 🔳 ⏹️ 🍀 💎 🪨 🥌 🪢 🚒 💳 📇 🗂️ 🗺️ 🗾 🪅 🚅 👃 🥸 🧪 👩‍🔬 👨‍🔬 ⛏️ 😸 😺 😀 😴 🛌 🛏️ 🥷 📍 📌 🧷 🗳️ 💧 🤬
+s1	ս	one letter, broad	117	🍫 🔞 🛷 🎚️ 🪖 ⛑️ 🌳 🛴 🛒 👡 🩴 🪜 🪠 🎅 💈 🥶 💧 🌨️ 🏔️ 🧊 🏒 🍧 ⛸️ 😯 🪁 🎡 🪐 ⛰️ 🗻 🕷️ 🕸️ 🥻 😨 🏺 🪒 🎷 🤳 🍈 🏓 👊 ✊ 🤟 😻 💑 🏩 🏴 🔲 🐈‍⬛ 🥨 🕍 🚄 🚅 🦚 💍 💎 💏 💒 💙 💚 🧡 🩺 🫀 🔝 🔜 🔀 🔽 🔼 ⏫ ⏯️ ⏬ ⏩ ⏭️ 🧄 🥏 📀 💿 💾 💽 🛵 🪚 🍆 🏂 🎼 🧅 🦎 🆘 🤿 🦪 🍄 🤺 🤥 🦫 🎄 🤶 🥎 🍝 🥄 🩹 🥼 🏳️ 🔳 🥊 🥋 🥅 🏅 👕 👟 🧽 📥 📨 🎹 🛑 ⏹️ 🎙️ 🧻 🤢 🛹
+ka	կա	shorter prefix of կատու	89	🕋 🎞️ 📔 🍼 🥛 🧋 💧 🩸 🌌 🧈 🧹 🪄 🚟 🌷 🦑 🥬 ⏯️ 🌉 🚉 ✨ 🌟 🌩️ ⛈️ 👭 💚 🍏 🟢 🟩 📗 ⏹️ 🚏 🛶 🪢 🙈 🐒 🦍 🙉 🐵 🦧 💙 🔵 🔹 🔷 📘 🟦 🫐 🥶 🎛️ 🦽 👩‍🦽 🏗️ 🧱 👩‍🎤 👨‍🎤 🎭 ⏭️ 🔀 😹 😻 😸 🐱 😺 😼 🐈 🐈‍⬛ 🧵 🎤 🦢 🥋 🎣 🪝 🦂 🛗 🥧 🔴 🍎 🧧 🔻 🔺 🔽 🟥 🏮 🔼 🎠 🎏 🍟 🥔 🍛 🪓
+katu	կատու	whole word	8	😹 😻 😸 🐱 😺 😼 🐈 🐈‍⬛
+atu	ատու	middle of կատու	0	
+rosh	րոշ	middle of դրոշ	0	
+sirt	սիրտ	whole word of սիր	7	💙 💚 😻 🧡 💑 🩺 🫀
+katu-zhp	կատու ժպ	two words	4	😻 😸 😺 😼
+zhp-katu	ժպ կատու	two words, the other order	0	
+kanach-sirt	կանաչ սիրտ	two words, in the order of 💚's name	1	💚
+sirt-kanach	սիրտ կանաչ	two words, reversed	1	💚
+katu-none	կատու քք	two words, the second matching nothing	0	
+katu-capital	Կատու	capital first letter	8	😹 😻 😸 🐱 😺 😼 🐈 🐈‍⬛
+katu-capitals	ԿԱՏՈՒ	all capitals	8	😹 😻 😸 🐱 😺 😼 🐈 🐈‍⬛
+arev-ligature	արև	the ligature և	0	
+arev-letters	արեւ	ե and ւ in place of և	12	🌞 🌻 🌅 🌆 🌄 🌇 🌥️ 🌤️ 🌦️ ⛱️ 🦩 🕶️
+sev-ligature	սև	the ligature և	0	
+sev-letters	սեւ	ե and ւ in place of և	3	🏴 🔲 🐈‍⬛
+but	բութ	👍, after a tone was chosen for it in the panel	2	👍🏽 👎
+demq	դեմք	broad word	48	😀 🙂 😃 😄 🙈 🤤 🤭 😇 🤢 😴 🤬 😹 🥶 😻 😖 🤧 😷 🤠 😯 🌞 👻 😨 🤕 🤒 🦄 😧 🤥 👽 😸 🐸 😺 👾 🐼 🐻 🗿 🙉 🐭 😼 🤖 🐵 🐺 🐳 👼 🐲 🗣️ 🥸 ⛑️ 🌬️
+none	քքք	nothing matches	0	

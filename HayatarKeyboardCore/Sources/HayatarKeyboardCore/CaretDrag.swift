@@ -1,11 +1,3 @@
-public enum KeyboardSurface: Hashable, Sendable {
-    case keys
-    /// Every key blank: the finger moves the caret.
-    case caretTrackpad
-    /// A finger is drawing a word across the keys: no key looks pressed and none offers its held alternatives.
-    case swipe
-}
-
 /// Numbers measured on the iOS 27.2 keyboards, in points.
 public enum CaretModeMetrics {
     /// A finger further than this from where it went down when the hold delay passes types a space when it lifts.

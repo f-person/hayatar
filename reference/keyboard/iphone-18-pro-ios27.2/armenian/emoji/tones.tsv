@@ -1,0 +1,16 @@
+name	step	field_text	thumbs_up_key_label	shown
+01	emoji		👍	panel
+02-rest	w 1		👍	panel
+03-held	burst:👍:1.5			menu
+04-menu	w 1			menu
+05-tone-3	tone:3	👍🏽	👍🏽	panel
+06-after-tone	w 1	👍🏽	👍🏽	panel
+07-held-again	burst:👍🏽:1.5	👍🏽	👍🏽	panel
+08-menu-again	w 1	👍🏽	👍🏽	panel
+09-outside	t 316 739	👍🏽	👍🏽	panel
+10-after-outside	w 1	👍🏽	👍🏽	panel
+11-plain-held	burst:😀:1.5	👍🏽	👍🏽	panel
+12-after-plain	w 1	👍🏽	👍🏽	panel
+01-relaunched-letters	w 0.5			letters
+02	emoji		👍🏽 👍	panel
+03-relaunched	w 1		👍🏽 👍	panel

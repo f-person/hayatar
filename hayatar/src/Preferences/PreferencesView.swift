@@ -112,6 +112,9 @@ private struct PreferencesForm: View {
                     Toggle(isOn: defaults.displayCalloutHints.binding()) {
                         Text("Display callout hints")
                     }
+                    Toggle(isOn: defaults.showEmojiKey.binding()) {
+                        Text("Emoji key next to the space bar")
+                    }
                     LabelledTextField(title: "\",\" replacement (e.g. with \"և\")", text: defaults.commaReplacement.binding())
                     LabelledTextField(title: "\"։\" replacement (e.g. with \"՞\")", text: defaults.colonReplacement.binding())
                     LabelledTextField(title: "Callout characters for \",\"", text: defaults.commaCalloutCharacters.binding())

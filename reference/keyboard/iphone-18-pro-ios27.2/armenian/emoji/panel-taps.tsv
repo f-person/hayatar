@@ -1,0 +1,37 @@
+name	step	seconds_after_step_began	field_text_after
+			Nice 👍🏽
+04-tap-1	tap:😀	0.237	Nice 👍🏽😀
+05-tap-2	tap:😃	0.147	Nice 👍🏽😃
+06-tap-3	tap:😄	0.139	Nice 👍🏽😄
+08-delete-tap	tap:delete	0.063	Nice 
+10-hold-delete-1	hold:delete:1	0.097	Nice 
+10-hold-delete-1	hold:delete:1	0.546	Nice 
+10-hold-delete-1	hold:delete:1	0.680	Nice 
+10-hold-delete-1	hold:delete:1	0.779	Nice 
+10-hold-delete-1	hold:delete:1	0.880	Nice 
+10-hold-delete-1	hold:delete:1	0.979	Nice 
+12-hold-delete-3	hold:delete:3	0.138	Nice 
+12-hold-delete-3	hold:delete:3	0.594	Nice 
+12-hold-delete-3	hold:delete:3	0.704	Nice 
+12-hold-delete-3	hold:delete:3	0.805	Nice 
+12-hold-delete-3	hold:delete:3	0.905	Nice 
+12-hold-delete-3	hold:delete:3	1.005	Nice 
+12-hold-delete-3	hold:delete:3	1.105	Nice 
+12-hold-delete-3	hold:delete:3	1.209	Nice 
+12-hold-delete-3	hold:delete:3	1.305	Nice 
+12-hold-delete-3	hold:delete:3	1.404	Nice 
+12-hold-delete-3	hold:delete:3	1.504	Nice 
+12-hold-delete-3	hold:delete:3	1.606	Nice 
+12-hold-delete-3	hold:delete:3	1.704	Nice 
+12-hold-delete-3	hold:delete:3	1.806	Nice 
+12-hold-delete-3	hold:delete:3	1.904	Nice 
+12-hold-delete-3	hold:delete:3	2.005	Nice 
+12-hold-delete-3	hold:delete:3	2.103	Nice 
+12-hold-delete-3	hold:delete:3	2.206	Nice 
+12-hold-delete-3	hold:delete:3	2.305	Nice 
+12-hold-delete-3	hold:delete:3	2.405	Nice 
+12-hold-delete-3	hold:delete:3	2.507	Nice 
+12-hold-delete-3	hold:delete:3	2.608	Nice
+12-hold-delete-3	hold:delete:3	2.616	Nice
+12-hold-delete-3	hold:delete:3	2.977	Nice
+12-hold-delete-3	hold:delete:3	2.985	Nice

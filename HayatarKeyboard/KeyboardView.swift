@@ -90,8 +90,7 @@ final class KeyboardView: UIView {
     }
 
     private func paintBackground() {
-        // iOS delivers no touches on fully transparent parts of a keyboard extension, such as the gaps between keys.
-        backgroundColor = UIColor(white: 1, alpha: 0.001)
+        backgroundColor = .allButClear
     }
 
     func forgetPictures() {

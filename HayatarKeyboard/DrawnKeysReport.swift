@@ -5,21 +5,23 @@ import UIKit
 /// Keeps a file of the keys on screen for the test script on the Mac, which taps keys by name
 /// and cannot see inside a keyboard extension. One row per key: name, label, x, y, width, height.
 enum DrawnKeysReport {
-    /// Suggestions are reported as keys named suggestion1 to suggestion3, left to right; their boxes are in `view`.
-    static func write(_ layout: KeyboardLayout, suggestionBoxes: [CGRect], in view: UIView) {
+    /// What can be tapped beside the keys, such as a suggestion or an emoji, with its box in the view the report is written for.
+    typealias NamedBox = (name: String, box: CGRect)
+
+    static func write(_ keys: [PlacedKey], _ namedBoxes: [NamedBox], in view: UIView) {
         #if targetEnvironment(simulator)
         guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedDefaults.appGroupID) else { return }
-        var rows = layout.keys.map { key -> String in
+        var rows = keys.map { key -> String in
             let frame = view.convert(key.drawn.cgRect, to: nil)
             let label: String
             if case .text(let text) = key.face { label = text } else { label = "" }
             return [key.reportName, label, "\(frame.minX)", "\(frame.minY)", "\(frame.width)", "\(frame.height)"]
                 .joined(separator: "\t")
         }
-        for (index, box) in suggestionBoxes.enumerated() {
+        for (name, box) in namedBoxes {
             // The script takes the tallest box it is given for a drawn key, so these stay shorter than one.
             let frame = view.convert(box.insetBy(dx: 0, dy: max(0, (box.height - 24) / 2)), to: nil)
-            rows.append(["suggestion\(index + 1)", "", "\(frame.minX)", "\(frame.minY)", "\(frame.width)", "\(frame.height)"].joined(separator: "\t"))
+            rows.append([name, "", "\(frame.minX)", "\(frame.minY)", "\(frame.width)", "\(frame.height)"].joined(separator: "\t"))
         }
         let table = rows.joined(separator: "\n") + "\n"
         try? table.write(to: container.appendingPathComponent("drawn-keys.tsv"), atomically: true, encoding: .utf8)
@@ -38,6 +40,7 @@ private extension PlacedKey {
         case .space: return "space"
         case .returnKey: return "return"
         case .nextKeyboard: return "globe"
+        case .emojiPanel: return "emoji"
         case .pageSwitch(let page): return page == .symbols || (page == .numbers && id.page == .symbols) ? "shift" : "more"
         }
     }

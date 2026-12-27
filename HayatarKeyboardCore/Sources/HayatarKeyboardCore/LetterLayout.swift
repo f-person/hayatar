@@ -102,12 +102,14 @@ public struct KeyboardSettings: Hashable, Sendable {
     public var colonKey: String?
     public var colonAlternatives: [String]
     public var showsHints: Bool
+    public var showsEmojiKey: Bool
 
     public init(
         letterLayout: LetterLayout, vyunKey: VyunKey, commaKey: String, commaAlternatives: [String],
-        colonKey: String?, colonAlternatives: [String], showsHints: Bool
+        colonKey: String?, colonAlternatives: [String], showsHints: Bool, showsEmojiKey: Bool
     ) {
         self.showsHints = showsHints
+        self.showsEmojiKey = showsEmojiKey
         self.letterLayout = letterLayout
         self.vyunKey = vyunKey
         self.commaKey = commaKey

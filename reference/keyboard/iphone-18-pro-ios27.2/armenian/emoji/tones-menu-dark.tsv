@@ -1,0 +1,6 @@
+part	what	x	y	width	height	colour	value	source
+tone menu, first hold, nothing chosen yet	menu bar (drawn: what differs from the screen without the menu)	20	495	287	57.33	#4A4A4A	colour: 4 pt inside its left edge; the bar is translucent	pixels
+tone menu, first hold, nothing chosen yet	stem joining the bar to the held key (drawn: its flat colour, top quarter to half)	147	552.33	35	50.67	#4E4844		pixels
+tone menu, first hold, nothing chosen yet	highlighted option (drawn)	171	504	38	38	#0091FF		pixels
+tone menu, first hold, nothing chosen yet	options, left to right (drawn columns, left-right in points)						32-61 89-118 133-162 171-209 221-250 268-294	pixels
+tone menu, first hold, nothing chosen yet	divider after the plain option (drawn column)	73.33	495	0.33	57	#5F5F5F		pixels

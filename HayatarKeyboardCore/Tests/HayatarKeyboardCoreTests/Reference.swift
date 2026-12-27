@@ -203,7 +203,7 @@ enum Fixture {
     ) -> KeyboardSettings {
         KeyboardSettings(
             letterLayout: letterLayout, vyunKey: vyunKey, commaKey: ",", commaAlternatives: ",«»—՟()՚".map(String.init),
-            colonKey: colonKey, colonAlternatives: "։,՞֊՛՝՜".map(String.init), showsHints: true)
+            colonKey: colonKey, colonAlternatives: "։,՞֊՛՝՜".map(String.init), showsHints: true, showsEmojiKey: false)
     }
 
     static func state(page: KeyboardPage = .letters, shift: ShiftState = .off) -> KeyboardState {

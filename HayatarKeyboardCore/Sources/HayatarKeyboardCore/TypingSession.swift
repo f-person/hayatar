@@ -15,6 +15,12 @@ public enum KeyEvent: Hashable, Sendable {
     case dragged(to: FingerPoint)
     /// The time asked for by the last outcome's `timerAfter` has passed with no other event.
     case timerFired
+    /// An emoji was tapped in the panel or among the search's results: it is written into the field's text.
+    case emojiChosen(String)
+    /// The panel's search field was tapped: the keys return and type the search's query.
+    case emojiSearchOpened
+    /// The panel's key for the letters was tapped.
+    case emojiPanelClosed
 }
 
 public enum KeyFeedback: Hashable, Sendable {
@@ -84,7 +90,18 @@ public struct TypingSession: Sendable {
         /// The finger lifted without having moved; the keys stay blank a moment longer.
         case caretModeStaying
         case deleteRepeating(count: Int)
+        case emojiKeyDown
     }
+
+    private enum EmojiUse: Hashable {
+        /// `query` is what the search was left with when the panel was last reached from it.
+        case panel(query: DocumentContext)
+        /// The keys type the search's query, which `knownContext` then holds; `document` is the field's text meanwhile
+        /// and `documentShift` the shift it had.
+        case search(document: DocumentContext, documentShift: ShiftState)
+    }
+
+    private var emojiUse: EmojiUse?
 
     private var gesture: Gesture?
     private var swipeRequests = SwipeRequestCounter()
@@ -104,12 +121,34 @@ public struct TypingSession: Sendable {
     }
 
     public var state: KeyboardState {
-        KeyboardState(
-            page: page, shift: shift, keyboardKind: field.keyboardKind, returnKey: field.returnKey,
-            isReturnEnabled: !(field.enablesReturnKeyAutomatically && knownContext.isEmpty), surface: surface)
+        let typedField = typedField
+        return KeyboardState(
+            page: page, shift: shift, keyboardKind: typedField.keyboardKind, returnKey: typedField.returnKey,
+            isReturnEnabled: !(typedField.enablesReturnKeyAutomatically && knownContext.isEmpty), surface: surface)
     }
 
+    /// The query of the emoji search while the keys type it, with its caret.
+    public var emojiSearchQuery: DocumentContext? {
+        if case .search = emojiUse { return knownContext }
+        return nil
+    }
+
+    /// While the panel shows: the query its search field holds, which a tap on the field goes on with.
+    public var emojiPanelQuery: DocumentContext? {
+        if case .panel(let query) = emojiUse { return query }
+        return nil
+    }
+
+    /// The field the keys type into: the document's, or the emoji search's own.
+    private var typedField: FieldTraits {
+        if case .search = emojiUse { return Self.emojiSearchField }
+        return field
+    }
+
+    private static let emojiSearchField = FieldTraits(autocapitalization: .none, returnKey: .done)
+
     private var surface: KeyboardSurface {
+        if case .panel = emojiUse { return .emojiPanel }
         switch gesture {
         case .movingCaret, .caretModeStaying: return .caretTrackpad
         case .swiping: return .swipe
@@ -128,6 +167,10 @@ public struct TypingSession: Sendable {
     /// For a change the keyboard did not make: the caret moved, the app replaced the text.
     @discardableResult
     public mutating func contextChanged(_ context: DocumentContext) -> BandUpdate? {
+        if case .search(_, let documentShift) = emojiUse {
+            emojiUse = .search(document: context, documentShift: documentShift)
+            return nil
+        }
         guard context != knownContext else { return nil }
         awaitedSwipe = nil
         adopt(context)
@@ -142,7 +185,36 @@ public struct TypingSession: Sendable {
         standingAftermath(before: context) == nil ? .suggest(SuggestionQuery(context)) : nil
     }
 
+    /// `context` is the field's text. While the keys type the emoji search it is used only for a chosen emoji.
     public mutating func handle(_ event: KeyEvent, at time: Double, context: DocumentContext) -> KeyOutcome {
+        guard case .search(let document, let documentShift) = emojiUse else { return handleTyping(event, at: time, context: context) }
+        var outcome = KeyOutcome()
+        switch event {
+        case .emojiChosen(let emoji):
+            outcome.edits = [.insert(emoji)]
+            outcome.feedback = .input
+            emojiUse = .search(document: context.applying(outcome.edits), documentShift: documentShift)
+        case .released(.returnKey), .emojiPanelClosed:
+            endEmojiSearch(leaving: nil)
+            outcome.band = bandCatchingUp(with: document)
+        default:
+            outcome = handleTyping(event, at: time, context: knownContext)
+            outcome.edits = []
+            outcome.band = nil
+        }
+        return outcome
+    }
+
+    private mutating func endEmojiSearch(leaving use: EmojiUse?) {
+        guard case .search(let document, let documentShift) = emojiUse else { return }
+        emojiUse = use
+        gesture = nil
+        page = .letters
+        shift = documentShift
+        adopt(document)
+    }
+
+    private mutating func handleTyping(_ event: KeyEvent, at time: Double, context: DocumentContext) -> KeyOutcome {
         let surfaceBefore = surface
         var outcome = respond(to: event, at: time, context: context)
         // While the finger moves the caret no word is looked up; the band catches up when the keys return.
@@ -181,7 +253,8 @@ public struct TypingSession: Sendable {
 
         switch event {
         case .pressed(.character(let character), let finger):
-            let canSwipe = configuration.isSwipeTypingEnabled && SwipeKey.letter(spelledBy: character, on: page) != nil
+            let canSwipe = configuration.isSwipeTypingEnabled && emojiSearchQuery == nil
+                && SwipeKey.letter(spelledBy: character, on: page) != nil
             gesture = .characterDown(character, path: canSwipe ? SwipePath(from: finger, at: time) : nil)
             outcome.feedback = .input
         case .slidOnto(let role):
@@ -294,6 +367,27 @@ public struct TypingSession: Sendable {
             leaveSecondaryPage()
         case .released(.nextKeyboard):
             outcome.switchesToNextKeyboard = true
+        case .pressed(.emojiPanel, _):
+            gesture = .emojiKeyDown
+            outcome.feedback = .modifier
+        case .released(.emojiPanel):
+            guard continuedGesture == .emojiKeyDown else { break }
+            let query = emojiSearchQuery ?? DocumentContext()
+            endEmojiSearch(leaving: nil)
+            emojiUse = .panel(query: query)
+            page = .letters
+        case .emojiChosen(let emoji):
+            apply([.insert(emoji)], to: &context, &outcome)
+            outcome.feedback = .input
+        case .emojiSearchOpened:
+            guard case .panel(let query) = emojiUse else { break }
+            emojiUse = .search(document: context, documentShift: shift)
+            awaitedSwipe = nil
+            shift = .off
+            adopt(query)
+        case .emojiPanelClosed:
+            emojiUse = nil
+            outcome.band = bandCatchingUp(with: context)
         case .cancelled:
             gesture = pathThatMayBecomeASwipe(continuedGesture).map(Gesture.offTheLetters)
         case .released(.delete), .released(.pageSwitch), .liftedOffTheKeys:
@@ -339,7 +433,8 @@ public struct TypingSession: Sendable {
         case .cancelled:
             gesture = nil
             outcome.band = .suggest(SuggestionQuery(context))
-        case .pressed, .slidOnto, .alternativeChosen, .suggestionChosen, .timerFired:
+        case .pressed, .slidOnto, .alternativeChosen, .suggestionChosen, .timerFired, .emojiChosen, .emojiSearchOpened,
+             .emojiPanelClosed:
             break
         }
     }
@@ -356,7 +451,7 @@ public struct TypingSession: Sendable {
             return outcome
         }
         awaitedSwipe = nil
-        let capitals = SwipeCapitals(shift: shiftForASwipedWord(after: context.beforeCaret), field: field)
+        let capitals = SwipeCapitals(shift: shiftForASwipedWord(after: context.beforeCaret), field: typedField)
         guard awaited.context == context, let word = SwipedWord(spelling: answer.words, in: context, capitals: capitals) else {
             outcome.band = .suggest(SuggestionQuery(context))
             return outcome
@@ -369,7 +464,7 @@ public struct TypingSession: Sendable {
     /// Measured on iOS: a slide right after a sentence's end starts the next one with a capital, though the space is
     /// still to come; a field that capitalises words does not get one this way.
     private func shiftForASwipedWord(after beforeCaret: String) -> ShiftState {
-        guard shift == .off, field.autocapitalization == .sentences, SwipeSpacing.needsSpace(after: beforeCaret) else { return shift }
+        guard shift == .off, typedField.autocapitalization == .sentences, SwipeSpacing.needsSpace(after: beforeCaret) else { return shift }
         return automaticShift(for: DocumentContext(beforeCaret: beforeCaret + " "))
     }
 
@@ -405,7 +500,8 @@ public struct TypingSession: Sendable {
                 gesture = .caretModeStaying
                 outcome.timerAfter = TypingTiming.caretModeStayAfterStillLift
             }
-        case .pressed, .slidOnto, .alternativeChosen, .suggestionChosen, .timerFired:
+        case .pressed, .slidOnto, .alternativeChosen, .suggestionChosen, .timerFired, .emojiChosen, .emojiSearchOpened,
+             .emojiPanelClosed:
             break
         }
     }
@@ -431,11 +527,11 @@ public struct TypingSession: Sendable {
 
     private func automaticShift(for context: DocumentContext) -> ShiftState {
         guard configuration.isAutocapitalizationEnabled else { return .off }
-        return field.autocapitalization.wantsCapital(after: context.beforeCaret) ? .once : .off
+        return typedField.autocapitalization.wantsCapital(after: context.beforeCaret) ? .once : .off
     }
 
     private mutating func leaveSecondaryPage() {
-        if field.keyboardKind != .numbersAndPunctuation {
+        if typedField.keyboardKind != .numbersAndPunctuation {
             page = .letters
         }
     }

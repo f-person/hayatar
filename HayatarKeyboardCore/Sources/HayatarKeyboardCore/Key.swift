@@ -46,6 +46,7 @@ public enum KeyRole: Hashable, Sendable {
     case returnKey
     case pageSwitch(KeyboardPage)
     case nextKeyboard
+    case emojiPanel
 }
 
 public enum KeySymbol: Hashable, Sendable {
@@ -54,6 +55,7 @@ public enum KeySymbol: Hashable, Sendable {
     case capsLock
     case delete
     case nextKeyboard
+    case emoji
     case returnArrow
     case chevronForward
     case arrowForward

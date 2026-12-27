@@ -44,6 +44,16 @@ public enum ReturnKeyKind: String, CaseIterable, Sendable {
     }
 }
 
+public enum KeyboardSurface: Hashable, Sendable {
+    case keys
+    /// Every key blank: the finger moves the caret.
+    case caretTrackpad
+    /// A finger is drawing a word across the keys: no key looks pressed and none offers its held alternatives.
+    case swipe
+    /// The emoji panel covers the keys.
+    case emojiPanel
+}
+
 /// What the keyboard shows that follows from typing and the field; the typing session owns it.
 public struct KeyboardState: Hashable, Sendable {
     public var page: KeyboardPage

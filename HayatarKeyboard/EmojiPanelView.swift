@@ -1,0 +1,572 @@
+import CoreText
+import HayatarKeyboardCore
+import UIKit
+
+/// The emoji in place of the keys: a search field, the emoji by section in rows that scroll sideways, and a bar
+/// with the key for the letters, the sections and delete.
+final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
+    var onChoose: ((EmojiPanelItem) -> Void)?
+    /// What its search field, its key for the letters and its delete key do, as the typing session takes them.
+    var onEvent: ((KeyEvent) -> Void)?
+
+    private var sections: [EmojiPanelSection.Content] = []
+    /// Where each section's emoji begin and end in the grid's content; nil for a section without emoji.
+    private var sectionSpans: [ClosedRange<CGFloat>?] = []
+    private var shownSectionIndex: Int?
+    private var palette = KeyboardPalette(theme: .standard, appearance: .light)
+
+    private let searchField = EmojiSearchFieldView()
+    private let titles = UIView()
+    private var titleLabels: [UILabel] = []
+    private let gridLayout = UICollectionViewFlowLayout()
+    private lazy var grid = UICollectionView(frame: .zero, collectionViewLayout: gridLayout)
+    private let lettersButton = UIButton(type: .system)
+    private let deleteButton = UIButton(type: .system)
+    private var sectionButtons: [UIButton] = []
+    private let shownSectionDisk = UIView()
+    private var skinToneMenu: EmojiSkinToneMenu?
+    private lazy var painter = EmojiPainter(pointSize: Metrics.emojiPointSize, scale: traitCollection.displayScale)
+
+    /// Points measured on iOS 27.2's emoji keyboard (reference/keyboard/…/armenian/emoji/panel-light.tsv). iOS has
+    /// its key for the letters under the keyboard, where an extension cannot draw; here it leads the bar.
+    enum Metrics {
+        /// From the top of the search field's band to the bottom of the bar, with iOS's five rows.
+        static let heightInPortrait = 330.0
+        static let searchBandHeight: CGFloat = 53
+        static let titleHeight: CGFloat = 30
+        /// A title begins this far right of its section's first key, and stays this far from the panel's edge
+        /// while its section is under it.
+        static let titleRightOfFirstKey: CGFloat = 2
+        static let leastTitleLeft: CGFloat = 16
+        static let roomBetweenTitles: CGFloat = 8
+        /// Where a section's first key comes to rest when its icon is tapped.
+        static let firstKeyLeftOfATappedSection: CGFloat = 14
+        static let cell = CGSize(width: 46, height: 38.67)
+        static let keySide: CGFloat = 32
+        static let firstKeyLeft: CGFloat = 10
+        static let keyInsetInCell = (cell.width - keySide) / 2
+        static let roomBetweenSections: CGFloat = 14
+        static let barHeight: CGFloat = 57
+        static let barKeysMiddle: CGFloat = 19
+        static let deleteKeyWidth: CGFloat = 49.3
+        static let lettersKeyWidth: CGFloat = 56
+        static let shownSectionDiskSide: CGFloat = 30
+        /// Draws a round face 29.33 pt across, as iOS's are.
+        static let emojiPointSize: CGFloat = 29.33
+    }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .allButClear
+
+        searchField.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openSearch)))
+        addSubview(searchField)
+
+        titles.clipsToBounds = true
+        titles.isUserInteractionEnabled = false
+        addSubview(titles)
+        for section in EmojiPanelSection.all {
+            let label = UILabel()
+            label.font = .systemFont(ofSize: 12.5, weight: .semibold)
+            label.text = section.title
+            label.sizeToFit()
+            titleLabels.append(label)
+            titles.addSubview(label)
+        }
+
+        gridLayout.scrollDirection = .horizontal
+        gridLayout.minimumLineSpacing = 0
+        gridLayout.minimumInteritemSpacing = 0
+        gridLayout.itemSize = Metrics.cell
+        grid.backgroundColor = .clear
+        grid.showsHorizontalScrollIndicator = false
+        grid.contentInset = UIEdgeInsets(top: 0, left: Metrics.firstKeyLeft - Metrics.keyInsetInCell, bottom: 0, right: 0)
+        grid.dataSource = self
+        grid.delegate = self
+        grid.register(EmojiCell.self, forCellWithReuseIdentifier: EmojiCell.reuseIdentifier)
+        let hold = UILongPressGestureRecognizer(target: self, action: #selector(held))
+        hold.minimumPressDuration = TypingTiming.heldAlternativesDelay
+        grid.addGestureRecognizer(hold)
+        addSubview(grid)
+
+        shownSectionDisk.layer.cornerRadius = Metrics.shownSectionDiskSide / 2
+        shownSectionDisk.isUserInteractionEnabled = false
+        addSubview(shownSectionDisk)
+        lettersButton.setTitle("ԱԲԳ", for: .normal)
+        lettersButton.titleLabel?.font = .systemFont(ofSize: 16)
+        lettersButton.addTarget(self, action: #selector(close), for: .touchUpInside)
+        addSubview(lettersButton)
+        let symbolSize = UIImage.SymbolConfiguration(pointSize: 15, weight: .regular)
+        for (index, section) in EmojiPanelSection.all.enumerated() {
+            let button = UIButton(type: .system)
+            button.setImage(UIImage(systemName: section.symbolName, withConfiguration: symbolSize), for: .normal)
+            button.accessibilityLabel = section.title
+            button.tag = index
+            button.addTarget(self, action: #selector(sectionTapped), for: .touchUpInside)
+            sectionButtons.append(button)
+            addSubview(button)
+        }
+        deleteButton.setImage(UIImage(systemName: "delete.left", withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .regular)), for: .normal)
+        deleteButton.addTarget(self, action: #selector(deleteDown), for: .touchDown)
+        deleteButton.addTarget(self, action: #selector(deleteUp), for: [.touchUpInside, .touchUpOutside, .touchCancel])
+        addSubview(deleteButton)
+        apply(palette)
+    }
+
+    required init?(coder: NSCoder) { fatalError("built in code") }
+
+    /// `scrollOffset` is where an earlier panel was left, as `scrollOffset` gave it; nil starts at the first emoji.
+    func show(_ newSections: [EmojiPanelSection.Content], scrollOffset: CGFloat?) {
+        sections = newSections
+        shownSectionIndex = nil
+        grid.reloadData()
+        setNeedsLayout()
+        layoutIfNeeded()
+        if let scrollOffset {
+            grid.contentOffset.x = min(scrollOffset, furthestScrollOffset)
+            followScroll()
+        } else {
+            scroll(toSection: sections.firstIndex { !$0.items.isEmpty } ?? 0)
+        }
+    }
+
+    var scrollOffset: CGFloat { grid.contentOffset.x }
+
+    /// What the search was left with, shown in the field; empty shows the field's placeholder.
+    func show(query: DocumentContext) {
+        searchField.show(query.text)
+    }
+
+    func apply(_ newPalette: KeyboardPalette) {
+        palette = newPalette
+        searchField.apply(palette)
+        titleLabels.forEach { $0.textColor = UIColor(palette.emojiSectionTitle) }
+        lettersButton.tintColor = UIColor(palette.emojiBarKey)
+        deleteButton.tintColor = UIColor(palette.emojiBarKey)
+        shownSectionDisk.backgroundColor = UIColor(palette.emojiShownSectionDisk)
+        tintSectionButtons()
+    }
+
+    private func tintSectionButtons() {
+        for (index, button) in sectionButtons.enumerated() {
+            button.tintColor = UIColor(index == shownSectionIndex ? palette.emojiShownSectionIcon : palette.emojiSectionIcon)
+        }
+    }
+
+    // MARK: Layout
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        searchField.frame = CGRect(
+            x: EmojiSearchFieldView.Metrics.left, y: EmojiSearchFieldView.Metrics.top,
+            width: bounds.width - 2 * EmojiSearchFieldView.Metrics.left, height: EmojiSearchFieldView.Metrics.height)
+        titles.frame = CGRect(x: 0, y: Metrics.searchBandHeight, width: bounds.width, height: Metrics.titleHeight)
+        let barTop = bounds.height - Metrics.barHeight
+        let rowsTop = titles.frame.maxY - (Metrics.cell.height - Metrics.keySide) / 2
+        let rows = max(1, floor((barTop - rowsTop + 0.5) / Metrics.cell.height))
+        grid.frame = CGRect(x: 0, y: rowsTop, width: bounds.width, height: rows * Metrics.cell.height)
+
+        let barMiddle = barTop + Metrics.barKeysMiddle
+        func barKey(from left: CGFloat, width: CGFloat) -> CGRect {
+            CGRect(x: left, y: barMiddle - 20, width: width, height: 40)
+        }
+        lettersButton.frame = barKey(from: 0, width: Metrics.lettersKeyWidth)
+        deleteButton.frame = barKey(from: bounds.width - Metrics.deleteKeyWidth, width: Metrics.deleteKeyWidth)
+        let sectionWidth = (deleteButton.frame.minX - lettersButton.frame.maxX) / CGFloat(max(1, sectionButtons.count))
+        for (index, button) in sectionButtons.enumerated() {
+            button.frame = barKey(from: lettersButton.frame.maxX + CGFloat(index) * sectionWidth, width: sectionWidth)
+        }
+        grid.layoutIfNeeded()
+        sectionSpans = sections.indices.map { index in
+            guard let first = grid.layoutAttributesForItem(at: IndexPath(item: 0, section: index)),
+                  let last = grid.layoutAttributesForItem(at: IndexPath(item: sections[index].items.count - 1, section: index)),
+                  !sections[index].items.isEmpty else { return nil }
+            return first.frame.minX...last.frame.maxX
+        }
+        shownSectionIndex = nil
+        followScroll()
+    }
+
+    private var furthestScrollOffset: CGFloat {
+        max(-grid.contentInset.left, grid.contentSize.width - grid.bounds.width)
+    }
+
+    private func scroll(toSection index: Int) {
+        guard sectionSpans.indices.contains(index), let span = sectionSpans[index] else { return }
+        let offset = span.lowerBound + Metrics.keyInsetInCell - Metrics.firstKeyLeftOfATappedSection
+        grid.contentOffset.x = min(max(offset, -grid.contentInset.left), furthestScrollOffset)
+        followScroll()
+    }
+
+    /// As iOS: every section has its title over its first key; the title of the section under the panel's left
+    /// edge stays at that edge until the section's end pushes it out.
+    private func followScroll() {
+        let offset = grid.contentOffset.x
+        for (index, label) in titleLabels.enumerated() {
+            guard sectionSpans.indices.contains(index), let span = sectionSpans[index] else {
+                label.isHidden = true
+                continue
+            }
+            let overFirstKey = span.lowerBound + Metrics.keyInsetInCell + Metrics.titleRightOfFirstKey - offset
+            let beforeSectionEnd = span.upperBound - offset - Metrics.roomBetweenTitles - label.bounds.width
+            label.isHidden = false
+            // Recorded: 12 pt with the panel at its start, where the first key rests at 10 pt; 16 pt once scrolled.
+            let isOverItsFirstKey = overFirstKey >= Metrics.firstKeyLeft + Metrics.titleRightOfFirstKey
+            label.frame.origin = CGPoint(
+                x: isOverItsFirstKey ? overFirstKey : min(Metrics.leastTitleLeft, beforeSectionEnd),
+                y: (Metrics.titleHeight - label.bounds.height) / 2)
+        }
+        let leftEdge = offset + grid.contentInset.left + Metrics.cell.width / 2
+        let index = sectionSpans.lastIndex { $0.map { $0.lowerBound <= leftEdge } ?? false } ?? sectionSpans.firstIndex { $0 != nil }
+        guard index != shownSectionIndex else { return }
+        shownSectionIndex = index
+        shownSectionDisk.isHidden = index == nil
+        if let index, sectionButtons.indices.contains(index) {
+            shownSectionDisk.bounds.size = CGSize(width: Metrics.shownSectionDiskSide, height: Metrics.shownSectionDiskSide)
+            shownSectionDisk.center = sectionButtons[index].center
+        }
+        tintSectionButtons()
+    }
+
+    /// For the script that taps the simulator: the search field, the bar's keys and the first emoji in view.
+    var drawnBoxes: [DrawnKeysReport.NamedBox] {
+        layoutIfNeeded()
+        let cells = grid.indexPathsForVisibleItems.compactMap { grid.layoutAttributesForItem(at: $0)?.frame }
+            .sorted { ($0.minX, $0.minY) < ($1.minX, $1.minY) }.prefix(10)
+        return [("emoji-search", searchField.frame), ("emoji-letters", lettersButton.frame), ("emoji-delete", deleteButton.frame)]
+            + sectionButtons.enumerated().map { ("emoji-category\($0.offset + 1)", $0.element.frame) }
+            + cells.enumerated().map { ("emoji-cell\($0.offset + 1)", grid.convert($0.element, to: self)) }
+    }
+
+    // MARK: Grid
+
+    func numberOfSections(in collectionView: UICollectionView) -> Int { sections.count }
+
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        sections[section].items.count
+    }
+
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: EmojiCell.reuseIdentifier, for: indexPath)
+        (cell as? EmojiCell)?.show(sections[indexPath.section].items[indexPath.item], painter: painter)
+        return cell
+    }
+
+    /// A section narrower than its title keeps the next one clear of it. iOS's sections are never that narrow: its
+    /// emoji used lately are thirty from the first day.
+    func collectionView(_ collectionView: UICollectionView, layout: UICollectionViewLayout, insetForSectionAt section: Int) -> UIEdgeInsets {
+        let rows = max(1, (collectionView.bounds.height / Metrics.cell.height).rounded())
+        let columns = (CGFloat(sections[section].items.count) / rows).rounded(.up)
+        guard columns > 0 else { return .zero }
+        let titleEnd = Metrics.keyInsetInCell + Metrics.titleRightOfFirstKey + titleLabels[section].bounds.width + Metrics.roomBetweenTitles
+        return UIEdgeInsets(top: 0, left: 0, bottom: 0, right: max(Metrics.roomBetweenSections, titleEnd - columns * Metrics.cell.width))
+    }
+
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        onChoose?(sections[indexPath.section].items[indexPath.item])
+    }
+
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        followScroll()
+    }
+
+    // MARK: Actions
+
+    @objc private func openSearch() { onEvent?(.emojiSearchOpened) }
+
+    @objc private func close() { onEvent?(.emojiPanelClosed) }
+
+    @objc private func sectionTapped(_ button: UIButton) { scroll(toSection: button.tag) }
+
+    private var isDeleteDown = false
+
+    @objc private func deleteDown() {
+        isDeleteDown = true
+        onEvent?(.pressed(.delete, at: .zero))
+    }
+
+    @objc private func deleteUp() {
+        guard isDeleteDown else { return }
+        isDeleteDown = false
+        onEvent?(.released(.delete))
+    }
+
+    /// As on iOS: holding an emoji that has skin tones opens their menu, which stays when the finger lifts off it.
+    @objc private func held(_ recognizer: UILongPressGestureRecognizer) {
+        switch recognizer.state {
+        case .began:
+            guard let indexPath = grid.indexPathForItem(at: recognizer.location(in: grid)),
+                  let cell = grid.cellForItem(at: indexPath) else { return }
+            let item = sections[indexPath.section].items[indexPath.item]
+            guard !item.emoji.skinTones.isEmpty else { return }
+            let menu = EmojiSkinToneMenu(item: item, over: convert(cell.bounds, from: cell), in: bounds, palette: palette, painter: painter)
+            menu.onChoose = { [weak self] chosen in self?.chooseSkinTone(chosen, for: item) }
+            skinToneMenu?.removeFromSuperview()
+            skinToneMenu = menu
+            addSubview(menu)
+        case .changed:
+            skinToneMenu?.fingerMoved(to: recognizer.location(in: skinToneMenu))
+        case .ended:
+            skinToneMenu?.fingerLifted(at: recognizer.location(in: skinToneMenu))
+        default:
+            break
+        }
+    }
+
+    /// Nil closes the menu with nothing chosen.
+    private func chooseSkinTone(_ chosen: EmojiPanelItem?, for item: EmojiPanelItem) {
+        skinToneMenu?.removeFromSuperview()
+        skinToneMenu = nil
+        guard let chosen else { return }
+        onChoose?(chosen)
+        for sectionIndex in sections.indices where sections[sectionIndex].section != .recent {
+            guard let itemIndex = sections[sectionIndex].items.firstIndex(of: item) else { continue }
+            sections[sectionIndex].items[itemIndex] = chosen
+            grid.reloadItems(at: [IndexPath(item: itemIndex, section: sectionIndex)])
+        }
+    }
+}
+
+final class EmojiCell: UICollectionViewCell {
+    static let reuseIdentifier = "emoji"
+    private let picture = CALayer()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        picture.contentsGravity = .center
+        contentView.layer.addSublayer(picture)
+        isAccessibilityElement = true
+        accessibilityTraits = .keyboardKey
+    }
+
+    required init?(coder: NSCoder) { fatalError("built in code") }
+
+    func show(_ item: EmojiPanelItem, painter: EmojiPainter) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        let image = painter.picture(of: item.form)
+        picture.contents = image?.cgImage
+        picture.contentsScale = image?.scale ?? 1
+        picture.frame = contentView.bounds
+        CATransaction.commit()
+        accessibilityLabel = item.emoji.name
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        picture.frame = contentView.bounds
+        CATransaction.commit()
+    }
+}
+
+/// Draws emoji for the cells that show them, with a font of its own that it renews as it goes.
+///
+/// Measured on the simulator: a font keeps a decoded picture of every emoji it has drawn, about 47 KB each at 32 pt,
+/// for as long as the font lives, and the system's own emoji font lives as long as the keyboard: a look through
+/// every emoji left 121 MB. With a font read apart from the system's and renewed, the same look stays at 32 MB.
+final class EmojiPainter {
+    /// The emoji font holds pictures of 96 pixels and, next, of 160, and scales down from the next one up: at three
+    /// pixels a point anything above 32 pt costs 2.8 times the memory.
+    static let largestPointSize: CGFloat = 32
+
+    private var font: CTFont?
+    private var picturesDrawnWithFont = 0
+    private let pointSize: CGFloat
+    private let scale: CGFloat
+
+    private static let picturesBeforeANewFont = 150
+
+    init(pointSize: CGFloat, scale: CGFloat) {
+        self.pointSize = min(pointSize, Self.largestPointSize)
+        self.scale = scale
+    }
+
+    func picture(of emoji: String) -> UIImage? {
+        if picturesDrawnWithFont >= Self.picturesBeforeANewFont {
+            picturesDrawnWithFont = 0
+            font = nil
+        }
+        picturesDrawnWithFont += 1
+        let font = font ?? Self.privateFont(pointSize: pointSize)
+        self.font = font
+        // The line holds the font; left to the run loop's pool it would outlive the font's renewal.
+        return autoreleasepool { draw(emoji, with: font) }
+    }
+
+    /// Read from the system font's file, so that the pictures it keeps go when it does.
+    private static func privateFont(pointSize: CGFloat) -> CTFont {
+        let shared = CTFontCreateWithName("AppleColorEmoji" as CFString, pointSize, nil)
+        guard let file = CTFontCopyAttribute(shared, kCTFontURLAttribute) as? URL,
+              let provider = CGDataProvider(url: file as CFURL), let graphicsFont = CGFont(provider) else { return shared }
+        return CTFontCreateWithGraphicsFont(graphicsFont, pointSize, nil, nil)
+    }
+
+    private func draw(_ emoji: String, with font: CTFont) -> UIImage? {
+        let line = CTLineCreateWithAttributedString(
+            NSAttributedString(string: emoji, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font]))
+        var ascent: CGFloat = 0
+        var descent: CGFloat = 0
+        let width = CGFloat(CTLineGetTypographicBounds(line, &ascent, &descent, nil))
+        let size = CGSize(width: ceil(width), height: ceil(ascent + descent))
+        guard size.width > 0, size.height > 0 else { return nil }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = scale
+        return UIGraphicsImageRenderer(size: size, format: format).image { rendererContext in
+            let context = rendererContext.cgContext
+            context.translateBy(x: 0, y: size.height)
+            context.scaleBy(x: 1, y: -1)
+            context.textMatrix = .identity
+            context.textPosition = CGPoint(x: (size.width - width) / 2, y: descent)
+            CTLineDraw(line, context)
+        }
+    }
+}
+
+/// The emoji search's field. In the panel it shows what the search was left with and a tap opens the search; in
+/// the search's bar it shows the query as the keys type it. As on iOS it draws no caret.
+final class EmojiSearchFieldView: UIView {
+    static let placeholder = "Փնտրել"
+
+    /// Points measured on iOS 27.2 (reference/keyboard/…/armenian/emoji/panel-light.tsv).
+    enum Metrics {
+        static let left: CGFloat = 9
+        static let top: CGFloat = 10
+        static let height: CGFloat = 40
+        static let cornerRadius: CGFloat = 13
+        static let magnifierLeft: CGFloat = 20
+        static let magnifierSide: CGFloat = 16.33
+        static let textLeft: CGFloat = 46
+    }
+
+    private let magnifier = UIImageView(image: UIImage(systemName: "magnifyingglass", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .regular)))
+    private let label = UILabel()
+    private var palette = KeyboardPalette(theme: .standard, appearance: .light)
+    private var query = ""
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        layer.cornerRadius = Metrics.cornerRadius
+        layer.cornerCurve = .continuous
+        magnifier.contentMode = .center
+        addSubview(magnifier)
+        label.font = .systemFont(ofSize: 17)
+        label.lineBreakMode = .byTruncatingHead
+        addSubview(label)
+        isAccessibilityElement = true
+        accessibilityTraits = .searchField
+        accessibilityLabel = Self.placeholder
+        apply(palette)
+    }
+
+    required init?(coder: NSCoder) { fatalError("built in code") }
+
+    func apply(_ newPalette: KeyboardPalette) {
+        palette = newPalette
+        backgroundColor = UIColor(palette.emojiSearchField)
+        magnifier.tintColor = UIColor(palette.emojiSearchPlaceholder)
+        show(query)
+    }
+
+    func show(_ newQuery: String) {
+        query = newQuery
+        label.text = query.isEmpty ? Self.placeholder : query
+        label.textColor = UIColor(query.isEmpty ? palette.emojiSearchPlaceholder : palette.emojiSearchText)
+        accessibilityValue = query
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        magnifier.frame = CGRect(x: Metrics.magnifierLeft, y: 0, width: Metrics.magnifierSide, height: bounds.height)
+        label.frame = CGRect(x: Metrics.textLeft, y: 0, width: bounds.width - Metrics.textLeft - 10, height: bounds.height)
+    }
+}
+
+/// The plain emoji and its skin tones in a bar above a held emoji. As on iOS it stays when the finger lifts off
+/// it: a tap on a tone then chooses it, a tap anywhere else closes it. It covers its superview to take those taps.
+final class EmojiSkinToneMenu: UIView {
+    /// The chosen form, or nil when the menu was closed without one.
+    var onChoose: ((EmojiPanelItem?) -> Void)?
+
+    private let item: EmojiPanelItem
+    private let forms: [String]
+    private let bar = UIView()
+    private let options: [UIImageView]
+    private let highlight = UIView()
+    private var highlightedIndex: Int?
+
+    /// Points measured on iOS 27.2 (reference/keyboard/…/armenian/emoji/tones-menu-light.tsv).
+    private enum Metrics {
+        static let optionPitch: CGFloat = 44
+        static let barHeight: CGFloat = 57.33
+        static let barAboveKey: CGFloat = 16.67
+        static let sidePadding: CGFloat = 11.5
+        static let highlightSide: CGFloat = 38
+    }
+
+    init(item: EmojiPanelItem, over cell: CGRect, in container: CGRect, palette: KeyboardPalette, painter: EmojiPainter) {
+        self.item = item
+        forms = [item.emoji.text] + item.emoji.skinTones
+        options = forms.map { form in
+            let option = UIImageView(image: painter.picture(of: form))
+            option.contentMode = .center
+            return option
+        }
+        highlightedIndex = forms.firstIndex(of: item.form)
+        super.init(frame: container)
+        backgroundColor = .allButClear
+
+        let width = Metrics.optionPitch * CGFloat(forms.count) + 2 * Metrics.sidePadding
+        bar.frame = CGRect(
+            x: min(max(cell.midX - width / 2, 2), container.width - width - 2),
+            y: max(2, cell.minY - Metrics.barAboveKey - Metrics.barHeight), width: width, height: Metrics.barHeight)
+        bar.backgroundColor = UIColor(palette.popupFace)
+        bar.layer.cornerRadius = 12
+        bar.layer.shadowColor = UIColor(palette.popupShadow).cgColor
+        bar.layer.shadowOpacity = 0.25
+        bar.layer.shadowRadius = 6
+        bar.layer.shadowOffset = CGSize(width: 0, height: 2)
+        addSubview(bar)
+        highlight.backgroundColor = UIColor(palette.accentFace)
+        highlight.layer.cornerRadius = 8
+        bar.addSubview(highlight)
+        for (index, option) in options.enumerated() {
+            option.frame = CGRect(x: Metrics.sidePadding + CGFloat(index) * Metrics.optionPitch, y: 0, width: Metrics.optionPitch, height: Metrics.barHeight)
+            bar.addSubview(option)
+        }
+        showHighlight()
+        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped)))
+    }
+
+    required init?(coder: NSCoder) { fatalError("built in code") }
+
+    /// The finger that opened the menu, still down, at `point` in the menu.
+    func fingerMoved(to point: CGPoint) {
+        guard let index = optionIndex(at: point), index != highlightedIndex else { return }
+        highlightedIndex = index
+        showHighlight()
+    }
+
+    /// The finger that opened the menu lifted: on a tone it chooses it, elsewhere the menu stays.
+    func fingerLifted(at point: CGPoint) {
+        guard let index = optionIndex(at: point) else { return }
+        onChoose?(EmojiPanelItem(emoji: item.emoji, form: forms[index]))
+    }
+
+    @objc private func tapped(_ recognizer: UITapGestureRecognizer) {
+        onChoose?(optionIndex(at: recognizer.location(in: self)).map { EmojiPanelItem(emoji: item.emoji, form: forms[$0]) })
+    }
+
+    private func optionIndex(at point: CGPoint) -> Int? {
+        guard bar.frame.contains(point) else { return nil }
+        return options.indices.min { abs(bar.frame.minX + options[$0].frame.midX - point.x) < abs(bar.frame.minX + options[$1].frame.midX - point.x) }
+    }
+
+    private func showHighlight() {
+        highlight.isHidden = highlightedIndex == nil
+        guard let highlightedIndex else { return }
+        highlight.bounds.size = CGSize(width: Metrics.highlightSide, height: Metrics.highlightSide)
+        highlight.center = options[highlightedIndex].center
+    }
+}

@@ -1,0 +1,49 @@
+part	what	x	y	width	height	colour	value	source
+search	keyboard background (row between the strip and the keys)					#202020		pixels
+search	band above the keys: search field and results (frame)	0	488	402	97			tree
+search	results strip (frame)	0	544	402	41			tree
+search	letter keys (frame)	0	585	402	231			tree
+search	search field (frame)	9	498	384	40		Search Emoji	tree
+search	search field (drawn box), value: corner radius of a circular fit	8.83	497.83	384	40	#393939	13.0	pixels
+search	magnifier (frame)	22	508.3	30.3	19.3		Search	tree
+search	magnifier (drawn)	29	510	16.33	16.33	#959595		pixels
+search	placeholder «Search Emoji» (drawn, all glyphs)	55	511.67	95.33	16	#959595		pixels
+search	placeholder «Search Emoji», first glyph (drawn), value: its height	55	512	7	12.67	#959595	12.67	pixels
+search	result cell (frame of the first)	8	544	43	41		🐱	tree
+search	result cells, lefts						8 61 114 167 220 273 326 379	tree
+search	result 🐱 (drawn), value: centre offset from the cell centre	10	545.67	38	38		-0.50,+0.17	pixels
+search	result 👍 (drawn), value: centre offset from the cell centre	64.67	545.67	35	38		-0.33,+0.17	pixels
+search	result 😫 (drawn), value: centre offset from the cell centre	116	545.67	38	38		-0.50,+0.17	pixels
+search	letter key ա (frame)	22.3	678.3	36	43.3		ա	tree
+search	letter key, face colour 4 pt inside its top left corner					#2D2D2D		pixels
+search	key shift (frame)	4.7	721.7	50	43		shift	tree
+search	key shift, face colour 4 pt inside its left edge					#444444		pixels
+search	key delete (frame)	349.3	721.7	50.3	43		delete	tree
+search	key delete, face colour 4 pt inside its left edge					#444444		pixels
+search	key more (frame)	4.7	764.7	98.7	43.3		numbers	tree
+search	key more, face colour 4 pt inside its left edge					#444444		pixels
+search	key space (frame)	103.3	764.7	197.3	43.3		space	tree
+search	key space, face colour 4 pt inside its left edge					#444444		pixels
+search	key Done (frame)	300.7	764.7	99	43.3		արված է	tree
+search	key Done, face colour 4 pt inside its left edge					#007AFF		pixels
+search	key under the keyboard on the left (frame)	8.5	805.7	68.1	68.7		Next keyboard	tree
+search	key under the keyboard on the left, glyph (drawn)	29	824	27	23.33	#FFFFFF		pixels
+search with the query կատ	search field (frame)	9	498	384	40		Search Emoji	tree
+search with the query կատ	search field (drawn box), value: corner radius of a circular fit	8.83	497.83	384	40	#393939	13.0	pixels
+search with the query կատ	magnifier (frame)	22	508.3	30.3	19.3		Search	tree
+search with the query կատ	magnifier (drawn)	29	510	16.33	16.33	#959595		pixels
+search with the query կատ	clear button (frame)	368	508	19.7	19.7		Clear text	tree
+search with the query կատ	clear button (drawn)	369.33	509.33	17	17	#6C6C6C		pixels
+search with the query կատ	query text «կատ» (drawn, all glyphs)	55	512	35.33	16	#FFFFFF		pixels
+search with the query կատ	query text «կատ», first glyph (drawn), value: its height	55	512	6	16	#FFFFFF	16.0	pixels
+search with a query that matches nothing	search field (frame)	9	498	384	40		Search Emoji	tree
+search with a query that matches nothing	search field (drawn box), value: corner radius of a circular fit	8.83	497.83	384	40	#393939	13.0	pixels
+search with a query that matches nothing	magnifier (frame)	22	508.3	30.3	19.3		Search	tree
+search with a query that matches nothing	magnifier (drawn)	29	510	16.33	16.33	#959595		pixels
+search with a query that matches nothing	clear button (frame)	368	508	19.7	19.7		Clear text	tree
+search with a query that matches nothing	clear button (drawn)	369.33	509.33	17	17	#6C6C6C		pixels
+search with a query that matches nothing	query text «կատքքք» (drawn, all glyphs)	55	512	65.67	16	#FFFFFF		pixels
+search with a query that matches nothing	query text «կատքքք», first glyph (drawn), value: its height	55	512	6	16	#FFFFFF	16.0	pixels
+search with a query that matches nothing	notice «No Results» (frame)	154	552.7	94.3	24		No Results	tree
+search with a query that matches nothing	notice «No Results» (drawn)	155.67	557	92	15	#9A9AA0		pixels
+search with a query that matches nothing	notice «No Results», first letter N (drawn), value: cap height	155.67	557.33	8.33	14.33	#9A9AA0	14.33	pixels

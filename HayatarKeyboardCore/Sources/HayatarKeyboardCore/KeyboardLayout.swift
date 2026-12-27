@@ -235,6 +235,10 @@ extension KeyboardRow {
             role: .returnKey, face: .symbol(state.returnKey.symbol),
             style: state.returnKey.style, isEnabled: state.isReturnEnabled)
 
+        var spaceWithEmojiKey: [(key: KeySpecification, share: RowShare)] = [(space, .remainder)]
+        if settings.showsEmojiKey {
+            spaceWithEmojiKey.insert((KeySpecification(role: .emojiPanel, face: .symbol(.emoji)), .tenths(1)), at: 0)
+        }
         var entries: [(key: KeySpecification, share: RowShare)] = []
         if request.showsNextKeyboardKey {
             entries.append((pageSwitch, .tenths(1.25)))
@@ -243,12 +247,12 @@ extension KeyboardRow {
             entries.append((pageSwitch, .tenths(1.5)))
         }
         if state.keyboardKind == .emailAddress {
-            entries.append((space, .remainder))
+            entries += spaceWithEmojiKey
             entries.append((character("@", []), .tenths(1)))
             entries.append((character(".", []), .tenths(1)))
         } else {
             entries.append((character(settings.commaKey, settings.commaAlternatives), .tenths(1)))
-            entries.append((space, .remainder))
+            entries += spaceWithEmojiKey
             if let colonKey = settings.colonKey {
                 entries.append((character(colonKey, settings.colonAlternatives), .tenths(1)))
             }

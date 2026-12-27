@@ -1,0 +1,27 @@
+# The searches tool/capture_emoji_keyboard.sh types into the emoji keyboard's search field.
+# Columns: id, query, how many of the first results are then tapped one after another, what the query tests.
+sir	սիր	3	prefix
+kat	կատ	3	prefix
+drosh	դրոշ	3	prefix
+zhp	ժպ	3	prefix
+k1	ք	0	one letter
+s1	ս	0	one letter, broad
+ka	կա	0	shorter prefix of կատու
+katu	կատու	0	whole word
+atu	ատու	0	middle of կատու
+rosh	րոշ	0	middle of դրոշ
+sirt	սիրտ	0	whole word of սիր
+katu-zhp	կատու ժպ	0	two words
+zhp-katu	ժպ կատու	0	two words, the other order
+kanach-sirt	կանաչ սիրտ	0	two words, in the order of 💚's name
+sirt-kanach	սիրտ կանաչ	0	two words, reversed
+katu-none	կատու քք	0	two words, the second matching nothing
+katu-capital	Կատու	0	capital first letter
+katu-capitals	ԿԱՏՈՒ	0	all capitals
+arev-ligature	արև	0	the ligature և
+arev-letters	արեւ	0	ե and ւ in place of և
+sev-ligature	սև	0	the ligature և
+sev-letters	սեւ	0	ե and ւ in place of և
+but	բութ	0	👍, after a tone was chosen for it in the panel
+demq	դեմք	0	broad word
+none	քքք	0	nothing matches

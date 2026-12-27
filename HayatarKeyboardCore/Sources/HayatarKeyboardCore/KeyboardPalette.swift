@@ -50,6 +50,17 @@ public struct KeyboardPalette: Hashable, Sendable {
     /// The enlarged letter over a pressed key and the menu of a held one: opaque, since they cover keys.
     public var popupFace: KeyboardColour
     public var popupShadow: KeyboardColour
+    /// The emoji panel lies on the backdrop iOS draws, as the suggestions do: these are iOS's own for every theme.
+    public var emojiSearchField: KeyboardColour
+    public var emojiSearchText: KeyboardColour
+    public var emojiSearchPlaceholder: KeyboardColour
+    public var emojiNothingFound: KeyboardColour
+    public var emojiSectionTitle: KeyboardColour
+    public var emojiSectionIcon: KeyboardColour
+    public var emojiShownSectionIcon: KeyboardColour
+    public var emojiShownSectionDisk: KeyboardColour
+    /// The letters key and the delete key of the panel's bar, which have no face.
+    public var emojiBarKey: KeyboardColour
 
     /// A hint is drawn in its key's glyph colour at this opacity.
     public static let hintOpacity = 0.55
@@ -105,7 +116,10 @@ extension KeyboardPalette {
         trackpadKeyFace: KeyboardColour(0xFFFFFF, alpha: 0.445), languageMark: KeyboardColour(0x000000, alpha: 0.2),
         suggestionText: KeyboardColour(0x000000, alpha: 0.675),
         suggestionDivider: KeyboardColour(0x000000, alpha: 0.065), swipeHighlight: 0xEBEDF0, swipeLikeliestText: 0x2C2E31,
-        swipeTrail: 0x8E8E93, popupFace: 0xFFFFFF, popupShadow: 0x000000)
+        swipeTrail: 0x8E8E93, popupFace: 0xFFFFFF, popupShadow: 0x000000,
+        emojiSearchField: KeyboardColour(0xFCFDFF, alpha: 0.5), emojiSearchText: 0x000000, emojiSearchPlaceholder: 0x898A8F,
+        emojiNothingFound: 0x848D99, emojiSectionTitle: 0xA5A6A9, emojiSectionIcon: 0x717174, emojiShownSectionIcon: 0x000000,
+        emojiShownSectionDisk: 0xBDBFCA, emojiBarKey: 0x2B2B2C)
 
     static let dark = KeyboardPalette(
         keyFace: KeyboardColour(0xFFFFFF, alpha: 0.16), glyph: 0xFFFFFF, accentFace: 0x007AFF,
@@ -113,5 +127,8 @@ extension KeyboardPalette {
         trackpadKeyFace: KeyboardColour(0xFFFFFF, alpha: 0.095), languageMark: KeyboardColour(0xFFFFFF, alpha: 0.3),
         suggestionText: KeyboardColour(0xFFFFFF, alpha: 0.585),
         suggestionDivider: KeyboardColour(0x525258, alpha: 0.33), swipeHighlight: 0x737373, swipeLikeliestText: 0xFFFFFF,
-        swipeTrail: 0xD1D1D6, popupFace: 0x444444, popupShadow: 0x000000)
+        swipeTrail: 0xD1D1D6, popupFace: 0x444444, popupShadow: 0x000000,
+        emojiSearchField: KeyboardColour(0xFFFFFF, alpha: 0.112), emojiSearchText: 0xFFFFFF, emojiSearchPlaceholder: 0x959595,
+        emojiNothingFound: 0x9A9AA0, emojiSectionTitle: 0xA5A6A9, emojiSectionIcon: 0x606060, emojiShownSectionIcon: 0x9A9A9A,
+        emojiShownSectionDisk: 0x333333, emojiBarKey: 0xC1C1C1)
 }

@@ -22,7 +22,13 @@ dictionary engine (`fastspell/`). Behaviour decisions and measurements are in `d
 - Runner: as above. Parallel agents may share it; each `swift test` run takes the package's build lock, so
   runs queue rather than collide.
 - App and extension builds: the `xcode` MCP server (`BuildProject`), project `hayatar.xcodeproj`.
-- Device runs and captures: `tool/capture_input_states.sh`, `tool/capture_key_presses.sh` (simulator, on the builder).
+- Device runs and captures: `tool/capture_input_states.sh`, `tool/capture_key_presses.sh` (simulator, on the builder);
+  `tool/capture_emoji_keyboard.sh` records iOS's emoji keyboard on its own simulator «iPhone 18 Pro Emoji» (enabling
+  the emoji keyboard turns every globe key into an emoji key, so it stays off the other simulators).
+- Emoji: `tool/fetch_emoji_sources.sh` then `perl tool/build_emoji_table.pl` rebuild the shipped table;
+  `tool/capture_hayatar_emoji.sh` screenshots the panel and the search, `tool/measure_emoji_memory.sh` measures the
+  extension's memory through a look at every emoji. The panel draws emoji through `EmojiPainter` only: a label or
+  any other drawing with the system's emoji font keeps every emoji drawn in memory for good.
 - Subagent model: Opus.
 - HTML for the owner and anything an agent must keep goes under `misc/<task>/` (gitignored).
 - Never commit or stage; the working tree holds the owner's in-progress edits (`git status` at session start).

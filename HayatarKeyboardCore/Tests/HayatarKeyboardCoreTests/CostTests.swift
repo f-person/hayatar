@@ -21,4 +21,23 @@ final class CostTests: XCTestCase {
         print("COST key press with layout: \(millisecondsPerPress) ms")
         XCTAssertLessThan(millisecondsPerPress, 5)
     }
+
+    /// Reading and indexing happen once, off the main thread; a search runs on it at every key of the query.
+    func testTheSlowestEmojiSearchStaysBelowAFrame() throws {
+        func milliseconds(_ work: () throws -> Void) rethrows -> Double {
+            let start = DispatchTime.now().uptimeNanoseconds
+            try work()
+            return Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+        }
+        let table = Reference.repository.appendingPathComponent("HayatarKeyboard/Emoji/emoji-hy.tsv")
+        var catalog = EmojiCatalog(table: "")
+        let reading = try milliseconds { catalog = EmojiCatalog(table: try String(contentsOf: table, encoding: .utf8)) }
+        var search = EmojiSearch(catalog)
+        let indexing = milliseconds { search = EmojiSearch(catalog) }
+        let queries = "աբգդեզէըթժիլխծկհձղճմյնշոչպջռսվտրցւփքօֆ".map(String.init) + ["սիր", "սիրտ", "դրոշ", "ժպտացող դեմք", "կատու"]
+        let costs = queries.map { query in (0..<5).map { _ in milliseconds { _ = search.emoji(matching: query) } }.min() ?? 0 }
+        let slowest = zip(queries, costs).max { $0.1 < $1.1 }!
+        print("COST emoji table read: \(reading) ms, index: \(indexing) ms, slowest search «\(slowest.0)»: \(slowest.1) ms, mean: \(costs.reduce(0, +) / Double(costs.count)) ms")
+        XCTAssertLessThan(slowest.1, 4)
+    }
 }

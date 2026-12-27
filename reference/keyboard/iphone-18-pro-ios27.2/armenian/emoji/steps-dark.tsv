@@ -1,0 +1,66 @@
+phase	number	name	step	field_text	shown	query	first_emoji
+panel	1	01-letters	w 0.5		letters		
+panel	2	02	emoji		panel		Frequently Used: 😂❤️😍😒👌☺️😊😘😭😩
+panel	3	03-rest	w 1		panel		Frequently Used: 😂❤️😍😒👌☺️😊😘😭😩
+panel	4	04	tap:Smileys & People category		panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+panel	5	05-category-1	w 1		panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+panel	6	06	tap:Animals & Nature category		panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+panel	7	07-category-2	w 1		panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+panel	8	08	tap:Food & Drink category		panel		Food & Drink: 🍏🍎🍐🍊🍋🍋‍🟩🍌🍉🍇🍓
+panel	9	09-category-3	w 1		panel		Food & Drink: 🍏🍎🍐🍊🍋🍋‍🟩🍌🍉🍇🍓
+panel	10	10	tap:Activity category		panel		Activity: ⚽️🏀🏈⚾️🥎🎾🏐🏉🥏🎱
+panel	11	11-category-4	w 1		panel		Activity: ⚽️🏀🏈⚾️🥎🎾🏐🏉🥏🎱
+panel	12	12	tap:Travel & Places category		panel		Travel & Places: 🚗🚕🚙🚌🚎🏎️🚓🚑🚒🚐
+panel	13	13-category-5	w 1		panel		Travel & Places: 🚗🚕🚙🚌🚎🏎️🚓🚑🚒🚐
+panel	14	14	tap:Objects category		panel		Objects: ⌚️📱📲💻⌨️🖥️🖨️🖱️🖲️🕹️
+panel	15	15-category-6	w 1		panel		Objects: ⌚️📱📲💻⌨️🖥️🖨️🖱️🖲️🕹️
+panel	16	16	tap:Symbols category		panel		Symbols: 🩷❤️🧡💛💚🩵💙💜🖤🩶
+panel	17	17-category-7	w 1		panel		Symbols: 🩷❤️🧡💛💚🩵💙💜🖤🩶
+panel	18	18	tap:Flags category		panel		Flags: 🏳️🏴🏴‍☠️🏁🚩🏳️‍🌈🏳️‍⚧️🇺🇳🇦🇫🇦🇽
+panel	19	19-category-8	w 1		panel		Flags: 🏳️🏴🏴‍☠️🏁🚩🏳️‍🌈🏳️‍⚧️🇺🇳🇦🇫🇦🇽
+panel	20	20	tap:Frequently Used category		panel		Frequently Used: 😂❤️😍😒👌☺️😊😘😭😩
+panel	21	21-category-9	w 1		panel		Frequently Used: 😂❤️😍😒👌☺️😊😘😭😩
+panel	22	22	tap:Smileys & People category		panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+panel	23	23	w 1		panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+panel	24	24-dragged	t 300 650 f 150 650 1		panel		Smileys & People: 😉😌😍🥰😘😗😙😚😋😛
+panel	25	25-dragged-settled	w 1		panel		Smileys & People: 😉😌😍🥰😘😗😙😚😋😛
+panel	26	26-dragged-short	t 300 650 f 230 650 1	😫	panel		Smileys & People: 😉😌😍🥰😘😗😙😚😋😛
+panel	27	27-dragged-short-settled	w 1	😫	panel		Smileys & People: 😉😌😍🥰😘😗😙😚😋😛
+panel	28	28-abc	t 42.5 839.8	😫	letters		
+panel	29	29-abc-settled	w 1	😫	letters		
+panel	30	30-back	t 42.5 839.8	😫	panel		Smileys & People: 😉😌😍🥰😘😗😙😚😋😛
+panel	31	31-back-settled	w 1	😫	panel		Smileys & People: 😉😌😍🥰😘😗😙😚😋😛
+tones	1	01	emoji		panel		Smileys & People: 😉😌😍🥰😘😗😙😚😋😛
+tones	2	02	tap:Frequently Used category		panel		Frequently Used: 🐱😫🐸😻😇🙂🏳️🏴🏁🎭
+tones	3	03-rest	w 1		panel		Frequently Used: 🐱😫🐸😻😇🙂🏳️🏴🏁🎭
+tones	4	04-held	burst:👍|👍🏻|👍🏼|👍🏽|👍🏾|👍🏿:1.5		panel		Frequently Used: 🐱😫🐸😻😇🙂🏳️🏴🏁🎭
+tones	5	05-menu	w 1		panel		Frequently Used: 🐱😫🐸😻😇🙂🏳️🏴🏁🎭
+tones	6	06-tone-0	tone:0	👍	panel		Frequently Used: 🐱😫🐸😻😇🙂🏳️🏴🏁🎭
+tones	7	07-after-tone	w 1	👍	panel		Frequently Used: 🐱😫🐸😻😇🙂🏳️🏴🏁🎭
+searchlook	1	01	emoji		panel		Frequently Used: 🐱👍😫🐸😻😇🙂🏳️🏴🏁
+searchlook	2	02-rest	w 1		panel		Frequently Used: 🐱👍😫🐸😻😇🙂🏳️🏴🏁
+searchlook	3	03-field	t 201 516		search		🐱👍😫🐸😻😇🙂🏳️
+searchlook	4	04-field-settled	w 1		search		🐱👍😫🐸😻😇🙂🏳️
+searchlook	5	05-q-kat	type:կատ		search	կատ	👩‍🎤👨‍🎤🎭⏭️🔀😹😻😸
+searchlook	6	06-nomatch	type:քքք		search	կատքքք	
+searchlook	7	07-face	t 42.5 839.8		panel	կատքքք	Frequently Used: 🐱👍😫🐸😻😇🙂🏳️🏴🏁
+searchlook	8	08-face-settled	w 1		panel	կատքքք	Frequently Used: 🐱👍😫🐸😻😇🙂🏳️🏴🏁
+film	1	01	w 1		letters		
+film	2	02	t 42.5 839.8		panel		Frequently Used: 🐱👍😫🐸😻😇🙂🏳️🏴🏁
+film	3	03	w 1.5		panel		Frequently Used: 🐱👍😫🐸😻😇🙂🏳️🏴🏁
+film	4	04	tap:Animals & Nature category		panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	5	05	w 1.5		panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	6	06	t 30 585 1		panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	7	07	w 1.5		panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	8	08	t 30 623.7		panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	9	09	w 1.5		panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	10	10	t 30 623.7	🐱	panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	11	11	w 1.5	🐱	panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	12	12	t 201 516	🐱	search		🐱👍😫🐸😻😇🙂🏳️
+film	13	13	w 1.5	🐱	search		🐱👍😫🐸😻😇🙂🏳️
+film	14	14	type:կ	🐱	search	կ	🕋🎞️📔🍼🥛🧋💧🩸
+film	15	15	w 1.5	🐱	search	կ	🕋🎞️📔🍼🥛🧋💧🩸
+film	16	16	t 42.5 839.8	🐱	panel	կ	Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	17	17	w 1.5	🐱	panel	կ	Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	18	18	t 42.5 839.8	🐱	letters		
+film	19	19	w 1.5	🐱	letters		

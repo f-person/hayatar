@@ -1,0 +1,10 @@
+change	step_began	first_changed_frame	last_changed_frame	changing_for	keyboard_top_before	keyboard_top_after
+letters to panel (emoji key)	3.331	3.545	3.782	0.237	300.00	300.00
+category key scrolls the panel	6.197	6.517	6.517	0.000	300.00	300.00
+emoji 🐶 held 1 s (pressed look)	8.631	9.020	10.215	1.195	300.00	300.00
+emoji 🐱 tapped right after the hold	12.642					
+emoji 🐱 tapped again	15.148	15.475	15.517	0.042	300.00	300.00
+panel to search (field tapped)	17.635	18.288	18.288	0.000	300.00	300.00
+a letter typed in search	20.387	20.652	20.807	0.155	300.00	300.00
+search to panel (emoji key)	22.854	23.063	23.598	0.535	300.00	300.00
+panel to letters (ԱԲԳ key)	26.016	26.565	26.580	0.015	300.00	300.00

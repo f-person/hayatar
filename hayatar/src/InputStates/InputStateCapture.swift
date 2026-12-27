@@ -17,7 +17,7 @@ struct InputStateCaptureRequest {
     let reportsTyping: Bool
 
     /// Lets a script switch keyboard settings before a run: `-inputStateCaptureSuggestions on|off`,
-    /// `-inputStateCaptureLikelyLetters on|off`, `-inputStateCaptureSwipeTyping on|off` and
+    /// `-inputStateCaptureLikelyLetters on|off`, `-inputStateCaptureSwipeTyping on|off`, `-inputStateCaptureEmojiKey on|off` and
     /// `-inputStateCaptureTheme standard|brown|darkRed|teal|pink|carrot`,
     /// `-inputStateCaptureSuggestionBarHeight compact|medium|tall` and `-inputStateCaptureKeySize standard|compact`.
     static func applySettingsLaunchArguments() {
@@ -31,6 +31,9 @@ struct InputStateCaptureRequest {
         }
         if let choice = arguments.string(forKey: "inputStateCaptureSwipeTyping") {
             defaults.enableSwipeTyping.value = choice == "on"
+        }
+        if let choice = arguments.string(forKey: "inputStateCaptureEmojiKey") {
+            defaults.showEmojiKey.value = choice == "on"
         }
         if let dictionary = arguments.string(forKey: "inputStateCaptureDictionary").flatMap(SpellCheckDictionary.init(rawValue:)) {
             defaults.spellCheckDictionary.value = dictionary.rawValue

@@ -1,0 +1,218 @@
+phase	number	name	step	field_text	shown	query	first_emoji
+panel	1	01-letters	w 0.5		letters		
+panel	2	02	emoji		panel		Frequently Used: 😂❤️😍😒👌☺️😊😘😭😩
+panel	3	03-rest	w 1		panel		Frequently Used: 😂❤️😍😒👌☺️😊😘😭😩
+panel	4	04	tap:Smileys & People category		panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+panel	5	05-category-1	w 1		panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+panel	6	06	tap:Animals & Nature category		panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+panel	7	07-category-2	w 1		panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+panel	8	08	tap:Food & Drink category		panel		Food & Drink: 🍏🍎🍐🍊🍋🍋‍🟩🍌🍉🍇🍓
+panel	9	09-category-3	w 1		panel		Food & Drink: 🍏🍎🍐🍊🍋🍋‍🟩🍌🍉🍇🍓
+panel	10	10	tap:Activity category		panel		Activity: ⚽️🏀🏈⚾️🥎🎾🏐🏉🥏🎱
+panel	11	11-category-4	w 1		panel		Activity: ⚽️🏀🏈⚾️🥎🎾🏐🏉🥏🎱
+panel	12	12	tap:Travel & Places category		panel		Travel & Places: 🚗🚕🚙🚌🚎🏎️🚓🚑🚒🚐
+panel	13	13-category-5	w 1		panel		Travel & Places: 🚗🚕🚙🚌🚎🏎️🚓🚑🚒🚐
+panel	14	14	tap:Objects category		panel		Objects: ⌚️📱📲💻⌨️🖥️🖨️🖱️🖲️🕹️
+panel	15	15-category-6	w 1		panel		Objects: ⌚️📱📲💻⌨️🖥️🖨️🖱️🖲️🕹️
+panel	16	16	tap:Symbols category		panel		Symbols: 🩷❤️🧡💛💚🩵💙💜🖤🩶
+panel	17	17-category-7	w 1		panel		Symbols: 🩷❤️🧡💛💚🩵💙💜🖤🩶
+panel	18	18	tap:Flags category		panel		Flags: 🏳️🏴🏴‍☠️🏁🚩🏳️‍🌈🏳️‍⚧️🇺🇳🇦🇫🇦🇽
+panel	19	19-category-8	w 1		panel		Flags: 🏳️🏴🏴‍☠️🏁🚩🏳️‍🌈🏳️‍⚧️🇺🇳🇦🇫🇦🇽
+panel	20	20	tap:Frequently Used category		panel		Frequently Used: 😂❤️😍😒👌☺️😊😘😭😩
+panel	21	21-category-9	w 1		panel		Frequently Used: 😂❤️😍😒👌☺️😊😘😭😩
+panel	22	22	tap:Smileys & People category		panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+panel	23	23	w 1		panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+panel	24	24-dragged	t 300 650 f 150 650 1		panel		Smileys & People: 😉😌😍🥰😘😗😙😚😋😛
+panel	25	25-dragged-settled	w 1		panel		Smileys & People: 😉😌😍🥰😘😗😙😚😋😛
+panel	26	26-dragged-short	t 300 650 f 230 650 1		panel		Smileys & People: 😗😙😚😋😛😝😜🤪🤨🧐
+panel	27	27-dragged-short-settled	w 1		panel		Smileys & People: 😗😙😚😋😛😝😜🤪🤨🧐
+panel	28	28-abc	t 42.5 839.8		letters		
+panel	29	29-abc-settled	w 1		letters		
+panel	30	30-back	t 42.5 839.8		panel		Smileys & People: 😗😙😚😋😛😝😜🤪🤨🧐
+panel	31	31-back-settled	w 1		panel		Smileys & People: 😗😙😚😋😛😝😜🤪🤨🧐
+insert	1	01	emoji	Nice 👍🏽	panel		Smileys & People: 😗😙😚😋😛😝😜🤪🤨🧐
+insert	2	02	tap:Smileys & People category	Nice 👍🏽	panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+insert	3	03-smileys	w 1	Nice 👍🏽	panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+insert	4	04-tap-1	tap:😀	Nice 👍🏽	panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+insert	5	05-tap-2	tap:😃	Nice 👍🏽	panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+insert	6	06-tap-3	tap:😄	Nice 👍🏽	panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+insert	7	07-panel-after-taps	w 0.5	Nice 👍🏽	panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+insert	8	08-delete-tap	tap:delete	Nice 👍🏽	panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+insert	9	09	w 1	Nice 👍🏽	panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+insert	10	10-hold-delete-1	hold:delete:1	Nice 👍🏽	panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+insert	11	11	w 1	Nice 👍🏽	panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+insert	12	12-hold-delete-3	hold:delete:3	Nice 👍🏽	panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+insert	13	13	w 1	Nice 👍🏽	panel		Smileys & People: 😀😃😄😁😆🥹😅😂🤣🥲
+insert	14	14	tap:Frequently Used category	Nice 👍🏽	panel		Frequently Used: 😄😃😀😂❤️😍😒👌☺️😊
+insert	15	15-frequently-used	w 1	Nice 👍🏽	panel		Frequently Used: 😄😃😀😂❤️😍😒👌☺️😊
+tones	1	01	emoji		panel		Frequently Used: 😄😃😀😂❤️😍😒👌☺️😊
+tones	2	02-rest	w 1		panel		Frequently Used: 😄😃😀😂❤️😍😒👌☺️😊
+tones	3	03-held	burst:👍:1.5		menu		
+tones	4	04-menu	w 1		menu		
+tones	5	05-tone-3	tone:3	👍🏽	panel		Frequently Used: 😄😃😀😂❤️😍😒👌☺️😊
+tones	6	06-after-tone	w 1	👍🏽	panel		Frequently Used: 😄😃😀😂❤️😍😒👌☺️😊
+tones	7	07-held-again	burst:👍🏽:1.5	👍🏽	panel		Frequently Used: 😄😃😀😂❤️😍😒👌☺️😊
+tones	8	08-menu-again	w 1	👍🏽	panel		Frequently Used: 😄😃😀😂❤️😍😒👌☺️😊
+tones	9	09-outside	t 316 739	👍🏽	panel		Frequently Used: 😄😃😀😂❤️😍😒👌☺️😊
+tones	10	10-after-outside	w 1	👍🏽	panel		Frequently Used: 😄😃😀😂❤️😍😒👌☺️😊
+tones	11	11-plain-held	burst:😀:1.5	👍🏽	panel		Frequently Used: 😄😃😀😂❤️😍😒👌☺️😊
+tones	12	12-after-plain	w 1	👍🏽	panel		Frequently Used: 😄😃😀😂❤️😍😒👌☺️😊
+tones	1	01-relaunched-letters	w 0.5		letters		
+tones	2	02	emoji		panel		Frequently Used: 👍🏽😄😃😀😂❤️😍😒👌☺️
+tones	3	03-relaunched	w 1		panel		Frequently Used: 👍🏽😄😃😀😂❤️😍😒👌☺️
+search	1	01	emoji		panel		Frequently Used: 👍🏽😄😃😀😂❤️😍😒👌☺️
+search	2	02-field	t 201 516		search		👍🏽😄😃😀😁😆🥹😅
+search	3	03-field-settled	w 1		search		👍🏽😄😃😀😁😆🥹😅
+search	4	04-empty	results				
+search	5	05	clear		search		😁😆🥹😅😂🤣🥲☺️
+search	6	06-q-sir	type:սիր		search	սիր	🦚🏩💍💎💏💑💒💙
+search	7	07-r-sir	results				
+search	8	08	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	9	09-q-kat	type:կատ		search	կատ	👩‍🎤👨‍🎤🎭⏭️🔀😹😻😸
+search	10	10-r-kat	results				
+search	11	11	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	12	12-q-drosh	type:դրոշ		search	դրոշ	🏁🏴🏳️🎋🎌📪📫📬
+search	13	13-r-drosh	results				
+search	14	14	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	15	15-q-zhp	type:ժպ		search	ժպ	🙂😇😻😸😺😼😄😃
+search	16	16-r-zhp	results				
+search	17	17	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	18	18-q-k1	type:ք		search	ք	🌆🏙️🍰🍪🍩🍫🍬🍨
+search	19	19-r-k1	results				
+search	20	20	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	21	21-q-s1	type:ս		search	ս	🍫🔞🛷🎚️🪖⛑️🌳🛴
+search	22	22-r-s1	results				
+search	23	23	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	24	24-q-ka	type:կա		search	կա	🕋🎞️📔🍼🥛🧋💧🩸
+search	25	25-r-ka	results				
+search	26	26	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	27	27-q-katu	type:կատու		search	կատու	😹😻😸🐱😺😼🐈🐈‍⬛
+search	28	28-r-katu	results				
+search	29	29	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	30	30-q-atu	type:ատու		search	ատու	
+search	31	31-r-atu	results				
+search	32	32	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	33	33-q-rosh	type:րոշ		search	րոշ	
+search	34	34-r-rosh	results				
+search	35	35	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	36	36-q-sirt	type:սիրտ		search	սիրտ	💙💚😻🧡💑🩺🫀
+search	37	37-r-sirt	results				
+search	38	38	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	39	39-q-katu-zhp	type:կատու ժպ		search	կատու ժպ	😻😸😺😼
+search	40	40-r-katu-zhp	results				
+search	41	41	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	42	42-q-zhp-katu	type:ժպ կատու		search	ժպ կատու	
+search	43	43-r-zhp-katu	results				
+search	44	44	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	45	45-q-kanach-sirt	type:կանաչ սիրտ		search	կանաչ սիրտ	💚
+search	46	46-r-kanach-sirt	results				
+search	47	47	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	48	48-q-sirt-kanach	type:սիրտ կանաչ		search	սիրտ կանաչ	💚
+search	49	49-r-sirt-kanach	results				
+search	50	50	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	51	51-q-katu-none	type:կատու քք		search	կատու քք	
+search	52	52-r-katu-none	results				
+search	53	53	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	54	54-q-katu-capital	type:Կատու		search	Կատու	😹😻😸🐱😺😼🐈🐈‍⬛
+search	55	55-r-katu-capital	results				
+search	56	56	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	57	57-q-katu-capitals	type:ԿԱՏՈՒ		search	ԿԱՏՈՒ	😹😻😸🐱😺😼🐈🐈‍⬛
+search	58	58-r-katu-capitals	results				
+search	59	59	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	60	60-q-arev-ligature	type:արև		search	արև	
+search	61	61-r-arev-ligature	results				
+search	62	62	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	63	63-q-arev-letters	type:արեւ		search	արեւ	🌞🌻🌅🌆🌄🌇🌥️🌤️
+search	64	64-r-arev-letters	results				
+search	65	65	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	66	66-q-sev-ligature	type:սև		search	սև	
+search	67	67-r-sev-ligature	results				
+search	68	68	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	69	69-q-sev-letters	type:սեւ		search	սեւ	🏴🔲🐈‍⬛
+search	70	70-r-sev-letters	results				
+search	71	71	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	72	72-q-but	type:բութ		search	բութ	👍🏽👎
+search	73	73-r-but	results				
+search	74	74	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	75	75-q-demq	type:դեմք		search	դեմք	😀🙂😃😄🙈🤤🤭😇
+search	76	76-r-demq	results				
+search	77	77	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	78	78-q-none	type:քքք		search	քքք	
+search	79	79-r-none	results				
+search	80	80	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	81	81-empty-delete	tap:delete		search		👍🏽😄😃😀😁😆🥹😅
+search	82	82-kat	type:կատ		search	կատ	👩‍🎤👨‍🎤🎭⏭️🔀😹😻😸
+search	83	83-letter-delete	tap:delete		search	կա	🕋🎞️📔🍼🥛🧋💧🩸
+search	84	84-face	t 42.5 839.8		panel	կա	Frequently Used: 👍🏽😄😃😀😂❤️😍😒👌☺️
+search	85	85-face-settled	w 1		panel	կա	Frequently Used: 👍🏽😄😃😀😂❤️😍😒👌☺️
+search	86	86-reopen	t 201 516		search	կա	🕋🎞️📔🍼🥛🧋💧🩸
+search	87	87-reopen-settled	w 1		search	կա	🕋🎞️📔🍼🥛🧋💧🩸
+search	88	88-done	tap:արված է		letters		
+search	89	89-done-settled	w 1		letters		
+search	90	90-emoji-again	t 42.5 839.8		panel		Frequently Used: 👍🏽😄😃😀😂❤️😍😒👌☺️
+search	91	91-emoji-again-settled	w 1		panel		Frequently Used: 👍🏽😄😃😀😂❤️😍😒👌☺️
+search	92	92-field-again	t 201 516		search		👍🏽😄😃😀😁😆🥹😅
+search	93	93	clear		search		👍🏽😄😃😀😁😆🥹😅
+search	94	94-but	type:բութ		search	բութ	👍👎
+search	95	95-but-held	burst:@29.5,564.5:1.5		search	բութ	👍👎
+search	96	96-but-after	w 1		search	բութ	👍👎
+searchtaps	1	01	emoji		panel		Frequently Used: 😻😇🙂🏳️🏴🏁🎭👨‍🎤👩‍🎤💍
+searchtaps	2	02	t 201 516		search		😻😇🙂🏳️🏴🏁🎭👨‍🎤
+searchtaps	3	03	w 1		search		😻😇🙂🏳️🏴🏁🎭👨‍🎤
+searchtaps	4	04	clear		search		😻😇🙂🏳️🏴🏁🎭👨‍🎤
+searchtaps	5	05-again-sir	type:սիր		search	սիր	🦚🏩💍💎💏💑💒💙
+searchtaps	6	06-tap-sir-1	t 29.5 564.5	🦚	search	սիր	🦚🏩💍💎💏💑💒💙
+searchtaps	7	07-tap-sir-2	t 82.5 564.5	🦚🏩	search	սիր	🦚🏩💍💎💏💑💒💙
+searchtaps	8	08-tap-sir-3	t 135.5 564.5	🦚🏩💍	search	սիր	🦚🏩💍💎💏💑💒💙
+searchtaps	9	09-used-sir	w 0.5	🦚🏩💍	search	սիր	🦚🏩💍💎💏💑💒💙
+searchtaps	1	01	emoji		panel		Frequently Used: 😻😇🙂🏳️🏴🏁🎭👨‍🎤👩‍🎤💍
+searchtaps	2	02	t 201 516		search		😻😇🙂🏳️🏴🏁🎭👨‍🎤
+searchtaps	3	03	w 1		search		😻😇🙂🏳️🏴🏁🎭👨‍🎤
+searchtaps	4	04	clear		search		😻😇🙂🏳️🏴🏁🎭👨‍🎤
+searchtaps	5	05-again-kat	type:կատ		search	կատ	👩‍🎤👨‍🎤🎭⏭️🔀😹😻😸
+searchtaps	6	06-tap-kat-1	t 29.5 564.5	👩‍🎤	search	կատ	👩‍🎤👨‍🎤🎭⏭️🔀😹😻😸
+searchtaps	7	07-tap-kat-2	t 82.5 564.5	👩‍🎤👨‍🎤	search	կատ	👩‍🎤👨‍🎤🎭⏭️🔀😹😻😸
+searchtaps	8	08-tap-kat-3	t 135.5 564.5	👩‍🎤👨‍🎤🎭	search	կատ	👩‍🎤👨‍🎤🎭⏭️🔀😹😻😸
+searchtaps	9	09-used-kat	w 0.5	👩‍🎤👨‍🎤🎭	search	կատ	👩‍🎤👨‍🎤🎭⏭️🔀😹😻😸
+searchtaps	1	01	emoji		panel		Frequently Used: 😻😇🙂🏳️🏴🏁🎭👨‍🎤👩‍🎤💍
+searchtaps	2	02	t 201 516		search		😻😇🙂🏳️🏴🏁🎭👨‍🎤
+searchtaps	3	03	w 1		search		😻😇🙂🏳️🏴🏁🎭👨‍🎤
+searchtaps	4	04	clear		search		😻😇🙂🏳️🏴🏁🎭👨‍🎤
+searchtaps	5	05-again-drosh	type:դրոշ		search	դրոշ	🏁🏴🏳️🎋🎌📪📫📬
+searchtaps	6	06-tap-drosh-1	t 29.5 564.5	🏁	search	դրոշ	🏁🏴🏳️🎋🎌📪📫📬
+searchtaps	7	07-tap-drosh-2	t 82.5 564.5	🏁🏴	search	դրոշ	🏁🏴🏳️🎋🎌📪📫📬
+searchtaps	8	08-tap-drosh-3	t 135.5 564.5	🏁🏴🏳️	search	դրոշ	🏁🏴🏳️🎋🎌📪📫📬
+searchtaps	9	09-used-drosh	w 0.5	🏁🏴🏳️	search	դրոշ	🏁🏴🏳️🎋🎌📪📫📬
+searchtaps	1	01	emoji		panel		Frequently Used: 😻😇🙂🏳️🏴🏁🎭👨‍🎤👩‍🎤💍
+searchtaps	2	02	t 201 516		search		😻😇🙂🏳️🏴🏁🎭👨‍🎤
+searchtaps	3	03	w 1		search		😻😇🙂🏳️🏴🏁🎭👨‍🎤
+searchtaps	4	04	clear		search		😻😇🙂🏳️🏴🏁🎭👨‍🎤
+searchtaps	5	05-again-zhp	type:ժպ		search	ժպ	🙂😇😻😸😺😼😄😃
+searchtaps	6	06-tap-zhp-1	t 29.5 564.5	🙂	search	ժպ	🙂😇😻😸😺😼😄😃
+searchtaps	7	07-tap-zhp-2	t 82.5 564.5	🙂😇	search	ժպ	🙂😇😻😸😺😼😄😃
+searchtaps	8	08-tap-zhp-3	t 135.5 564.5	🙂😇😻	search	ժպ	🙂😇😻😸😺😼😄😃
+searchtaps	9	09-used-zhp	w 0.5	🙂😇😻	search	ժպ	🙂😇😻😸😺😼😄😃
+searchtaps	1	01	emoji		panel		Frequently Used: 😻😇🙂🏳️🏴🏁🎭👨‍🎤👩‍🎤💍
+searchtaps	2	02	t 201 516		search		😻😇🙂🏳️🏴🏁🎭👨‍🎤
+searchtaps	3	03	w 1		search		😻😇🙂🏳️🏴🏁🎭👨‍🎤
+searchtaps	4	04	clear		search		😻😇🙂🏳️🏴🏁🎭👨‍🎤
+searchtaps	5	05-empty-after	results				
+film	1	01	w 1		letters		
+film	2	02	t 42.5 839.8		panel		Frequently Used: 🐸🐱😻😇🙂🏳️🏴🏁🎭👨‍🎤
+film	3	03	w 1.5		panel		Frequently Used: 🐸🐱😻😇🙂🏳️🏴🏁🎭👨‍🎤
+film	4	04	tap:Animals & Nature category		panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	5	05	w 1.5		panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	6	06	t 30 585 1		panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	7	07	w 1.5		panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	8	08	t 30 623.7		panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	9	09	w 1.5		panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	10	10	t 30 623.7	🐱	panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	11	11	w 1.5	🐱	panel		Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	12	12	t 201 516	🐱	search		🐸🐱😻😇🙂🏳️🏴🏁
+film	13	13	w 1.5	🐱	search		🐸🐱😻😇🙂🏳️🏴🏁
+film	14	14	type:կ	🐱	search	կ	🕋🎞️📔🍼🥛🧋💧🩸
+film	15	15	w 1.5	🐱	search	կ	🕋🎞️📔🍼🥛🧋💧🩸
+film	16	16	t 42.5 839.8	🐱	panel	կ	Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	17	17	w 1.5	🐱	panel	կ	Animals & Nature: 🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨
+film	18	18	t 42.5 839.8	🐱	letters		
+film	19	19	w 1.5	🐱	letters		
