@@ -1,0 +1,43 @@
+# name	input state id	touches
+# touches: paths of tool/touch_injector, joined by ` | `: `1=` the finger that holds the space bar, `2=` a second
+# finger. A path is `<seconds>:<point>` steps; {key} is a key's centre, {key+dx,dy} a point that far right and down
+# of it, {screen+x,y} a point of the screen. {space+60,-100} is a letter key two rows above the space bar.
+# The first finger goes down within 30 pt of the space bar's middle: Hayatar's is narrower with its emoji key shown.
+# The text of realWorld.selectionRecordingText is "Alpha beta gamma. Delta epsilon zeta eta.⏎Theta iota ka|ppa lambda mu.⏎⏎Nu xi omicron."
+# with the caret at 55; its second line starts at 42.
+noSecondFinger	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space-100,0} 4.5:{space-100,0}
+tapThenLeft	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space-100,0} 4.5:{space-100,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100}
+tapThenRight	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space+20,0} 4.5:{space+20,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100}
+tapThenLeftThenRightPastAnchor	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space-80,0} 5:{space-80,0} 7:{space+0,0} 7.5:{space+0,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100}
+tapThenLeftRightLeft	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space-80,0} 5:{space-80,0} 6:{space-60,0} 7:{space-60,0} 9:{space-120,0} 9.5:{space-120,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100}
+tapThenRightThenLeftPastAnchor	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space+0,0} 5:{space+0,0} 7:{space-80,0} 7.5:{space-80,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100}
+tapThenUpThenDown	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4.5:{space-40,-30} 5:{space-40,-30} 6.5:{space-40,0} 7:{space-40,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100}
+tapThenLift	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3.5:{space-40,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100}
+tapBeforeMoving	realWorld.selectionRecordingText	1=0:{space} 1.5:{space} 2.5:{space-60,0} 3:{space-60,0} | 2=0.9:{space+60,-100} 1.0:{space+60,-100}
+tapWhileMoving	realWorld.selectionRecordingText	1=0:{space} 1:{space} 3:{space-80,0} 3.5:{space-80,0} | 2=2.0:{space+60,-100} 2.1:{space+60,-100}
+twoTapsApart	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space-80,0} 5:{space-80,0} 6:{space-120,0} 6.5:{space-120,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100} | 2=4.5:{space+60,-100} 4.6:{space+60,-100}
+threeTapsApart	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space-80,0} 5:{space-80,0} 6:{space-120,0} 7:{space-120,0} 8:{space-160,0} 8.5:{space-160,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100} | 2=4.5:{space+60,-100} 4.6:{space+60,-100} | 2=6.5:{space+60,-100} 6.6:{space+60,-100}
+doubleTap	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3.5:{space-40,0} 4.5:{space-80,0} 5:{space-80,0} | 2=2.5:{space+60,-100} 2.58:{space+60,-100} | 2=2.7:{space+60,-100} 2.78:{space+60,-100}
+tripleTap	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3.5:{space-40,0} 4.5:{space-80,0} 5:{space-80,0} | 2=2.5:{space+60,-100} 2.58:{space+60,-100} | 2=2.7:{space+60,-100} 2.78:{space+60,-100} | 2=2.9:{space+60,-100} 2.98:{space+60,-100}
+doubleTapThenLift	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 4:{space-40,0} | 2=2.5:{space+60,-100} 2.58:{space+60,-100} | 2=2.7:{space+60,-100} 2.78:{space+60,-100}
+tapOnSpaceBar	realWorld.selectionRecordingText	1=0:{space-30,0} 1:{space-30,0} 2:{space-70,0} 3:{space-70,0} 4:{space-110,0} 4.5:{space-110,0} | 2=2.5:{space+35,0} 2.6:{space+35,0}
+tapOnReturn	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space-100,0} 4.5:{space-100,0} | 2=2.5:{return} 2.6:{return}
+tapOnDelete	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space-100,0} 4.5:{space-100,0} | 2=2.5:{delete} 2.6:{delete}
+tapAboveKeyboard	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space-100,0} 4.5:{space-100,0} | 2=2.5:{screen+200,450} 2.6:{screen+200,450}
+secondFingerHeld	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space-80,0} 5:{space-80,0} 6:{space-120,0} 6.5:{space-120,0} | 2=2.5:{space+60,-100} 4.5:{space+60,-100}
+secondFingerLongPress	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 5:{space-40,0} 6:{space-80,0} 6.5:{space-80,0} | 2=2.5:{space+60,-100} 4.5:{space+60,-100}
+secondFingerDrags	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 5.5:{space-40,0} | 2=2.5:{space+60,-100} 3:{space+60,-100} 4:{space+0,-100} 4.5:{space+0,-100}
+secondFingerSlidesBriefly	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space-80,0} 4.5:{space-80,0} | 2=2.5:{space+60,-100} 2.7:{space+30,-100}
+firstLiftsSecondStays	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} | 1=4:{space} 4.1:{space} | 2=2.5:{space+60,-100} 2.99:{space+60,-100}
+secondFingerBeforeTheMode	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 2.5:{space-40,0} | 2=0.15:{space+60,-100} 0.25:{space+60,-100}
+selectThenTouchAgainSoon	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 3.5:{space-70,0} 3.6:{space-70,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100} | 1=3.85:{space} 4:{space} 5:{space-30,0} 5.3:{space-30,0}
+selectThenHoldAgainLater	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space-70,0} 4.3:{space-70,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100} | 1=6:{space} 7:{space} 8:{space-30,0} 8.3:{space-30,0}
+selectThenType	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space-70,0} 4.3:{space-70,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100} | 1=6:{space+60,-100} 6.1:{space+60,-100}
+selectThenDelete	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space-70,0} 4.3:{space-70,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100} | 1=6:{delete} 6.1:{delete}
+selectThenSpace	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4:{space-70,0} 4.3:{space-70,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100} | 1=6:{space} 6.1:{space}
+tapThenUp	realWorld.selectionRecordingText	1=0:{space} 1:{space} 2:{space-40,0} 3:{space-40,0} 4.5:{space-40,-30} 5:{space-40,-30} | 2=2.5:{space+60,-100} 2.6:{space+60,-100}
+tapThenDown	realWorld.selectionRecordingText	1=0:{space+0,-20} 1:{space+0,-20} 2:{space-40,-20} 3:{space-40,-20} 4.5:{space-40,20} 5:{space-40,20} | 2=2.5:{space+60,-100} 2.6:{space+60,-100}
+tapThenLeftPastTextStart	documentContext.endOfWord	1=0:{space+30,0} 1:{space+30,0} 2:{space+0,0} 3:{space+0,0} 5:{space-130,0} 5.5:{space-130,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100}
+tapThenFastLeft	realWorld.selectionRecordingText	1=0:{space+30,0} 1:{space+30,0} 2:{space-10,0} 3:{space-10,0} 3.25:{space-70,0} 3.7:{space-70,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100}
+withWordSelected	documentContext.wordSelected	1=0:{space} 1:{space} 2:{space-16,0} 3:{space-16,0} 4:{space-50,0} 4.5:{space-50,0} | 2=2.5:{space+60,-100} 2.6:{space+60,-100}
+acrossEmoji	documentContext.afterEmoji	1=0:{space} 1:{space} 1.5:{space+0,0} 3:{space-30,0} 3.5:{space-30,0} | 2=0.9:{space+60,-100} 1.0:{space+60,-100}

@@ -243,8 +243,8 @@ drawn left edge, to a third of a point. Nothing here was measured with a real fi
 
 ### Not measurable here
 
-Haptics and sounds: the simulator plays neither, so whether iOS ticks when the mode starts is unknown. A second
-finger: the script has one. Both need a look on a device.
+Haptics and sounds: the simulator plays neither, so whether iOS ticks when the mode starts is unknown; that needs a
+look on a device. What a second finger does is in the next section.
 
 ### What Hayatar does
 
@@ -271,7 +271,84 @@ Differences from iOS, all following from the one call a keyboard extension has f
 - **No floating caret and no glow**: the field draws its ordinary caret.
 - **Past an end of the text** extra travel is dropped, and turning back moves the caret at once.
 - Fast strokes return the keys at once; iOS keeps them blank half a second.
-- A second finger is ignored while the caret is being moved. No haptic is played when the mode starts.
+- No haptic is played when the mode starts.
+
+## Selecting in caret mode (measured 2026-12-27)
+
+While a finger moves the caret from the space bar, a second finger on the keyboard makes the caret's travel select.
+Recorded on the iOS Armenian keyboard of iOS 27.2 (iPhone 18 Pro simulator) by `tool/measure_caret_selection.sh`: every
+row of `tool/caret_selection/experiments.tsv` is one scripted touch of two fingers, during which the app reports the
+field's selection at every change. Tables: `reference/keyboard/iphone-18-pro-ios27.2/armenian/caret-selection/`
+(`summary.tsv`, and per experiment `selection.tsv`). Experiment names below are those of the table. Selections are
+written start+length in UTF-16 units; the recorded text has its caret at 55 and its second line from 42.
+
+The second finger is scripted by `tool/touch_injector`, which sends touches the way Simulator.app sends the mouse:
+Xcode's interaction tools put every finger of a gesture down at the same moment, and two fingers down together type
+instead (`secondFingerBeforeTheMode`). Nothing here was done with real fingers or on a device.
+
+### What iOS does
+
+- **A second finger going down starts it**, on any key (a letter, the space bar, return, delete: `tapOn…`) and types or
+  deletes nothing. It need not lift: travel selects while it is still down (`secondFingerHeld`). A touch above the
+  keyboard does nothing (`tapAboveKeyboard`).
+- **The caret's place at that moment is where the selection starts**, whether the caret had moved before
+  (`tapThenLeft`), was moving (`tapWhileMoving`) or had not moved yet (`tapBeforeMoving`).
+- **The selection only grows.** It spans the furthest the caret has been either way since. Travel back over it takes
+  nothing out (`tapThenLeftRightLeft`: 43+6 stayed through 20 pt of travel back and grew again only past 43), and travel
+  back past where it started widens the other end (`tapThenLeftThenRightPastAnchor`: 43+6 became 43+12 once the finger
+  had come back the 40 pt it went; `tapThenRightThenLeftPastAnchor` the same the other way).
+- The caret selects at the pace it moves at: the same steps for the same travel, the same gain for fast strokes
+  (`tapThenFastLeft`), whole emoji (`acrossEmoji`), stopping at the start of the line (`tapThenLeft` stopped at 42) and
+  of the text (`tapThenLeftPastTextStart`).
+- Travel up or down selects by lines in a text view (`tapThenUp`: 49+0 became 7+42; `tapThenDown`), and growing only
+  holds there too (`tapThenUpThenDown`).
+- **Further fingers change nothing**: a second and a third tap leave the selection and where it started
+  (`twoTapsApart`, `threeTapsApart`), and two or three quick taps select as one does, no word or sentence
+  (`doubleTap`, `tripleTap`). The second finger's own travel moves nothing (`secondFingerDrags`).
+- A second finger with no travel after it selects nothing (`tapThenLift`, `doubleTapThenLift`).
+- **Lifting leaves the selection**, with the field's handles. The keys return as after any caret move (at once after
+  travel, in one recording). A key typed then replaces it, delete removes it (`selectThenType`, `selectThenDelete`,
+  `selectThenSpace`).
+- **Holding the space bar again drops the selection for a caret at its start the moment the keys blank**, 0.39 s
+  after the press and before any travel (`selectThenHoldAgainLater`, `selectThenTouchAgainSoon`), as it does for a
+  selection made in the field (`withWordSelected`).
+- Nothing on the keyboard looks different while selecting: the same blank keys.
+
+Not measurable here: haptics, and anything a real finger does that a script does not.
+
+### What Hayatar does
+
+The rules are in the core (`TypingSession`, `CaretSelection`), pinned by `CaretSelectionTests`; `KeyboardView` reports
+the second finger. Same start, same growing only, same indifference to further fingers, same lift, same drop of a
+selection when the keys blank.
+
+**A keyboard extension has no call that selects.** Hayatar holds the selection as marked text, all of it selected:
+the text beside the selection is deleted and put back as marked text one step wider (`FieldReader`). The field then
+shows a selection with its handles, typing replaces it and delete removes it. What probing a text view showed, and the
+code keeps to:
+
+- `adjustTextPosition` while text is marked takes the marked text out of the field. Before the caret is moved off a
+  held selection the selection is typed back (`insertText`), and every caret move over a selection unmarks first.
+- `unmarkText` keeps the text and collapses the selection, so a selection cannot be handed over as an ordinary one.
+- After `setMarkedText("")` the field drops the next delete or caret step sent with it while the proxy's copy of the
+  text says it happened, and a marked character put in the selection's place and deleted stays in the field when
+  nothing follows. A step therefore deletes the selection itself (one `deleteBackward`), then the text beside it.
+- Deleting marked text leaves the spaces around it, where a field takes the space before a selected word; Hayatar
+  deletes that space itself.
+- The text put back is the keyboard's copy of the field's text, read when the second finger came down; while the
+  finger moves the field is not read, as in caret mode.
+
+Differences from iOS:
+
+- **The field's text is rewritten at every step.** An app sees edits where iOS only moves a selection, so an undo
+  history and a "typing" notice may be touched. In a text view with formatting the selected text loses its own:
+  probed with a red underlined word beside a bold one, both came back in the formatting at the place they were put
+  back (bold). The proxy takes plain strings only, so a keyboard cannot put formatting back.
+- **The selection ends where the text the field shows the keyboard ends** (often the paragraph); iOS ends at the line.
+- **No selecting by lines**: vertical travel does nothing, as in caret mode.
+- The selection steps by characters of 8 pt, as the caret does.
+- A selection later changed by its handles is still marked text underneath; typing replaces the marked part.
+- A finger on the suggestion bar does not start it; any place on the keys does.
 
 ## Which key a tap goes to (measured 2026-12-23)
 

@@ -25,6 +25,10 @@ dictionary engine (`fastspell/`). Behaviour decisions and measurements are in `d
 - Device runs and captures: `tool/capture_input_states.sh`, `tool/capture_key_presses.sh` (simulator, on the builder);
   `tool/capture_emoji_keyboard.sh` records iOS's emoji keyboard on its own simulator «iPhone 18 Pro Emoji» (enabling
   the emoji keyboard turns every globe key into an emoji key, so it stays off the other simulators).
+- Two fingers: `tool/measure_caret_selection.sh` records what a second finger does while the first holds the space bar
+  (`tool/caret_selection/experiments.tsv`), through `tool/touch_injector`, which gives each finger its own timeline.
+  Xcode's interaction tools (`mt`) put every finger down at the gesture's start, and take a simulator's identifier, not
+  a name that other simulators' names begin with.
 - Emoji: `tool/fetch_emoji_sources.sh` then `perl tool/build_emoji_table.pl` rebuild the shipped table;
   `tool/capture_hayatar_emoji.sh` screenshots the panel and the search, `tool/measure_emoji_memory.sh` measures the
   extension's memory through a look at every emoji. The panel draws emoji through `EmojiPainter` only: a label or

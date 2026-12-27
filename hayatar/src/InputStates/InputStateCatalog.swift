@@ -302,6 +302,13 @@ enum InputStateCatalog {
                    document: .caretAfter(" ")) {
             $0.autocapitalizationType = .none
         },
+        InputState("selectionRecordingText", in: .realWorld, title: "Text for recording selections",
+                   occurrence: "Sentences over several lines with the caret inside a word: where a script records how a caret or a selection moves.",
+                   host: .textView,
+                   document: DocumentContext(beforeCaret: "Alpha beta gamma. Delta epsilon zeta eta.\nTheta iota ka",
+                                             afterCaret: "ppa lambda mu.\n\nNu xi omicron.")) {
+            $0.autocapitalizationType = .none
+        },
         InputState("singleLineChat", in: .realWorld, title: "Single-line chat field",
                    occurrence: "A comment or chat field that sends on return.") {
             $0.returnKeyType = .send

@@ -116,8 +116,13 @@ final class KeyboardView: UIView {
     private let swipeTrail = SwipeTrail()
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = touches.first else { return }
         let isMovingCaret = showsCaretTrackpad && activeTouch != nil
-        guard !isMovingCaret, let touch = touches.first, let key = key(under: touch) else { return }
+        guard !isMovingCaret else {
+            delegate?.keyboardView(self, send: .anotherFingerPressed, at: touch.timestamp)
+            return
+        }
+        guard let key = key(under: touch) else { return }
         if activeTouch != nil {
             finishContact(at: touch.timestamp)
         }

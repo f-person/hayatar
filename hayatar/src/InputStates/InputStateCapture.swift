@@ -8,6 +8,10 @@ import SharedDefaults
 /// behind the keyboard with a colour, and `bars` with eight bars of colour side by side, to show how much of it the
 /// keyboard lets through. With `-inputStateCaptureTypingReport 1` every change typed into the field is reported and
 /// the field is put back as the state has it, so a script can tap many keys in a row and read what each tap typed.
+/// With `-inputStateCaptureSelectionReport 1` every change of the focused field's selection or text is reported with
+/// the time it was seen (and the marked text's range, when a keyboard has marked some), so a script can follow a caret or a selection while a touch lasts. With
+/// `-inputStateCaptureTouchReport 1` every touch on the app (the keyboard is another process) is reported as it goes
+/// down, moves and lifts, which shows what a scripted touch command really sends.
 struct InputStateCaptureRequest {
     let keyboard: InputStateKeyboard
     let states: [InputState]
@@ -15,6 +19,8 @@ struct InputStateCaptureRequest {
     /// Side by side, left to right; empty leaves the screen as it is.
     let backdrop: [Color]
     let reportsTyping: Bool
+    let reportsSelection: Bool
+    let reportsTouches: Bool
 
     /// Lets a script switch keyboard settings before a run: `-inputStateCaptureSuggestions on|off`,
     /// `-inputStateCaptureLikelyLetters on|off`, `-inputStateCaptureSwipeTyping on|off`, `-inputStateCaptureEmojiKey on|off` and
@@ -60,7 +66,9 @@ struct InputStateCaptureRequest {
             states: exactMatches.isEmpty ? InputStateCatalog.states.filter { $0.id.rawValue.hasPrefix(idFilter) } : exactMatches,
             isLandscape: arguments.string(forKey: "inputStateCaptureOrientation") == "landscape",
             backdrop: backdrop(named: arguments.string(forKey: "inputStateCaptureBackdrop")),
-            reportsTyping: arguments.bool(forKey: "inputStateCaptureTypingReport")
+            reportsTyping: arguments.bool(forKey: "inputStateCaptureTypingReport"),
+            reportsSelection: arguments.bool(forKey: "inputStateCaptureSelectionReport"),
+            reportsTouches: arguments.bool(forKey: "inputStateCaptureTouchReport")
         )
     }
 
@@ -80,6 +88,8 @@ private enum CaptureLine {
     case state(InputState)
     case ready(InputState.ID, keyboardFrame: CGRect?)
     case typed(String)
+    case selection(seconds: TimeInterval, range: NSRange, marked: NSRange?, text: String)
+    case touch(seconds: TimeInterval, finger: Int, phase: UITouch.Phase, location: CGPoint)
     case finished
     case error(String)
 
@@ -93,14 +103,32 @@ private enum CaptureLine {
         case .ready(let id, let keyboardFrame):
             return ["ready", id.rawValue, keyboardFrame.map { "\(Int($0.minY))" } ?? "", keyboardFrame.map { "\(Int($0.height))" } ?? ""]
         case .typed(let text):
-            let escaped = text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\n", with: "\\n")
-                .replacingOccurrences(of: "\t", with: "\\t")
-            return ["typed", escaped]
+            return ["typed", Self.escaped(text)]
+        case .selection(let seconds, let range, let marked, let text):
+            return ["selection", String(format: "%.3f", seconds), "\(range.location)", "\(range.length)",
+                    marked.map { "\($0.location)+\($0.length)" } ?? "", Self.escaped(text)]
+        case .touch(let seconds, let finger, let phase, let location):
+            return ["touch", String(format: "%.3f", seconds), "\(finger)", Self.name(of: phase), String(format: "%.1f", location.x), String(format: "%.1f", location.y)]
         case .finished:
             return ["finished"]
         case .error(let message):
             return ["error", message]
         }
+    }
+
+    private static func name(of phase: UITouch.Phase) -> String {
+        switch phase {
+        case .began: return "down"
+        case .moved, .stationary: return "move"
+        case .ended: return "up"
+        case .cancelled: return "cancel"
+        default: return "other"
+        }
+    }
+
+    private static func escaped(_ text: String) -> String {
+        text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\n", with: "\\n")
+            .replacingOccurrences(of: "\t", with: "\\t")
     }
 }
 
@@ -116,6 +144,10 @@ final class InputStateCaptureSession: ObservableObject {
     private let states: [InputState]
     private let isLandscape: Bool
     private let reportsTyping: Bool
+    private let reportsSelection: Bool
+    private let reportsTouches: Bool
+    private var touchWatch: TouchWatch?
+    private var selectionWatch: SelectionWatch?
     private var pendingStates: ArraySlice<InputState>
     private var keyboardFrame = CGRect.zero
     private var generation = 0
@@ -133,6 +165,8 @@ final class InputStateCaptureSession: ObservableObject {
         states = request.states
         isLandscape = request.isLandscape
         reportsTyping = request.reportsTyping
+        reportsSelection = request.reportsSelection
+        reportsTouches = request.reportsTouches
         pendingStates = request.states[...]
     }
 
@@ -161,6 +195,11 @@ final class InputStateCaptureSession: ObservableObject {
                 observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
                     self?.reportTypingAndRestore(notification.object)
                 })
+            }
+        }
+        if reportsSelection {
+            selectionWatch = SelectionWatch { [weak self] seconds, range, marked, text in
+                self?.emit(.selection(seconds: seconds, range: range, marked: marked, text: text))
             }
         }
         CFNotificationCenterAddObserver(
@@ -207,6 +246,7 @@ final class InputStateCaptureSession: ObservableObject {
     private func reportReady() {
         guard let state = presentedState, !isAwaitingAdvance else { return }
         isAwaitingAdvance = true
+        watchTouches()
         let isKeyboardVisible = keyboardFrame.height > 0 && keyboardFrame.minY < UIScreen.main.bounds.height
         emit(.ready(state.id, keyboardFrame: isKeyboardVisible ? keyboardFrame : nil))
     }
@@ -244,10 +284,91 @@ final class InputStateCaptureSession: ObservableObject {
         }
     }
 
+    private func watchTouches() {
+        guard reportsTouches, touchWatch == nil, let window = UIWindow.keyWindowOfTheApp else { return }
+        let watch = TouchWatch { [weak self] seconds, finger, phase, location in
+            self?.emit(.touch(seconds: seconds, finger: finger, phase: phase, location: location))
+        }
+        window.addGestureRecognizer(watch)
+        touchWatch = watch
+    }
+
     private func emit(_ line: CaptureLine) {
         print((["CAPTURE"] + line.fields).joined(separator: "\t"))
         fflush(stdout)
     }
+}
+
+private extension UIWindow {
+    static var keyWindowOfTheApp: UIWindow? {
+        UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
+    }
+}
+
+/// Reports the focused field's selection, marked text and text whenever one of them is seen to have changed.
+private final class SelectionWatch {
+    private let report: (TimeInterval, NSRange, NSRange?, String) -> Void
+    private var reported: (range: NSRange, marked: NSRange?, text: String)?
+    private var frames: CADisplayLink?
+
+    init(report: @escaping (TimeInterval, NSRange, NSRange?, String) -> Void) {
+        self.report = report
+        frames = CADisplayLink(target: self, selector: #selector(reportIfChanged))
+        frames?.add(to: .main, forMode: .common)
+    }
+
+    deinit { frames?.invalidate() }
+
+    @objc private func reportIfChanged(_ frames: CADisplayLink) {
+        guard let window = UIWindow.keyWindowOfTheApp, let field = Self.focusedField(in: window), let selected = field.selectedTextRange,
+              let wholeText = field.textRange(from: field.beginningOfDocument, to: field.endOfDocument) else { return }
+        func offsets(_ range: UITextRange) -> NSRange {
+            NSRange(location: field.offset(from: field.beginningOfDocument, to: range.start), length: field.offset(from: range.start, to: range.end))
+        }
+        let range = offsets(selected)
+        let marked = field.markedTextRange.map(offsets)
+        let text = field.text(in: wholeText) ?? ""
+        guard reported?.range != range || reported?.marked != marked || reported?.text != text else { return }
+        reported = (range, marked, text)
+        report(frames.timestamp, range, marked, text)
+    }
+
+    private static func focusedField(in view: UIView) -> UITextInput? {
+        if view.isFirstResponder, let field = view as? UITextInput { return field }
+        for subview in view.subviews {
+            if let field = focusedField(in: subview) { return field }
+        }
+        return nil
+    }
+}
+
+/// Reports every touch on its window and takes none of them from the views below.
+private final class TouchWatch: UIGestureRecognizer {
+    private let report: (TimeInterval, Int, UITouch.Phase, CGPoint) -> Void
+    private var fingers: [UITouch] = []
+
+    init(report: @escaping (TimeInterval, Int, UITouch.Phase, CGPoint) -> Void) {
+        self.report = report
+        super.init(target: nil, action: nil)
+        cancelsTouchesInView = false
+        delaysTouchesBegan = false
+        delaysTouchesEnded = false
+    }
+
+    private func report(_ touches: Set<UITouch>, with event: UIEvent) {
+        for touch in touches {
+            if !fingers.contains(touch) { fingers.append(touch) }
+            report(touch.timestamp, fingers.firstIndex(of: touch)! + 1, touch.phase, touch.location(in: nil))
+        }
+        guard event.allTouches?.allSatisfy({ $0.phase == .ended || $0.phase == .cancelled }) ?? true else { return }
+        fingers.removeAll()
+        state = .failed
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) { report(touches, with: event) }
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) { report(touches, with: event) }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { report(touches, with: event) }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { report(touches, with: event) }
 }
 
 struct InputStateCaptureView: View {

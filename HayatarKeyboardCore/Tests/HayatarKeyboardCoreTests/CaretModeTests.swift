@@ -1,33 +1,6 @@
 import XCTest
 @testable import HayatarKeyboardCore
 
-private extension Typist {
-    init(before: String, after: String = "", selected: String = "", field: FieldTraits = FieldTraits()) {
-        self.init(Reference.InputState(field: field, document: DocumentContext(beforeCaret: before, selected: selected, afterCaret: after)))
-    }
-
-    /// Presses the space bar and lets the timer it asked for run out.
-    mutating func holdSpaceUntilTheKeysBlank() {
-        let delay = send(.pressed(.space)).timerAfter!
-        time += delay
-        send(.timerFired)
-    }
-
-    /// Moves the finger to `x` points right of where it went down, slowly enough to move the caret point for point.
-    @discardableResult
-    mutating func drag(toX x: Double, y: Double = 0, taking seconds: Double = 10) -> KeyOutcome {
-        time += seconds
-        return send(.dragged(to: FingerPoint(x: x, y: y)))
-    }
-
-    mutating func lift(_ role: KeyRole = .space) -> KeyOutcome {
-        time += 0.05
-        return send(.released(role))
-    }
-
-    var surface: KeyboardSurface { session.state.surface }
-}
-
 final class CaretModeTests: XCTestCase {
     private let letter = CaretModeMetrics.pointsPerCharacter
 
@@ -206,7 +179,7 @@ final class CaretModeTests: XCTestCase {
         XCTAssertEqual(typist.drag(toX: -2 * letter).edits, [.moveCaret(by: -2)])
     }
 
-    func testASecondFingerIsIgnoredWhileTheCaretMoves() {
+    func testAKeyPressedWhileTheCaretMovesTypesNothing() {
         var typist = Typist(before: "աբգ")
         typist.holdSpaceUntilTheKeysBlank()
         XCTAssertEqual(typist.send(.pressed(.character("դ"))), KeyOutcome())
