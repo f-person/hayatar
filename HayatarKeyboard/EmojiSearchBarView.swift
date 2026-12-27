@@ -54,9 +54,9 @@ final class EmojiSearchBarView: UIView, UICollectionViewDataSource, UICollection
     }
 
     /// `found` is what the query finds, or the emoji used lately while nothing is typed.
-    func show(_ newQuery: String, found: [EmojiPanelItem]) {
-        query = newQuery
-        field.show(query)
+    func show(_ newQuery: DocumentContext, found: [EmojiPanelItem]) {
+        query = newQuery.text
+        field.show(query, beforeCaret: newQuery.beforeCaret)
         nothingFoundLabel.isHidden = !found.isEmpty || query.isEmpty
         guard found != items else { return }
         items = found

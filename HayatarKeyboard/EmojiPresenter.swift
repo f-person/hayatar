@@ -111,7 +111,7 @@ final class EmojiPresenter {
         if found?.query != query.text, let library = readLibrary {
             found = (query.text, library.found(query.text, habits))
         }
-        bar.show(query.text, found: found?.items ?? [])
+        bar.show(query, found: found?.items ?? [])
     }
 
     private func readLibraryIfNeeded() {

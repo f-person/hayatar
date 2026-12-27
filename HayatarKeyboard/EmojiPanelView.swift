@@ -24,6 +24,7 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
     private let deleteButton = UIButton(type: .system)
     private var sectionButtons: [UIButton] = []
     private let shownSectionDisk = UIView()
+    private let sectionStrip = UIView()
     private var skinToneMenu: EmojiSkinToneMenu?
     private lazy var painter = EmojiPainter(pointSize: Metrics.emojiPointSize, scale: traitCollection.displayScale)
 
@@ -101,11 +102,15 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
             let button = UIButton(type: .system)
             button.setImage(UIImage(systemName: section.symbolName, withConfiguration: symbolSize), for: .normal)
             button.accessibilityLabel = section.title
-            button.tag = index
-            button.addTarget(self, action: #selector(sectionTapped), for: .touchUpInside)
+            button.isUserInteractionEnabled = false
             sectionButtons.append(button)
             addSubview(button)
         }
+        let slide = UILongPressGestureRecognizer(target: self, action: #selector(fingerOnSections))
+        slide.minimumPressDuration = 0
+        slide.allowableMovement = .greatestFiniteMagnitude
+        sectionStrip.addGestureRecognizer(slide)
+        addSubview(sectionStrip)
         deleteButton.setImage(UIImage(systemName: "delete.left", withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .regular)), for: .normal)
         deleteButton.addTarget(self, action: #selector(deleteDown), for: .touchDown)
         deleteButton.addTarget(self, action: #selector(deleteUp), for: [.touchUpInside, .touchUpOutside, .touchCancel])
@@ -176,6 +181,7 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
         for (index, button) in sectionButtons.enumerated() {
             button.frame = barKey(from: lettersButton.frame.maxX + CGFloat(index) * sectionWidth, width: sectionWidth)
         }
+        sectionStrip.frame = barKey(from: lettersButton.frame.maxX, width: deleteButton.frame.minX - lettersButton.frame.maxX)
         grid.layoutIfNeeded()
         sectionSpans = sections.indices.map { index in
             guard let first = grid.layoutAttributesForItem(at: IndexPath(item: 0, section: index)),
@@ -276,7 +282,18 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
 
     @objc private func close() { onEvent?(.emojiPanelClosed) }
 
-    @objc private func sectionTapped(_ button: UIButton) { scroll(toSection: button.tag) }
+    /// As iOS: a touch on a section's picture shows that section, and a finger sliding along the pictures shows each
+    /// section it comes over.
+    @objc private func fingerOnSections(_ recognizer: UILongPressGestureRecognizer) {
+        guard recognizer.state == .began || recognizer.state == .changed, !sectionButtons.isEmpty else { return }
+        let sectionWidth = sectionStrip.bounds.width / CGFloat(sectionButtons.count)
+        let index = min(max(Int(recognizer.location(in: sectionStrip).x / sectionWidth), 0), sectionButtons.count - 1)
+        guard recognizer.state == .began || index != sectionUnderFinger else { return }
+        sectionUnderFinger = index
+        scroll(toSection: index)
+    }
+
+    private var sectionUnderFinger: Int?
 
     private var isDeleteDown = false
 
@@ -425,7 +442,8 @@ final class EmojiPainter {
 }
 
 /// The emoji search's field. In the panel it shows what the search was left with and a tap opens the search; in
-/// the search's bar it shows the query as the keys type it. As on iOS it draws no caret.
+/// the search's bar it shows the query as the keys type it. There it
+/// draws the caret a text field of iOS has.
 final class EmojiSearchFieldView: UIView {
     static let placeholder = "Փնտրել"
 
@@ -438,12 +456,15 @@ final class EmojiSearchFieldView: UIView {
         static let magnifierLeft: CGFloat = 20
         static let magnifierSide: CGFloat = 16.33
         static let textLeft: CGFloat = 46
+        static let caretSize = CGSize(width: 2, height: 22)
     }
 
     private let magnifier = UIImageView(image: UIImage(systemName: "magnifyingglass", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .regular)))
     private let label = UILabel()
     private var palette = KeyboardPalette(theme: .standard, appearance: .light)
+    private let caret = UIView()
     private var query = ""
+    private var beforeCaret: String?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -454,6 +475,9 @@ final class EmojiSearchFieldView: UIView {
         label.font = .systemFont(ofSize: 17)
         label.lineBreakMode = .byTruncatingHead
         addSubview(label)
+        caret.layer.cornerRadius = Metrics.caretSize.width / 2
+        caret.isHidden = true
+        addSubview(caret)
         isAccessibilityElement = true
         accessibilityTraits = .searchField
         accessibilityLabel = Self.placeholder
@@ -466,11 +490,17 @@ final class EmojiSearchFieldView: UIView {
         palette = newPalette
         backgroundColor = UIColor(palette.emojiSearchField)
         magnifier.tintColor = UIColor(palette.emojiSearchPlaceholder)
-        show(query)
+        caret.backgroundColor = UIColor(palette.accentFace)
+        show(query, beforeCaret: beforeCaret)
     }
 
-    func show(_ newQuery: String) {
+    /// `beforeCaret` is the part of the query the caret stands after; nil draws no caret.
+    func show(_ newQuery: String, beforeCaret newBeforeCaret: String? = nil) {
         query = newQuery
+        beforeCaret = newBeforeCaret
+        caret.isHidden = beforeCaret == nil
+        setNeedsLayout()
+        blink()
         label.text = query.isEmpty ? Self.placeholder : query
         label.textColor = UIColor(query.isEmpty ? palette.emojiSearchPlaceholder : palette.emojiSearchText)
         accessibilityValue = query
@@ -480,6 +510,27 @@ final class EmojiSearchFieldView: UIView {
         super.layoutSubviews()
         magnifier.frame = CGRect(x: Metrics.magnifierLeft, y: 0, width: Metrics.magnifierSide, height: bounds.height)
         label.frame = CGRect(x: Metrics.textLeft, y: 0, width: bounds.width - Metrics.textLeft - 10, height: bounds.height)
+        let textBeforeCaret = ((beforeCaret ?? "") as NSString).size(withAttributes: [.font: label.font as Any]).width
+        caret.frame = CGRect(
+            x: min(label.frame.minX + textBeforeCaret, label.frame.maxX), y: (bounds.height - Metrics.caretSize.height) / 2,
+            width: Metrics.caretSize.width, height: Metrics.caretSize.height)
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        blink()
+    }
+
+    /// Restarted at every change, so the caret is solid while the query is typed, as iOS's is.
+    private func blink() {
+        caret.layer.removeAnimation(forKey: "blink")
+        guard !caret.isHidden, window != nil else { return }
+        let fade = CAKeyframeAnimation(keyPath: "opacity")
+        fade.values = [1, 1, 0, 0, 1]
+        fade.keyTimes = [0, 0.45, 0.6, 0.85, 1]
+        fade.duration = 1
+        fade.repeatCount = .infinity
+        caret.layer.add(fade, forKey: "blink")
     }
 }
 

@@ -672,7 +672,8 @@ screen tree's and exact; colours and drawn sizes are read off screenshots, to a 
   emoji and every word before it has to be one; capitals do not matter; a fragment from inside a word finds nothing.
   A tap on a found emoji writes it and the search stays as it is. Done goes back to the letters and forgets the
   query; the emoji key goes back to the panel, whose field keeps the query. Nothing typed shows the emoji used
-  lately; nothing found shows a notice. The field draws no caret.
+  lately; nothing found shows a notice. In the film of iOS the field shows no caret; Hayatar draws a blinking one where
+  the next letter goes, in the accent colour, as a text field of iOS has (owner, 2026-12-27).
 - iOS orders what it finds by the matched word in alphabetical order, then by weights of its own. Its words spell
   «եւ» and the «և» its own key types finds nothing («արև» nothing, «արեւ» 12).
 - Holding an emoji with skin tones opens a bar of the plain form and five tones 44 pt apart, 16.67 pt above the key;
@@ -693,7 +694,8 @@ screen tree's and exact; colours and drawn sizes are read off screenshots, to a 
   theme does not colour it.
 - Every section has its title over its first key, 2 pt right of it, as iOS has; the title of the section under the
   panel's left edge stays at 16 pt until the section's end pushes it out, and a section's icon brings its first key
-  to 14 pt. A section narrower than its title (a few emoji used lately; iOS starts with thirty) is given the title's
+  to 14 pt. A finger sliding along the icons brings each section it comes over, as iOS does (owner,
+  2026-12-27; not recorded on iOS). A section narrower than its title (a few emoji used lately; iOS starts with thirty) is given the title's
   width, so the next title stays clear of it.
 - A tap writes the emoji and the panel stays. The 30 written last are kept on the device by the keyboard alone, in
   the order written; they are not synced and need no full access. The panel opens where it was left.
