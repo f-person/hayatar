@@ -320,19 +320,20 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
         switch recognizer.state {
         case .began:
             let place = recognizer.location(in: grid)
-            if let recent = sections.firstIndex(where: { $0.section == .recent }), sectionSpans[recent]?.contains(place.x) == true {
-                showRecentMenu(above: recognizer.location(in: self))
+            let recent = sections.firstIndex { $0.section == .recent }
+            let isAmongRecent = recent.flatMap { sectionSpans[$0] }?.contains(place.x) == true
+            guard let indexPath = grid.indexPathForItem(at: place), let cell = grid.cellForItem(at: indexPath),
+                  case let item = sections[indexPath.section].items[indexPath.item], !item.emoji.skinTones.isEmpty else {
+                if isAmongRecent { showRecentMenu(.aboveFinger(recognizer.location(in: self))) }
                 return
             }
-            guard let indexPath = grid.indexPathForItem(at: recognizer.location(in: grid)),
-                  let cell = grid.cellForItem(at: indexPath) else { return }
-            let item = sections[indexPath.section].items[indexPath.item]
-            guard !item.emoji.skinTones.isEmpty else { return }
-            let menu = EmojiSkinToneMenu(item: item, over: convert(cell.bounds, from: cell), in: bounds, palette: palette, painter: painter)
+            let key = convert(cell.bounds, from: cell)
+            let menu = EmojiSkinToneMenu(item: item, over: key, in: bounds, palette: palette, painter: painter)
             menu.onChoose = { [weak self] chosen in self?.chooseSkinTone(chosen, for: item) }
             skinToneMenu?.removeFromSuperview()
             skinToneMenu = menu
             addSubview(menu)
+            if isAmongRecent { showRecentMenu(.belowKeyWithSkinTones(key)) }
         case .changed:
             skinToneMenu?.fingerMoved(to: recognizer.location(in: skinToneMenu))
         case .ended:
@@ -342,12 +343,12 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
         }
     }
 
-    private func showRecentMenu(above finger: CGPoint) {
-        let menu = EmojiRecentMenu(above: finger, in: bounds, palette: palette)
+    private func showRecentMenu(_ place: EmojiRecentMenu.Place) {
+        let menu = EmojiRecentMenu(place, in: bounds, palette: palette)
         menu.onClose = { [weak self] clearsRecent in
-            self?.recentMenu?.removeFromSuperview()
-            self?.recentMenu = nil
-            self?.onDrawnBoxesChange?()
+            self?.skinToneMenu?.removeFromSuperview()
+            self?.skinToneMenu = nil
+            self?.closeRecentMenu()
             if clearsRecent { self?.onClearRecent?() }
         }
         recentMenu?.removeFromSuperview()
@@ -356,10 +357,18 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
         onDrawnBoxesChange?()
     }
 
+    private func closeRecentMenu() {
+        guard let recentMenu else { return }
+        recentMenu.removeFromSuperview()
+        self.recentMenu = nil
+        onDrawnBoxesChange?()
+    }
+
     /// Nil closes the menu with nothing chosen.
     private func chooseSkinTone(_ chosen: EmojiPanelItem?, for item: EmojiPanelItem) {
         skinToneMenu?.removeFromSuperview()
         skinToneMenu = nil
+        closeRecentMenu()
         guard let chosen else { return }
         onChoose?(chosen)
         for sectionIndex in sections.indices where sections[sectionIndex].section != .recent {
@@ -589,12 +598,21 @@ private final class EmojiQueryTextField: UITextField {
     }
 }
 
-/// «Մաքրել» in a bubble above a held place among the emoji used lately. Like the skin tones' menu it stays when
-/// the finger lifts: a tap on it clears them, a tap anywhere else closes it. It covers its superview to take those taps.
+/// «Մաքրել» in a bubble at a held place among the emoji used lately. Like the skin tones' menu it stays when the
+/// finger lifts: a tap on it clears them, a tap anywhere else closes it. Alone it covers its superview to take those
+/// taps; under a held emoji's skin tones it leaves them to that menu, which closes both.
 final class EmojiRecentMenu: UIView {
     static let clear = "Մաքրել"
 
     var onClose: ((_ clearsRecent: Bool) -> Void)?
+
+    enum Place {
+        case aboveFinger(CGPoint)
+        /// The key's box; its skin tones show above it.
+        case belowKeyWithSkinTones(CGRect)
+    }
+
+    private let takesTapsElsewhere: Bool
 
     private let bubble = UIView()
 
@@ -602,9 +620,19 @@ final class EmojiRecentMenu: UIView {
         static let height: CGFloat = 44
         static let sidePadding: CGFloat = 18
         static let aboveFinger: CGFloat = 28
+        static let belowKey: CGFloat = 8
     }
 
-    init(above finger: CGPoint, in container: CGRect, palette: KeyboardPalette) {
+    init(_ place: Place, in container: CGRect, palette: KeyboardPalette) {
+        let middle: CGFloat, top: CGFloat
+        switch place {
+        case .aboveFinger(let finger):
+            takesTapsElsewhere = true
+            (middle, top) = (finger.x, finger.y - Metrics.aboveFinger - Metrics.height)
+        case .belowKeyWithSkinTones(let key):
+            takesTapsElsewhere = false
+            (middle, top) = (key.midX, key.maxY + Metrics.belowKey)
+        }
         super.init(frame: container)
         backgroundColor = .allButClear
         let label = UILabel()
@@ -614,8 +642,8 @@ final class EmojiRecentMenu: UIView {
         label.sizeToFit()
         let width = label.bounds.width + 2 * Metrics.sidePadding
         bubble.frame = CGRect(
-            x: min(max(finger.x - width / 2, 4), container.width - width - 4),
-            y: max(2, finger.y - Metrics.aboveFinger - Metrics.height), width: width, height: Metrics.height)
+            x: min(max(middle - width / 2, 4), container.width - width - 4),
+            y: min(max(2, top), container.height - Metrics.height - 2), width: width, height: Metrics.height)
         bubble.backgroundColor = UIColor(palette.popupFace)
         bubble.layer.cornerRadius = 12
         bubble.layer.shadowColor = UIColor(palette.popupShadow).cgColor
@@ -634,6 +662,10 @@ final class EmojiRecentMenu: UIView {
     required init?(coder: NSCoder) { fatalError("built in code") }
 
     var clearBox: CGRect { bubble.frame }
+
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        takesTapsElsewhere || bubble.frame.contains(point)
+    }
 
     @objc private func tapped(_ recognizer: UITapGestureRecognizer) {
         onClose?(bubble.frame.contains(recognizer.location(in: self)))

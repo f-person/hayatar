@@ -702,8 +702,8 @@ screen tree's and exact; colours and drawn sizes are read off screenshots, to a 
 - A tap writes the emoji and the panel stays. The 30 written last are kept on the device by the keyboard alone, in
   the order written; they are not synced and need no full access. The panel opens where it was left. Holding
   anywhere among them, an emoji or between, offers «Մաքրել» in a bubble that stays; a tap on it forgets them all
-  and keeps the skin tones chosen, a tap elsewhere closes it. An emoji held there offers no skin tones (owner,
-  2026-12-27).
+  and keeps the skin tones chosen, a tap elsewhere closes it. An emoji held there that has skin tones offers them above it as
+  anywhere, with «Մաքրել» below it (owner, 2026-12-27).
 - Search as iOS: the same band, the same matching rule, Done, the kept query, the emoji used lately while nothing
   is typed. Every typing rule works on the query as on a field (delete and its repeat, caret mode on the space bar,
   shift), except that the query starts without a capital and a slide over the letters writes no word. The field's
