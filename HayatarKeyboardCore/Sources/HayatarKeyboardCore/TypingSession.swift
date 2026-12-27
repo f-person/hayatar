@@ -21,6 +21,9 @@ public enum KeyEvent: Hashable, Sendable {
     case emojiSearchOpened
     /// The panel's key for the letters was tapped.
     case emojiPanelClosed
+    /// The emoji search's field changed its query or its selection itself: a touch moved the caret or selected, its
+    /// clear button or its edit menu changed the text.
+    case emojiSearchQueryEdited(DocumentContext)
 }
 
 public enum KeyFeedback: Hashable, Sendable {
@@ -197,6 +200,8 @@ public struct TypingSession: Sendable {
         case .released(.returnKey), .emojiPanelClosed:
             endEmojiSearch(leaving: nil)
             outcome.band = bandCatchingUp(with: document)
+        case .emojiSearchQueryEdited(let query):
+            adopt(query)
         default:
             outcome = handleTyping(event, at: time, context: knownContext)
             outcome.edits = []
@@ -390,7 +395,7 @@ public struct TypingSession: Sendable {
             outcome.band = bandCatchingUp(with: context)
         case .cancelled:
             gesture = pathThatMayBecomeASwipe(continuedGesture).map(Gesture.offTheLetters)
-        case .released(.delete), .released(.pageSwitch), .liftedOffTheKeys:
+        case .released(.delete), .released(.pageSwitch), .liftedOffTheKeys, .emojiSearchQueryEdited:
             break
         }
         return outcome
@@ -434,7 +439,7 @@ public struct TypingSession: Sendable {
             gesture = nil
             outcome.band = .suggest(SuggestionQuery(context))
         case .pressed, .slidOnto, .alternativeChosen, .suggestionChosen, .timerFired, .emojiChosen, .emojiSearchOpened,
-             .emojiPanelClosed:
+             .emojiPanelClosed, .emojiSearchQueryEdited:
             break
         }
     }
@@ -501,7 +506,7 @@ public struct TypingSession: Sendable {
                 outcome.timerAfter = TypingTiming.caretModeStayAfterStillLift
             }
         case .pressed, .slidOnto, .alternativeChosen, .suggestionChosen, .timerFired, .emojiChosen, .emojiSearchOpened,
-             .emojiPanelClosed:
+             .emojiPanelClosed, .emojiSearchQueryEdited:
             break
         }
     }

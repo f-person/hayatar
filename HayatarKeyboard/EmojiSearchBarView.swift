@@ -7,7 +7,11 @@ final class EmojiSearchBarView: UIView, UICollectionViewDataSource, UICollection
 
     static let nothingFound = "Արդյունք չկա"
 
-    private let field = EmojiSearchFieldView()
+    private let field = EmojiSearchFieldView(isEdited: true)
+    var onEdit: ((DocumentContext) -> Void)? {
+        get { field.onEdit }
+        set { field.onEdit = newValue }
+    }
     private let resultsLayout = UICollectionViewFlowLayout()
     private lazy var results = UICollectionView(frame: .zero, collectionViewLayout: resultsLayout)
     private let nothingFoundLabel = UILabel()
@@ -56,7 +60,7 @@ final class EmojiSearchBarView: UIView, UICollectionViewDataSource, UICollection
     /// `found` is what the query finds, or the emoji used lately while nothing is typed.
     func show(_ newQuery: DocumentContext, found: [EmojiPanelItem]) {
         query = newQuery.text
-        field.show(query, beforeCaret: newQuery.beforeCaret)
+        field.show(newQuery)
         nothingFoundLabel.isHidden = !found.isEmpty || query.isEmpty
         guard found != items else { return }
         items = found

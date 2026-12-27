@@ -85,7 +85,10 @@ picture search-chosen tap:emoji tap:emoji-search type:սիր tap:emoji-result1 t
 picture search-nothing tap:emoji tap:emoji-search type:ֆֆֆ
 picture search-ended tap:emoji tap:emoji-search type:դրոշ tap:emoji-result1 tap:return type:ա
 picture search-kept tap:emoji tap:emoji-search type:կատ tap:emoji
-# A waving hand, found by search, is then the first of the emoji used lately; held, it offers its skin tones.
-picture tones tap:emoji tap:emoji-search type:թափ tap:emoji-result1 tap:emoji tap:emoji-category1 hold:emoji-cell1:1
+# Held, a place among the emoji used lately offers to clear them. The cleared panel opens on the smileys; one emoji
+# chosen there is then alone under a title cut short.
+picture recent-menu tap:emoji tap:emoji-category1 hold:emoji-cell1:1
+picture recent-cleared tap:emoji tap:emoji-category1 hold:emoji-cell1:1 tap:emoji-clear-recent
+picture recent-one tap:emoji tap:emoji-cell1 tap:emoji-letters tap:emoji tap:emoji-category1
 REMOTE
 echo "$results_directory"

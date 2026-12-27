@@ -21,4 +21,9 @@ public struct EmojiHabits: Hashable, Codable, Sendable {
         recent.insert(form, at: 0)
         recent.removeLast(max(0, recent.count - Self.recentCapacity))
     }
+
+    /// The skin tones chosen stay.
+    public mutating func forgetRecent() {
+        recent = []
+    }
 }

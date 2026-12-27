@@ -8,6 +8,9 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
     var onChoose: ((EmojiPanelItem) -> Void)?
     /// What its search field, its key for the letters and its delete key do, as the typing session takes them.
     var onEvent: ((KeyEvent) -> Void)?
+    var onClearRecent: (() -> Void)?
+    /// For the script that taps the simulator: `drawnBoxes` gained or lost a box with no change of the keyboard's state.
+    var onDrawnBoxesChange: (() -> Void)?
 
     private var sections: [EmojiPanelSection.Content] = []
     /// Where each section's emoji begin and end in the grid's content; nil for a section without emoji.
@@ -15,7 +18,7 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
     private var shownSectionIndex: Int?
     private var palette = KeyboardPalette(theme: .standard, appearance: .light)
 
-    private let searchField = EmojiSearchFieldView()
+    private let searchField = EmojiSearchFieldView(isEdited: false)
     private let titles = UIView()
     private var titleLabels: [UILabel] = []
     private let gridLayout = UICollectionViewFlowLayout()
@@ -26,6 +29,8 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
     private let shownSectionDisk = UIView()
     private let sectionStrip = UIView()
     private var skinToneMenu: EmojiSkinToneMenu?
+    private var recentMenu: EmojiRecentMenu?
+    private var wholeTitleWidths: [CGFloat] = []
     private lazy var painter = EmojiPainter(pointSize: Metrics.emojiPointSize, scale: traitCollection.displayScale)
 
     /// Points measured on iOS 27.2's emoji keyboard (reference/keyboard/…/armenian/emoji/panel-light.tsv). iOS has
@@ -70,7 +75,9 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
             let label = UILabel()
             label.font = .systemFont(ofSize: 12.5, weight: .semibold)
             label.text = section.title
+            label.lineBreakMode = .byTruncatingTail
             label.sizeToFit()
+            wholeTitleWidths.append(label.bounds.width)
             titleLabels.append(label)
             titles.addSubview(label)
         }
@@ -139,7 +146,7 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
 
     /// What the search was left with, shown in the field; empty shows the field's placeholder.
     func show(query: DocumentContext) {
-        searchField.show(query.text)
+        searchField.show(query)
     }
 
     func apply(_ newPalette: KeyboardPalette) {
@@ -188,6 +195,11 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
                   let last = grid.layoutAttributesForItem(at: IndexPath(item: sections[index].items.count - 1, section: index)),
                   !sections[index].items.isEmpty else { return nil }
             return first.frame.minX...last.frame.maxX
+        }
+        for (index, span) in sectionSpans.enumerated() {
+            guard let span, titleLabels.indices.contains(index) else { continue }
+            let keysWidth = span.upperBound - span.lowerBound - 2 * Metrics.keyInsetInCell
+            titleLabels[index].bounds.size.width = min(wholeTitleWidths[index], keysWidth - Metrics.titleRightOfFirstKey)
         }
         shownSectionIndex = nil
         followScroll()
@@ -240,6 +252,7 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
         let cells = grid.indexPathsForVisibleItems.compactMap { grid.layoutAttributesForItem(at: $0)?.frame }
             .sorted { ($0.minX, $0.minY) < ($1.minX, $1.minY) }.prefix(10)
         return [("emoji-search", searchField.frame), ("emoji-letters", lettersButton.frame), ("emoji-delete", deleteButton.frame)]
+            + (recentMenu.map { [("emoji-clear-recent", $0.clearBox)] } ?? [])
             + sectionButtons.enumerated().map { ("emoji-category\($0.offset + 1)", $0.element.frame) }
             + cells.enumerated().map { ("emoji-cell\($0.offset + 1)", grid.convert($0.element, to: self)) }
     }
@@ -258,14 +271,8 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
         return cell
     }
 
-    /// A section narrower than its title keeps the next one clear of it. iOS's sections are never that narrow: its
-    /// emoji used lately are thirty from the first day.
     func collectionView(_ collectionView: UICollectionView, layout: UICollectionViewLayout, insetForSectionAt section: Int) -> UIEdgeInsets {
-        let rows = max(1, (collectionView.bounds.height / Metrics.cell.height).rounded())
-        let columns = (CGFloat(sections[section].items.count) / rows).rounded(.up)
-        guard columns > 0 else { return .zero }
-        let titleEnd = Metrics.keyInsetInCell + Metrics.titleRightOfFirstKey + titleLabels[section].bounds.width + Metrics.roomBetweenTitles
-        return UIEdgeInsets(top: 0, left: 0, bottom: 0, right: max(Metrics.roomBetweenSections, titleEnd - columns * Metrics.cell.width))
+        UIEdgeInsets(top: 0, left: 0, bottom: 0, right: sections[section].items.isEmpty ? 0 : Metrics.roomBetweenSections)
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
@@ -312,6 +319,11 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
     @objc private func held(_ recognizer: UILongPressGestureRecognizer) {
         switch recognizer.state {
         case .began:
+            let place = recognizer.location(in: grid)
+            if let recent = sections.firstIndex(where: { $0.section == .recent }), sectionSpans[recent]?.contains(place.x) == true {
+                showRecentMenu(above: recognizer.location(in: self))
+                return
+            }
             guard let indexPath = grid.indexPathForItem(at: recognizer.location(in: grid)),
                   let cell = grid.cellForItem(at: indexPath) else { return }
             let item = sections[indexPath.section].items[indexPath.item]
@@ -328,6 +340,20 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
         default:
             break
         }
+    }
+
+    private func showRecentMenu(above finger: CGPoint) {
+        let menu = EmojiRecentMenu(above: finger, in: bounds, palette: palette)
+        menu.onClose = { [weak self] clearsRecent in
+            self?.recentMenu?.removeFromSuperview()
+            self?.recentMenu = nil
+            self?.onDrawnBoxesChange?()
+            if clearsRecent { self?.onClearRecent?() }
+        }
+        recentMenu?.removeFromSuperview()
+        recentMenu = menu
+        addSubview(menu)
+        onDrawnBoxesChange?()
     }
 
     /// Nil closes the menu with nothing chosen.
@@ -441,11 +467,14 @@ final class EmojiPainter {
     }
 }
 
-/// The emoji search's field. In the panel it shows what the search was left with and a tap opens the search; in
-/// the search's bar it shows the query as the keys type it. There it
-/// draws the caret a text field of iOS has.
-final class EmojiSearchFieldView: UIView {
+/// The emoji search's field, a text field of iOS. In the panel it shows what the search was left with and a tap on
+/// it opens the search. In the search's bar it is the field being edited: it shows what the keys type, and reports
+/// what its own touches, clear button and edit menu change.
+final class EmojiSearchFieldView: UIView, UITextFieldDelegate {
     static let placeholder = "Փնտրել"
+
+    /// The query after the field changed it itself.
+    var onEdit: ((DocumentContext) -> Void)?
 
     /// Points measured on iOS 27.2 (reference/keyboard/…/armenian/emoji/panel-light.tsv).
     enum Metrics {
@@ -456,29 +485,35 @@ final class EmojiSearchFieldView: UIView {
         static let magnifierLeft: CGFloat = 20
         static let magnifierSide: CGFloat = 16.33
         static let textLeft: CGFloat = 46
-        static let caretSize = CGSize(width: 2, height: 22)
+        static let textRight: CGFloat = 6
     }
 
     private let magnifier = UIImageView(image: UIImage(systemName: "magnifyingglass", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .regular)))
-    private let label = UILabel()
+    private let text = EmojiQueryTextField()
+    private let isEdited: Bool
     private var palette = KeyboardPalette(theme: .standard, appearance: .light)
-    private let caret = UIView()
-    private var query = ""
-    private var beforeCaret: String?
+    private var query = DocumentContext()
+    private var isShowingQuery = false
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    init(isEdited: Bool) {
+        self.isEdited = isEdited
+        super.init(frame: .zero)
         layer.cornerRadius = Metrics.cornerRadius
         layer.cornerCurve = .continuous
         magnifier.contentMode = .center
         addSubview(magnifier)
-        label.font = .systemFont(ofSize: 17)
-        label.lineBreakMode = .byTruncatingHead
-        addSubview(label)
-        caret.layer.cornerRadius = Metrics.caretSize.width / 2
-        caret.isHidden = true
-        addSubview(caret)
-        isAccessibilityElement = true
+        text.font = .systemFont(ofSize: 17)
+        text.autocorrectionType = .no
+        text.spellCheckingType = .no
+        text.autocapitalizationType = .none
+        // The keyboard is already up: the field asks iOS for none of its own.
+        text.inputView = UIView()
+        text.isUserInteractionEnabled = isEdited
+        text.clearButtonMode = isEdited ? .whileEditing : .never
+        text.delegate = self
+        text.addTarget(self, action: #selector(fieldChanged), for: .editingChanged)
+        addSubview(text)
+        isAccessibilityElement = !isEdited
         accessibilityTraits = .searchField
         accessibilityLabel = Self.placeholder
         apply(palette)
@@ -490,47 +525,118 @@ final class EmojiSearchFieldView: UIView {
         palette = newPalette
         backgroundColor = UIColor(palette.emojiSearchField)
         magnifier.tintColor = UIColor(palette.emojiSearchPlaceholder)
-        caret.backgroundColor = UIColor(palette.accentFace)
-        show(query, beforeCaret: beforeCaret)
+        text.textColor = UIColor(palette.emojiSearchText)
+        text.tintColor = UIColor(palette.accentFace)
+        text.attributedPlaceholder = NSAttributedString(
+            string: Self.placeholder, attributes: [.foregroundColor: UIColor(palette.emojiSearchPlaceholder)])
     }
 
-    /// `beforeCaret` is the part of the query the caret stands after; nil draws no caret.
-    func show(_ newQuery: String, beforeCaret newBeforeCaret: String? = nil) {
+    func show(_ newQuery: DocumentContext) {
         query = newQuery
-        beforeCaret = newBeforeCaret
-        caret.isHidden = beforeCaret == nil
-        setNeedsLayout()
-        blink()
-        label.text = query.isEmpty ? Self.placeholder : query
-        label.textColor = UIColor(query.isEmpty ? palette.emojiSearchPlaceholder : palette.emojiSearchText)
-        accessibilityValue = query
+        accessibilityValue = query.text
+        isShowingQuery = true
+        defer { isShowingQuery = false }
+        if text.text != query.text {
+            text.text = query.text
+        }
+        guard isEdited, editedQuery != query,
+              let start = text.position(from: text.beginningOfDocument, offset: query.beforeCaret.utf16.count),
+              let end = text.position(from: start, offset: query.selected.utf16.count) else { return }
+        text.selectedTextRange = text.textRange(from: start, to: end)
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
         magnifier.frame = CGRect(x: Metrics.magnifierLeft, y: 0, width: Metrics.magnifierSide, height: bounds.height)
-        label.frame = CGRect(x: Metrics.textLeft, y: 0, width: bounds.width - Metrics.textLeft - 10, height: bounds.height)
-        let textBeforeCaret = ((beforeCaret ?? "") as NSString).size(withAttributes: [.font: label.font as Any]).width
-        caret.frame = CGRect(
-            x: min(label.frame.minX + textBeforeCaret, label.frame.maxX), y: (bounds.height - Metrics.caretSize.height) / 2,
-            width: Metrics.caretSize.width, height: Metrics.caretSize.height)
+        text.frame = CGRect(x: Metrics.textLeft, y: 0, width: bounds.width - Metrics.textLeft - Metrics.textRight, height: bounds.height)
     }
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        blink()
+        guard isEdited, window != nil else { return }
+        text.becomeFirstResponder()
+        show(query)
     }
 
-    /// Restarted at every change, so the caret is solid while the query is typed, as iOS's is.
-    private func blink() {
-        caret.layer.removeAnimation(forKey: "blink")
-        guard !caret.isHidden, window != nil else { return }
-        let fade = CAKeyframeAnimation(keyPath: "opacity")
-        fade.values = [1, 1, 0, 0, 1]
-        fade.keyTimes = [0, 0.45, 0.6, 0.85, 1]
-        fade.duration = 1
-        fade.repeatCount = .infinity
-        caret.layer.add(fade, forKey: "blink")
+    func textFieldDidChangeSelection(_ textField: UITextField) {
+        fieldChanged()
+    }
+
+    @objc private func fieldChanged() {
+        guard !isShowingQuery else { return }
+        let edited = editedQuery
+        guard edited != query else { return }
+        query = edited
+        onEdit?(edited)
+    }
+
+    private var editedQuery: DocumentContext {
+        let whole = (text.text ?? "") as NSString
+        guard let selection = text.selectedTextRange else { return DocumentContext(beforeCaret: whole as String) }
+        let start = text.offset(from: text.beginningOfDocument, to: selection.start)
+        let end = text.offset(from: text.beginningOfDocument, to: selection.end)
+        return DocumentContext(
+            beforeCaret: whole.substring(to: start), selected: whole.substring(with: NSRange(location: start, length: end - start)),
+            afterCaret: whole.substring(from: end))
+    }
+}
+
+/// Its edit menu offers what a query can use; iOS's other entries open screens a keyboard cannot show.
+private final class EmojiQueryTextField: UITextField {
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        let offered = [#selector(cut(_:)), #selector(copy(_:)), #selector(paste(_:)), #selector(select(_:)), #selector(selectAll(_:))]
+        return offered.contains(action) && super.canPerformAction(action, withSender: sender)
+    }
+}
+
+/// «Մաքրել» in a bubble above a held place among the emoji used lately. Like the skin tones' menu it stays when
+/// the finger lifts: a tap on it clears them, a tap anywhere else closes it. It covers its superview to take those taps.
+final class EmojiRecentMenu: UIView {
+    static let clear = "Մաքրել"
+
+    var onClose: ((_ clearsRecent: Bool) -> Void)?
+
+    private let bubble = UIView()
+
+    private enum Metrics {
+        static let height: CGFloat = 44
+        static let sidePadding: CGFloat = 18
+        static let aboveFinger: CGFloat = 28
+    }
+
+    init(above finger: CGPoint, in container: CGRect, palette: KeyboardPalette) {
+        super.init(frame: container)
+        backgroundColor = .allButClear
+        let label = UILabel()
+        label.text = Self.clear
+        label.font = .systemFont(ofSize: 17)
+        label.textColor = UIColor(palette.glyph)
+        label.sizeToFit()
+        let width = label.bounds.width + 2 * Metrics.sidePadding
+        bubble.frame = CGRect(
+            x: min(max(finger.x - width / 2, 4), container.width - width - 4),
+            y: max(2, finger.y - Metrics.aboveFinger - Metrics.height), width: width, height: Metrics.height)
+        bubble.backgroundColor = UIColor(palette.popupFace)
+        bubble.layer.cornerRadius = 12
+        bubble.layer.shadowColor = UIColor(palette.popupShadow).cgColor
+        bubble.layer.shadowOpacity = 0.25
+        bubble.layer.shadowRadius = 6
+        bubble.layer.shadowOffset = CGSize(width: 0, height: 2)
+        bubble.isAccessibilityElement = true
+        bubble.accessibilityTraits = .button
+        bubble.accessibilityLabel = Self.clear
+        addSubview(bubble)
+        label.center = CGPoint(x: width / 2, y: Metrics.height / 2)
+        bubble.addSubview(label)
+        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped)))
+    }
+
+    required init?(coder: NSCoder) { fatalError("built in code") }
+
+    var clearBox: CGRect { bubble.frame }
+
+    @objc private func tapped(_ recognizer: UITapGestureRecognizer) {
+        onClose?(bubble.frame.contains(recognizer.location(in: self)))
     }
 }
 

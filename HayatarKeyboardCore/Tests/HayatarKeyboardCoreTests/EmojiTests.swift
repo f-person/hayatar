@@ -122,6 +122,17 @@ final class EmojiHabitsTests: XCTestCase {
     private let wave = smallCatalog.emoji(writtenAs: "👋")!
     private let heart = smallCatalog.emoji(writtenAs: "❤️")!
 
+    func testForgettingTheRecentKeepsTheSkinTones() {
+        var habits = EmojiHabits()
+        habits.record("👋🏽", of: wave)
+        habits.record("❤️", of: heart)
+        habits.forgetRecent()
+        XCTAssertEqual(habits.recent, [])
+        XCTAssertEqual(habits.form(of: wave), "👋🏽")
+        habits.record("❤️", of: heart)
+        XCTAssertEqual(habits.recent, ["❤️"])
+    }
+
     func testTheLatestComesFirstAndOnce() {
         var habits = EmojiHabits()
         habits.record("❤️", of: heart)
@@ -390,6 +401,30 @@ final class EmojiTypingTests: XCTestCase {
         XCTAssertEqual(typist.session.emojiSearchQuery, DocumentContext(beforeCaret: "ս", afterCaret: "իր"))
         XCTAssertNil(typist.send(.released(.space)).band)
         XCTAssertEqual(typist.document.text, "բարև")
+    }
+
+    func testTheSearchFieldsOwnEditsAreTypedOnFrom() {
+        var typist = typistSearching(before: "բարև")
+        for letter in ["ս", "ի", "ր"] { typist.tap(.character(letter)) }
+        let outcome = typist.send(.emojiSearchQueryEdited(DocumentContext(beforeCaret: "ս", selected: "ի", afterCaret: "ր")))
+        XCTAssertEqual(outcome.edits, [])
+        XCTAssertNil(outcome.band)
+        typist.tap(.delete)
+        XCTAssertEqual(typist.session.emojiSearchQuery, DocumentContext(beforeCaret: "ս", afterCaret: "ր"))
+        typist.tap(.character("ա"))
+        XCTAssertEqual(typist.session.emojiSearchQuery, DocumentContext(beforeCaret: "սա", afterCaret: "ր"))
+        typist.send(.emojiSearchQueryEdited(DocumentContext()))
+        typist.tap(.character("բ"))
+        XCTAssertEqual(typist.session.emojiSearchQuery, DocumentContext(beforeCaret: "բ"))
+        XCTAssertEqual(typist.document.text, "բարև")
+    }
+
+    func testAnEditOfTheSearchFieldMeansNothingOutsideTheSearch() {
+        var typist = Typist(before: "ա")
+        let outcome = typist.send(.emojiSearchQueryEdited(DocumentContext(beforeCaret: "սիր")))
+        XCTAssertEqual(outcome.edits, [])
+        typist.tap(.character("բ"))
+        XCTAssertEqual(typist.document.text, "աբ")
     }
 
     func testCapsLockOfTheFieldSurvivesTheSearch() {

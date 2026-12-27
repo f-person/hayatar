@@ -77,6 +77,8 @@ final class EmojiPresenter {
         if panel == nil {
             shownPanel.onChoose = { [weak self] item in self?.choose(item) }
             shownPanel.onEvent = send
+            shownPanel.onDrawnBoxesChange = contentChanged
+            shownPanel.onClearRecent = { [weak self] in self?.forgetRecent() }
             view.addSubview(shownPanel)
             panel = shownPanel
             shownPanel.show(readLibrary?.sections(habits) ?? [], scrollOffset: readLibrary == nil ? nil : panelScrollOffset)
@@ -102,6 +104,7 @@ final class EmojiPresenter {
         }
         let bar = searchBar ?? EmojiSearchBarView()
         if searchBar == nil {
+            bar.onEdit = { [weak self] query in self?.send(.emojiSearchQueryEdited(query)) }
             bar.onChoose = { [weak self] item in self?.choose(item) }
             view.addSubview(bar)
             searchBar = bar
@@ -128,6 +131,14 @@ final class EmojiPresenter {
                 self.contentChanged()
             }
         }
+    }
+
+    private func forgetRecent() {
+        habits.forgetRecent()
+        habits.store()
+        found = nil
+        guard let library = readLibrary else { return }
+        panel?.show(library.sections(habits), scrollOffset: nil)
     }
 
     private func choose(_ item: EmojiPanelItem) {

@@ -672,8 +672,10 @@ screen tree's and exact; colours and drawn sizes are read off screenshots, to a 
   emoji and every word before it has to be one; capitals do not matter; a fragment from inside a word finds nothing.
   A tap on a found emoji writes it and the search stays as it is. Done goes back to the letters and forgets the
   query; the emoji key goes back to the panel, whose field keeps the query. Nothing typed shows the emoji used
-  lately; nothing found shows a notice. In the film of iOS the field shows no caret; Hayatar draws a blinking one where
-  the next letter goes, in the accent colour, as a text field of iOS has (owner, 2026-12-27).
+  lately; nothing found shows a notice. The search's field is a text field of iOS inside the
+  keyboard (it takes the focus there while the document keeps the keyboard's text proxy): its caret, its clear
+  button, selecting by touch and the edit menu's cut, copy, paste and select are iOS's own, and the keys type on
+  from whatever the field was left as (owner, 2026-12-27).
 - iOS orders what it finds by the matched word in alphabetical order, then by weights of its own. Its words spell
   «եւ» and the «և» its own key types finds nothing («արև» nothing, «արեւ» 12).
 - Holding an emoji with skin tones opens a bar of the plain form and five tones 44 pt apart, 16.67 pt above the key;
@@ -695,10 +697,13 @@ screen tree's and exact; colours and drawn sizes are read off screenshots, to a 
 - Every section has its title over its first key, 2 pt right of it, as iOS has; the title of the section under the
   panel's left edge stays at 16 pt until the section's end pushes it out, and a section's icon brings its first key
   to 14 pt. A finger sliding along the icons brings each section it comes over, as iOS does (owner,
-  2026-12-27; not recorded on iOS). A section narrower than its title (a few emoji used lately; iOS starts with thirty) is given the title's
-  width, so the next title stays clear of it.
+  2026-12-27; not recorded on iOS). A title wider than its section's keys (a few
+  emoji used lately; iOS starts with thirty) is cut short with «…» where the keys end (owner, 2026-12-27).
 - A tap writes the emoji and the panel stays. The 30 written last are kept on the device by the keyboard alone, in
-  the order written; they are not synced and need no full access. The panel opens where it was left.
+  the order written; they are not synced and need no full access. The panel opens where it was left. Holding
+  anywhere among them, an emoji or between, offers «Մաքրել» in a bubble that stays; a tap on it forgets them all
+  and keeps the skin tones chosen, a tap elsewhere closes it. An emoji held there offers no skin tones (owner,
+  2026-12-27).
 - Search as iOS: the same band, the same matching rule, Done, the kept query, the emoji used lately while nothing
   is typed. Every typing rule works on the query as on a field (delete and its repeat, caret mode on the space bar,
   shift), except that the query starts without a capital and a slide over the letters writes no word. The field's
@@ -707,7 +712,7 @@ screen tree's and exact; colours and drawn sizes are read off screenshots, to a 
 
 Differences from iOS, all intended or forced:
 
-- **The texts are Armenian** («Փնտրել», «Արդյունք չկա», the section titles in capitals). They are
+- **The texts are Armenian** («Փնտրել», «Արդյունք չկա», «Մաքրել», the section titles in capitals). They are
   Hayatar's own wording; iOS has none to match.
 - **«ԱԲԳ» leads the bar**, since an extension cannot draw under the keyboard; the nine sections share what is left,
   32.9 pt each against iOS's 37. The icons are the nearest SF Symbols iOS 15 has, where iOS draws its own.
