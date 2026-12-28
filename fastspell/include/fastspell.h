@@ -39,9 +39,11 @@ typedef struct {
     double time;
 } fastspell_point;
 
-// Reads a finger's path over the keys as a word (swipe typing) and calls `receive` for up to `limit` words it
-// may spell, best first, in lowercase unless the dictionary only knows the word with capitals. Needs a
-// dictionary compiled with counts; without them, or for a path that spells nothing, it calls nothing.
+// Reads a finger's path over the keys as a word (swipe typing) and calls `receive` for up to `limit` words (at most
+// 32) it may spell, best first, in lowercase unless the dictionary only knows the word with capitals. Needs a
+// dictionary compiled with counts; without them, or for a path that spells nothing, it calls nothing. Points and
+// keys with a coordinate that is not a finite number are left out, and the search for words stops after a fixed
+// amount of work, whatever the path and keys.
 void fastspell_swipe(const fastspell_dictionary *dictionary, const fastspell_key *keys, size_t key_count,
                      const fastspell_point *path, size_t point_count, size_t limit,
                      fastspell_receiver receive, void *context);

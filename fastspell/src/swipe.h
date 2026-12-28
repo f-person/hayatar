@@ -34,8 +34,13 @@ struct SwipeWeights {
 };
 SwipeWeights &swipeWeights();
 
+// The most words one reading gives, whatever its `limit`.
+constexpr size_t maximumSwipeWords = 32;
+
 // Reads a finger's path over the keys as a word: up to `limit` used words of the dictionary, best first.
-// Empty for a dictionary compiled without counts and for a path shorter than half a key.
+// Empty for a dictionary compiled without counts and for a path shorter than half a key. Points and keys with a
+// coordinate that is not a finite number are left out, and the search for words stops after a fixed amount of
+// work, whatever the path and keys.
 std::vector<std::string> readSwipe(const CompiledDictionary &dictionary, const std::vector<SwipeKey> &keys,
                                    const std::vector<SwipePoint> &path, size_t limit);
 

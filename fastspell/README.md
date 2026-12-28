@@ -51,7 +51,8 @@ fastspell_swipe(dictionary, keys, key_count, path, point_count, 3, receive, cont
   a bonus per level of use. «և», which has no key, is slid as «եւ» or «եվ». On made-up paths for the 10,000 most
   used words of Armenian Wikipedia (`bash tool/corpus/swipe_quality.sh 10000 0.25`) the intended word comes first
   for 98.0% and within the first three for 99.9%, in about 1 ms a word; with paths twice as sloppy, 94.1% and
-  99.1%. Those paths are generated, not recorded from fingers.
+  99.1%. Those paths are generated, not recorded from fingers. A reading keeps only the words asked for and stops
+  after a fixed amount of work, whatever the path and keys.
 
 A dictionary can be used from several threads at once. The rewritten keyboard (`HayatarKeyboard`) links it as a local Swift package.
 
@@ -65,9 +66,11 @@ A dictionary can be used from several threads at once. The rewritten keyboard (`
 | `quality` | fastspell offering the intended word less often than the reference |
 | `suggestions` | fixed expectations for suggestions, and for rejecting damaged files |
 | sanitized pass | undefined behaviour or a bad memory access in fastspell's own code |
+| swipe checks (`run_swipe.sh`) | a word read differently than pinned, a reading slower than 250 ms or holding more memory than allowed, or a sanitizer finding |
 
 `bash fastspell/tests/run_swipe.sh` (macOS, a minute, needs no Hunspell) runs the fixed checks of levels of use and
-swipe reading on the dictionaries the keyboard ships, plainly and sanitized.
+swipe reading, and the worst cases of swipe reading through the C interface (`tests/swipe_stress.cpp`: the time and
+memory of each and paths and keys no finger draws), on the dictionaries the keyboard ships, plainly and sanitized.
 
 `benchmark` prints load time, memory and spell-check speed. The upstream sources are expected at
 `../hunspell` next to this repository; set `HUNSPELL_SOURCE` to its `src/hunspell` folder otherwise.

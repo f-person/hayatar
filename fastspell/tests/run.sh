@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds everything, compiles the three bundled dictionaries, and for each compares fastspell with
 # upstream Hunspell: accepted words, speed, memory and suggestions.
-# Then runs the fixed suggestion and file checks, and a sanitized pass over fastspell's own code.
+# Then runs the fixed suggestion and file checks, a sanitized pass over fastspell's own code, and the swipe checks
+# (run_swipe.sh).
 #   SAMPLING=1 checks every affix candidate (slow); the default checks every 7th.
 #   QUICK=1 skips the word-by-word comparison against the reference.
 set -euo pipefail
@@ -32,5 +33,7 @@ cmp "$scratch/sanitized.fspl" "$out/$name.fspl" || status=1
 "$out/differential-sanitized" "$dictionaries/$name/$name.aff" "$dictionaries/$name/$name.dic" "$out/$name.fspl" 40 | tail -1 || status=1
 "$out/quality-sanitized" "$dictionaries/$name/$name.aff" "$dictionaries/$name/$name.dic" "$out/$name.fspl" "$text" > /dev/null || status=1
 rm -rf "$scratch"
+echo "== swipe"
+bash "$here/run_swipe.sh" || status=1
 echo "RESULT: $([ $status = 0 ] && echo passed || echo FAILED)"
 exit $status
