@@ -42,7 +42,8 @@ extension UITextDocumentProxy {
     private var keyboardKind: FieldKeyboardKind {
         switch keyboardType ?? .default {
         case .emailAddress: return .emailAddress
-        case .numbersAndPunctuation: return .numbersAndPunctuation
+        // iOS gives a digit pad to a keyboard extension only when no keyboard of its own is switched on.
+        case .numbersAndPunctuation, .numberPad, .decimalPad, .asciiCapableNumberPad: return .numbersAndPunctuation
         default: return .standard
         }
     }

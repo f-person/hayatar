@@ -176,6 +176,19 @@ final class SwipeTypingTests: XCTestCase {
         XCTAssertEqual(typist.answer(requests[2], ["նոր"]).band, .show(.swipeCandidates(left: nil, likeliest: "նոր", right: nil)))
     }
 
+    func testAnAnswerToAnEarlierSessionsRequestIsIgnored() throws {
+        var earlier = Typist(swipingAfter: "")
+        earlier.slide(by: 200)
+        let earlierWord = try XCTUnwrap(earlier.liftFromSlide())
+        var typist = Typist(swipingAfter: "")
+        typist.slide(by: 200)
+        let word = try XCTUnwrap(typist.liftFromSlide())
+        let late = typist.answer(earlierWord, ["հին"])
+        XCTAssertEqual(late.edits, [])
+        XCTAssertNil(late.band)
+        XCTAssertEqual(typist.answer(word, ["նոր"]).edits, [.insert("նոր")])
+    }
+
     func testAPathThatSpellsNothingYetLeavesTheBandAsItIs() throws {
         var typist = Typist(swipingAfter: "")
         let request = try XCTUnwrap(typist.slide(by: 50).compactMap(\.swipeRequest).last)

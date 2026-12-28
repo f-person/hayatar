@@ -33,6 +33,11 @@ dictionary engine (`fastspell/`). Behaviour decisions and measurements are in `d
   `tool/capture_hayatar_emoji.sh` screenshots the panel and the search, `tool/measure_emoji_memory.sh` measures the
   extension's memory through a look at every emoji. The panel draws emoji through `EmojiPainter` only: a label or
   any other drawing with the system's emoji font keeps every emoji drawn in memory for good.
+- Memory across openings: `tool/measure_open_close_memory.sh` opens and closes the keyboard 150 times and fails when an
+  opening leaves more than 100 KB behind or a closed keyboard's key view stays alive. iOS makes a new view controller at
+  every opening and keeps the process: what is costly lives in `KeyboardResources`, a controller takes its views out
+  of its root view (a plain `UIView`: UIKit never frees a `UIInputView`) when it closes, and `KeyboardProcessRenewal`
+  ends a closed keyboard's process after 500 openings or when memory runs short. The simulator «Stress Phone» has Hayatar as its only keyboard.
 - Subagent model: Opus.
 - HTML for the owner and anything an agent must keep goes under `misc/<task>/` (gitignored).
 - Never commit or stage; the working tree holds the owner's in-progress edits (`git status` at session start).

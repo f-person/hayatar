@@ -107,6 +107,8 @@ struct AboutView: View {
                     }
                 }
                 
+                KeyboardHealthSection()
+
                 Link(
                     "Made with lots of ❤️\u{00A0}and\u{00A0}🍵\nin Yerevan\u{00A0}🇦🇲 by\u{00A0}f-person",
                     destination: URL(string: fpersonLink)!

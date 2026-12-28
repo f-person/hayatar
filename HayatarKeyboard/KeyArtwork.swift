@@ -35,6 +35,15 @@ final class KeyArtwork {
 
     private var pictures: [Request: UIImage] = [:]
     private var markPictures: [MarkRequest: MarkPicture] = [:]
+    private var theme: KeyboardTheme?
+
+    /// Pictures outlive appearance changes, which come and go; a theme is changed for good.
+    func keepPictures(of newTheme: KeyboardTheme) {
+        if newTheme != theme {
+            forgetPictures()
+        }
+        theme = newTheme
+    }
 
     func picture(of face: KeyFace, onKey role: KeyRole, colour: KeyboardColour, placement: GlyphPlacement) -> UIImage? {
         let request = Request(face: face, colour: colour, pointSize: placement.pointSize(of: face, onKey: role))

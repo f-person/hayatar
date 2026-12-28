@@ -112,9 +112,13 @@ public struct KeyboardSettings: Hashable, Sendable {
         self.showsEmojiKey = showsEmojiKey
         self.letterLayout = letterLayout
         self.vyunKey = vyunKey
-        self.commaKey = commaKey
-        self.commaAlternatives = commaAlternatives
-        self.colonKey = colonKey
-        self.colonAlternatives = colonAlternatives
+        self.commaKey = String(commaKey.prefix(Self.mostCharactersOnAKey))
+        self.commaAlternatives = Array(commaAlternatives.prefix(Self.mostAlternatives))
+        self.colonKey = colonKey.map { String($0.prefix(Self.mostCharactersOnAKey)) }
+        self.colonAlternatives = Array(colonAlternatives.prefix(Self.mostAlternatives))
     }
+
+    /// The person types these texts freely in the app, and every character becomes a picture the keyboard holds.
+    static let mostCharactersOnAKey = 4
+    static let mostAlternatives = 16
 }

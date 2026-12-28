@@ -62,6 +62,23 @@ final class HayatarLayoutTests: XCTestCase {
         }
     }
 
+    func testTextsTypedForTheCommaAndColonKeysAreCutShort() {
+        let settings = KeyboardSettings(
+            letterLayout: .phonetic, vyunKey: .letter, commaKey: String(repeating: ",", count: 10_000),
+            commaAlternatives: Array(repeating: "«", count: 1_000), colonKey: String(repeating: "։", count: 10_000),
+            colonAlternatives: Array(repeating: "՞", count: 1_000), showsHints: true, showsEmojiKey: false)
+        XCTAssertEqual(settings.commaKey, ",,,,")
+        XCTAssertEqual(settings.colonKey, "։։։։")
+        XCTAssertEqual(settings.commaAlternatives.count, 16)
+        XCTAssertEqual(settings.colonAlternatives.count, 16)
+        XCTAssertEqual(Fixture.settings().commaAlternatives.count, 8)
+        let flags = KeyboardSettings(
+            letterLayout: .phonetic, vyunKey: .letter, commaKey: "🇦🇲🇦🇲🇦🇲🇦🇲🇦🇲", commaAlternatives: [], colonKey: nil,
+            colonAlternatives: [], showsHints: true, showsEmojiKey: false)
+        XCTAssertEqual(flags.commaKey, "🇦🇲🇦🇲🇦🇲🇦🇲")
+        XCTAssertNil(flags.colonKey)
+    }
+
     func testATouchOutsideTheRowsFindsNoKey() {
         let layout = KeyboardLayout(request())
         XCTAssertNil(layout.key(atX: 200, y: 51 - TapAttribution.reachAboveTopRow - 0.1))

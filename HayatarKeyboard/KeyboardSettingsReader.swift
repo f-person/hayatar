@@ -41,6 +41,12 @@ struct KeyboardPreferences: Equatable {
         favorsLikelyLetters = defaults.favorLikelyLetters.value
             && Orthography(dictionary.orthography) == NextLetterOdds.countedTextOrthography
     }
+
+    var resourceNeeds: KeyboardResources.Needs {
+        KeyboardResources.Needs(
+            dictionary: showsSuggestions || wantsSwipeTyping ? dictionary : nil, yevSpelling: yevSpelling,
+            wantsNextLetterOdds: favorsLikelyLetters)
+    }
 }
 
 private extension Layout {

@@ -16,7 +16,7 @@ final class KeyboardView: UIView {
     private var cornerRadius: CGFloat = 0
     private var keyLayers: [KeyID: KeyLayer] = [:]
     private let languageMark = LanguageMarkLayer()
-    private let artwork = KeyArtwork()
+    private let artwork: KeyArtwork
 
     private var activeTouch: UITouch?
     private var activeKeyID: KeyID?
@@ -24,8 +24,10 @@ final class KeyboardView: UIView {
     private let preview = KeyPreview()
     private var alternatives: AlternativesMenu?
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    init(artwork: KeyArtwork) {
+        self.artwork = artwork
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
         isMultipleTouchEnabled = true
         paintBackground()
         layer.addSublayer(languageMark.layer)
@@ -91,10 +93,6 @@ final class KeyboardView: UIView {
 
     private func paintBackground() {
         backgroundColor = .allButClear
-    }
-
-    func forgetPictures() {
-        artwork.forgetPictures()
     }
 
     /// Forgets the finger on the keys, as when the keyboard goes away under it.

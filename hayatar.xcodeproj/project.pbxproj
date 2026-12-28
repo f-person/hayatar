@@ -25,6 +25,9 @@
 		0A5717F00000000000000031 /* KeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000021 /* KeyboardView.swift */; };
 		0A5717F00000000000000032 /* KeyArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000022 /* KeyArtwork.swift */; };
 		0A5717F00000000000000033 /* KeyClick.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000023 /* KeyClick.swift */; };
+		0A5717F000000000000000E2 /* KeyboardResources.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F000000000000000E1 /* KeyboardResources.swift */; };
+		0A5717F000000000000000E4 /* KeyboardHealthLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F000000000000000E3 /* KeyboardHealthLog.swift */; };
+		0A5717F000000000000000EA /* KeyboardProcessRenewal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F000000000000000E9 /* KeyboardProcessRenewal.swift */; };
 		0A5717F00000000000000034 /* FieldReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000024 /* FieldReader.swift */; };
 		0A5717F00000000000000035 /* KeyboardSettingsReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000025 /* KeyboardSettingsReader.swift */; };
 		0A5717F00000000000000036 /* DrawnKeysReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000026 /* DrawnKeysReport.swift */; };
@@ -33,6 +36,7 @@
 		0A5717F00000000000000011 /* HayatarKeyboardCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0A5717F00000000000000010 /* HayatarKeyboardCore */; };
 		0207FDB629FC873F00D041B7 /* AppView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0207FDB529FC873F00D041B7 /* AppView.swift */; };
 		0207FDBB29FC8DF800D041B7 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0207FDBA29FC8DF800D041B7 /* AboutView.swift */; };
+		0A5717F000000000000000E6 /* KeyboardHealthSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F000000000000000E5 /* KeyboardHealthSection.swift */; };
 		0227F0512A0FC8D100C67168 /* InstructionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0227F0502A0FC8D100C67168 /* InstructionsView.swift */; };
 		022D42E029CE69C5000F71B1 /* hayatarApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 022D42DF29CE69C5000F71B1 /* hayatarApp.swift */; };
 		022D42E229CE69C5000F71B1 /* PreferencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 022D42E129CE69C5000F71B1 /* PreferencesView.swift */; };
@@ -51,6 +55,7 @@
 		0274E27D29EB5DC400AC6CB6 /* Preference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0274E27C29EB5DC400AC6CB6 /* Preference.swift */; };
 		0274E27F29EB632600AC6CB6 /* Storage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0274E27E29EB632500AC6CB6 /* Storage.swift */; };
 		0D1C7A0E0000000000000002 /* DictionaryOverride.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1C7A0E0000000000000001 /* DictionaryOverride.swift */; };
+		0A5717F000000000000000E8 /* KeyboardHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F000000000000000E7 /* KeyboardHealth.swift */; };
 		02B121822A1D82D600A167BA /* ConditionalComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B121802A1D829E00A167BA /* ConditionalComponents.swift */; };
 		0A5717E10000000000000001 /* InputState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000001 /* InputState.swift */; };
 		0A5717E10000000000000002 /* InputStateCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000002 /* InputStateCatalog.swift */; };
@@ -127,6 +132,9 @@
 		0A5717F00000000000000021 /* KeyboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardView.swift; sourceTree = "<group>"; };
 		0A5717F00000000000000022 /* KeyArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyArtwork.swift; sourceTree = "<group>"; };
 		0A5717F00000000000000023 /* KeyClick.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyClick.swift; sourceTree = "<group>"; };
+		0A5717F000000000000000E1 /* KeyboardResources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardResources.swift; sourceTree = "<group>"; };
+		0A5717F000000000000000E3 /* KeyboardHealthLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardHealthLog.swift; sourceTree = "<group>"; };
+		0A5717F000000000000000E9 /* KeyboardProcessRenewal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardProcessRenewal.swift; sourceTree = "<group>"; };
 		0A5717F00000000000000024 /* FieldReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldReader.swift; sourceTree = "<group>"; };
 		0A5717F00000000000000025 /* KeyboardSettingsReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardSettingsReader.swift; sourceTree = "<group>"; };
 		0A5717F00000000000000026 /* DrawnKeysReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawnKeysReport.swift; sourceTree = "<group>"; };
@@ -135,6 +143,7 @@
 		0A5717F00000000000000014 /* HayatarKeyboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HayatarKeyboard.entitlements; sourceTree = "<group>"; };
 		0207FDB529FC873F00D041B7 /* AppView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppView.swift; sourceTree = "<group>"; };
 		0207FDBA29FC8DF800D041B7 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
+		0A5717F000000000000000E5 /* KeyboardHealthSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardHealthSection.swift; sourceTree = "<group>"; };
 		0227F0502A0FC8D100C67168 /* InstructionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstructionsView.swift; sourceTree = "<group>"; };
 		022D42DC29CE69C5000F71B1 /* hayatar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = hayatar.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		022D42DF29CE69C5000F71B1 /* hayatarApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = hayatarApp.swift; sourceTree = "<group>"; };
@@ -152,6 +161,7 @@
 		0274E27C29EB5DC400AC6CB6 /* Preference.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preference.swift; sourceTree = "<group>"; };
 		0274E27E29EB632500AC6CB6 /* Storage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Storage.swift; sourceTree = "<group>"; };
 		0D1C7A0E0000000000000001 /* DictionaryOverride.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryOverride.swift; sourceTree = "<group>"; };
+		0A5717F000000000000000E7 /* KeyboardHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardHealth.swift; sourceTree = "<group>"; };
 		02B121802A1D829E00A167BA /* ConditionalComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConditionalComponents.swift; sourceTree = "<group>"; };
 		02D494BB29D5F1C000C1D087 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		02EE490429DCC375003DDDD8 /* hayatar.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = hayatar.entitlements; sourceTree = "<group>"; };
@@ -236,6 +246,9 @@
 				0A5717F00000000000000021 /* KeyboardView.swift */,
 				0A5717F00000000000000022 /* KeyArtwork.swift */,
 				0A5717F00000000000000023 /* KeyClick.swift */,
+				0A5717F000000000000000E1 /* KeyboardResources.swift */,
+				0A5717F000000000000000E3 /* KeyboardHealthLog.swift */,
+				0A5717F000000000000000E9 /* KeyboardProcessRenewal.swift */,
 				0A5717F00000000000000024 /* FieldReader.swift */,
 				0A5717F00000000000000025 /* KeyboardSettingsReader.swift */,
 				0A5717F00000000000000026 /* DrawnKeysReport.swift */,
@@ -295,6 +308,7 @@
 			isa = PBXGroup;
 			children = (
 				0207FDBA29FC8DF800D041B7 /* AboutView.swift */,
+				0A5717F000000000000000E5 /* KeyboardHealthSection.swift */,
 				0227F0502A0FC8D100C67168 /* InstructionsView.swift */,
 			);
 			path = About;
@@ -350,6 +364,7 @@
 				0274E27C29EB5DC400AC6CB6 /* Preference.swift */,
 				0274E27E29EB632500AC6CB6 /* Storage.swift */,
 				0D1C7A0E0000000000000001 /* DictionaryOverride.swift */,
+				0A5717F000000000000000E7 /* KeyboardHealth.swift */,
 			);
 			path = SharedDefaults;
 			sourceTree = "<group>";
@@ -532,6 +547,9 @@
 				0A5717F00000000000000031 /* KeyboardView.swift in Sources */,
 				0A5717F00000000000000032 /* KeyArtwork.swift in Sources */,
 				0A5717F00000000000000033 /* KeyClick.swift in Sources */,
+				0A5717F000000000000000E2 /* KeyboardResources.swift in Sources */,
+				0A5717F000000000000000E4 /* KeyboardHealthLog.swift in Sources */,
+				0A5717F000000000000000EA /* KeyboardProcessRenewal.swift in Sources */,
 				0A5717F00000000000000034 /* FieldReader.swift in Sources */,
 				0A5717F00000000000000035 /* KeyboardSettingsReader.swift in Sources */,
 				0A5717F00000000000000036 /* DrawnKeysReport.swift in Sources */,
@@ -544,6 +562,7 @@
 			files = (
 				025FC95A29E0FE09008B7E6B /* SyncSettingsView.swift in Sources */,
 				0207FDBB29FC8DF800D041B7 /* AboutView.swift in Sources */,
+				0A5717F000000000000000E6 /* KeyboardHealthSection.swift in Sources */,
 				0227F0512A0FC8D100C67168 /* InstructionsView.swift in Sources */,
 				023DDEFA2A2140D20085A3C5 /* Helpers.swift in Sources */,
 				02485AC029DFC06700244E8F /* ResetSettingsButton.swift in Sources */,
@@ -569,6 +588,7 @@
 				02485ABC29DFAC2500244E8F /* SharedDefaults.swift in Sources */,
 				0274E27F29EB632600AC6CB6 /* Storage.swift in Sources */,
 				0D1C7A0E0000000000000002 /* DictionaryOverride.swift in Sources */,
+				0A5717F000000000000000E8 /* KeyboardHealth.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

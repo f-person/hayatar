@@ -12,6 +12,8 @@ import SharedDefaults
 /// the time it was seen (and the marked text's range, when a keyboard has marked some), so a script can follow a caret or a selection while a touch lasts. With
 /// `-inputStateCaptureTouchReport 1` every touch on the app (the keyboard is another process) is reported as it goes
 /// down, moves and lifts, which shows what a scripted touch command really sends.
+/// `-inputStateCaptureHurriedRounds <count>` goes through the states that many times as fast as fields can take and lose
+/// focus, without waiting for a script: a stress test of the keyboard opening and closing.
 struct InputStateCaptureRequest {
     let keyboard: InputStateKeyboard
     let states: [InputState]
@@ -21,6 +23,8 @@ struct InputStateCaptureRequest {
     let reportsTyping: Bool
     let reportsSelection: Bool
     let reportsTouches: Bool
+    /// 0 waits for the script at every state.
+    let hurriedRounds: Int
 
     /// Lets a script switch keyboard settings before a run: `-inputStateCaptureSuggestions on|off`,
     /// `-inputStateCaptureLikelyLetters on|off`, `-inputStateCaptureSwipeTyping on|off`, `-inputStateCaptureEmojiKey on|off` and
@@ -68,7 +72,8 @@ struct InputStateCaptureRequest {
             backdrop: backdrop(named: arguments.string(forKey: "inputStateCaptureBackdrop")),
             reportsTyping: arguments.bool(forKey: "inputStateCaptureTypingReport"),
             reportsSelection: arguments.bool(forKey: "inputStateCaptureSelectionReport"),
-            reportsTouches: arguments.bool(forKey: "inputStateCaptureTouchReport")
+            reportsTouches: arguments.bool(forKey: "inputStateCaptureTouchReport"),
+            hurriedRounds: arguments.integer(forKey: "inputStateCaptureHurriedRounds")
         )
     }
 
@@ -141,7 +146,7 @@ final class InputStateCaptureSession: ObservableObject {
     let keyboard: InputStateKeyboard
     @Published private(set) var presentedState: InputState?
 
-    private let states: [InputState]
+    private let stateCount: Int
     private let isLandscape: Bool
     private let reportsTyping: Bool
     private let reportsSelection: Bool
@@ -154,20 +159,25 @@ final class InputStateCaptureSession: ObservableObject {
     private var isAwaitingAdvance = false
     private var observers: [NSObjectProtocol] = []
 
-    private let hiddenSeconds = 0.8
-    private let settleSeconds = 1.2
-    private let firstSettleSeconds = 5.0
+    private let isHurried: Bool
+    private let hiddenSeconds: TimeInterval
+    private let settleSeconds: TimeInterval
+    private let firstSettleSeconds: TimeInterval
     private let keyboardTimeoutSeconds = 4.0
     private let rotationSeconds = 2.0
 
     init(request: InputStateCaptureRequest) {
         keyboard = request.keyboard
-        states = request.states
         isLandscape = request.isLandscape
         reportsTyping = request.reportsTyping
         reportsSelection = request.reportsSelection
         reportsTouches = request.reportsTouches
-        pendingStates = request.states[...]
+        isHurried = request.hurriedRounds > 0
+        hiddenSeconds = isHurried ? 0.4 : 0.8
+        settleSeconds = isHurried ? 0.1 : 1.2
+        firstSettleSeconds = isHurried ? 1 : 5
+        pendingStates = ArraySlice(Array(repeating: request.states, count: max(request.hurriedRounds, 1)).joined())
+        stateCount = pendingStates.count
     }
 
     func start() {
@@ -240,7 +250,7 @@ final class InputStateCaptureSession: ObservableObject {
 
     /// The first state also waits for the keyboard extension to launch and load its dictionary.
     private var currentSettleSeconds: TimeInterval {
-        pendingStates.count == states.count - 1 ? firstSettleSeconds : settleSeconds
+        pendingStates.count == stateCount - 1 ? firstSettleSeconds : settleSeconds
     }
 
     private func reportReady() {
@@ -249,6 +259,9 @@ final class InputStateCaptureSession: ObservableObject {
         watchTouches()
         let isKeyboardVisible = keyboardFrame.height > 0 && keyboardFrame.minY < UIScreen.main.bounds.height
         emit(.ready(state.id, keyboardFrame: isKeyboardVisible ? keyboardFrame : nil))
+        if isHurried {
+            after(settleSeconds) { $0.advance() }
+        }
     }
 
     private func advance() {

@@ -809,3 +809,66 @@ Differences from iOS, all intended or forced:
 - Not measured: a phone. Whether a keyboard extension may read the font's file there decides whether (2) holds; if
   it may not, the painter falls back to the system's font and memory grows with the emoji seen, as before. What
   replacing the font costs in a scroll's smoothness was not measured either.
+
+## Staying the keyboard iOS shows (2026-12-28)
+
+The owner saw iOS's own keyboard open in place of Hayatar on a phone where Hayatar was the only keyboard switched
+on. Everything below was measured on the simulator «Stress Phone» (iPhone 18 Pro, iOS 27.2, Hayatar alone in the
+keyboard list); the scripts and screenshots of the experiments are under `misc/robustness/`. Nothing here was
+measured on a phone: the simulator sets no memory limit and may time a start differently.
+
+- **iOS shows its own Armenian keyboard whenever the extension's process ends or starts too slowly**, and keeps it
+  for that field; the next field gets Hayatar back. Ending the process while the keyboard shows, while it is hidden
+  and as a field takes focus all did it. A start whose main thread was held 4 s still showed Hayatar; held 5 s, iOS
+  gave up and showed its own keyboard although the extension was alive and finished starting behind it. A main
+  thread held 25 s on a key press was left alone by the simulator.
+- **A closed keyboard's views stayed in memory**: iOS makes a new view controller at every opening and keeps the
+  process, and UIKit keeps each closed controller's root view with whatever is still in it. Hayatar left its key
+  views and their pictures there: 1.5 MB an opening (17 MB to 38 MB in 15 openings). Developers report iPhones
+  ending a keyboard extension at about 77 MB (60 to 77 MB by model, no figure from Apple), without a crash report:
+  some 40 openings. This is the likeliest cause of what the owner saw. Now the controller takes its views out of
+  the root when the keyboard closes, and what is costly to read or draw (the dictionary, the letter odds, the key
+  pictures) is held once per process by `KeyboardResources`. Left behind per opening: 13 to 35 KB over runs of 150 and 300 openings, all
+  UIKit's own objects. `tool/measure_open_close_memory.sh` measures it and fails past 100 KB or when a key view of
+  a closed keyboard is still alive.
+- **An opening after the first draws its keys in 3 to 4 ms** from `viewWillAppear` (21 to 24 ms before), and the
+  dictionary is there at once: a new controller no longer reads it again. The settings in iCloud are asked for on
+  a queue of their own; they used to hold the dictionary back a third of a second at every opening.
+- **Which fields iOS keeps for its own keyboard when Hayatar is the only one switched on** (all 92 input states):
+  phone pads (`.phonePad`, `.namePhonePad`, content type telephone number), secure fields, and the content types
+  username and credit card number (the sign-in email field of the catalog, a username field, as well). There iOS
+  shows its English keyboard or its pads; nothing an extension does changes that. Every other state shows Hayatar,
+  the ASCII-only field and the number pads included: iOS takes those away only while a keyboard of its own is
+  switched on (the note under "States iOS takes over" was recorded with iOS English switched on). A digit pad
+  therefore opens Hayatar on its numbers page.
+- **What tells the causes apart on a phone**: iOS's *Armenian* keyboard in an ordinary field means the extension
+  ended or started too slowly; iOS's *English* keyboard or a pad means the field asked for it. A keyboard ended
+  for memory leaves a `JetsamEvent` report naming `HayatarKeyboard` under Settings › Privacy & Security ›
+  Analytics & Improvements › Analytics Data; a crash leaves a `HayatarKeyboard` report there.
+- Typing itself was never slow in these runs: 0.4 ms for a key in the middle, 2.6 ms at the 95th percentile.
+  Memory warnings, twelve changes of appearance, the emoji panel and the app ended seven times under the keyboard
+  left the same process running and typing.
+- The comma and colon keys' texts are typed freely in the app and each character becomes a picture: the core cuts
+  a key's text at 4 characters and its held alternatives at 16.
+- Reading a slide has a fixed amount of work and keeps only the words asked for (32 at most): a finger wandering
+  over every key took 99 ms and 1.5 MB and takes 38 ms and 0.2 MB; a layout with every key at one spot took 8.7 s and
+  39.5 MB and takes 24 ms. The words read are the same for all 40,000 readings of the quality corpus
+  (`fastspell/tests/swipe_stress.cpp`, run by `fastspell/tests/run.sh`).
+- Left as they are: a caret drag past the end of the text the host reports may land inside an emoji; a host that
+  changes the return key while text is typed starts a new typing session. Neither was reproduced.
+- **The keyboard keeps a health record** (`KeyboardHealth`, written by `KeyboardHealthLog` at each opening and
+  closing): how often it started and opened, how many of its processes ended while their keyboard showed, the
+  slowest start, the most memory used and the least iOS had left for it. With full access the app's About screen
+  shows it, so a phone can tell an ended keyboard from a slow start. Checked on the simulator: ending the process
+  under a showing keyboard is counted by the next process; an app ended under its keyboard is not.
+- **Nothing of Hayatar's stays behind an opening any more, and what iOS itself leaves cannot add up** (owner,
+  2026-12-28: "ideally, no memory should just be added"). (1) The controller's root is a plain view, set in
+  `loadView`: UIKit never freed the `UIInputView` it makes otherwise, nor its layout engine (167 of them after 167
+  openings, none now). The keyboard over a message field differs from before in under 0.2 % of the screenshot's
+  bytes, light and dark. Left behind per opening now: 2 KB over 150 openings, 11 KB over 300, all of it iOS's own
+  objects for the opening's session (`_UIViewServiceLegacyClientSession`, `_UITextDocumentInterface`, its queues):
+  no class of Hayatar's grows. (2) `KeyboardProcessRenewal`: a keyboard that closes after its 500th opening, or
+  with under 16 MB left before iOS's limit (`os_proc_available_memory`), ends its own process. With the process
+  ended at *every* close, 60 of 60 openings still showed Hayatar, 0.8 s and 0.4 s apart; with the limit at 20
+  openings, 60 openings ran in three processes, all Hayatar. Not at every close: a start right after an ending
+  took up to 2.8 s in those runs, too near the 4 to 5 s at which iOS gives up.

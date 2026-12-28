@@ -94,6 +94,7 @@ public enum SwipePurpose: Hashable, Sendable {
 /// A path the shell is to have read as a word; it answers through `TypingSession.receive`.
 public struct SwipeRequest: Hashable, Sendable {
     public struct ID: Hashable, Sendable {
+        fileprivate let sessionMark: UInt64
         fileprivate let number: Int
     }
 
@@ -102,13 +103,15 @@ public struct SwipeRequest: Hashable, Sendable {
     public let path: [SwipePoint]
 }
 
-/// Mints the ids of one session's requests.
+/// Mints the ids of one session's requests. An answer still on its way when the next session starts carries the
+/// earlier session's mark, so the next session takes it for no request of its own.
 struct SwipeRequestCounter: Hashable, Sendable {
+    private let sessionMark = UInt64.random(in: .min ... .max)
     private var requestsMade = 0
 
     mutating func request(_ purpose: SwipePurpose, _ path: SwipePath) -> SwipeRequest {
         requestsMade += 1
-        return SwipeRequest(id: SwipeRequest.ID(number: requestsMade), purpose: purpose, path: path.points)
+        return SwipeRequest(id: SwipeRequest.ID(sessionMark: sessionMark, number: requestsMade), purpose: purpose, path: path.points)
     }
 }
 

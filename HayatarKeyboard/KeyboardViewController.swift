@@ -3,115 +3,116 @@ import SharedDefaults
 import UIKit
 
 final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate {
+    private let resources = KeyboardResources.shared
     private lazy var localDefaults = SharedDefaults(canAccessCloud: false)
     private var startsCounted = 0
-    private let startQueue = DispatchQueue(label: "dev.fperson.hayatar.start", qos: .userInitiated)
+    private static let syncedSettingsQueue = DispatchQueue(label: "dev.fperson.hayatar.syncedSettings", qos: .userInitiated)
     private var preferences: KeyboardPreferences?
     private var session: TypingSession?
     private var sessionDocument: UUID?
     private var shownRequest: LayoutRequest?
     private var shownPalette: KeyboardPalette?
-    private let keyboardView = KeyboardView()
+    private let keyboardView = KeyboardView(artwork: KeyboardResources.shared.artwork)
     private let suggestionBar = SuggestionBarView()
-    private var spellChecker: SpellChecker?
-    private var nextLetterOdds: NextLetterOdds?
     private let click = KeyClick()
     private var heightConstraint: NSLayoutConstraint?
     private var gestureTimer: Timer?
     private lazy var emoji = EmojiPresenter(
-        loadingOn: startQueue,
+        loadingOn: resources.loadingQueue,
         send: { [weak self] event in self?.send(event, at: ProcessInfo.processInfo.systemUptime) },
         contentChanged: { [weak self] in
             self?.showKeys()
             self?.reportDrawnKeys()
         })
 
+    /// UIKit never frees the `UIInputView` it would make for the root, nor what that view holds; a plain view goes
+    /// with its controller.
+    override func loadView() {
+        view = UIView()
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         keyboardView.delegate = self
-        keyboardView.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(keyboardView)
-        view.addSubview(suggestionBar)
         suggestionBar.onChoose = { [weak self] suggestion in
             self?.send(.suggestionChosen(suggestion), at: ProcessInfo.processInfo.systemUptime)
         }
         let height = view.heightAnchor.constraint(equalToConstant: 0)
         height.priority = .required - 1
         heightConstraint = height
+    }
+
+    deinit {
+        guard isViewLoaded else { return }
+        // An app ended under its keyboard takes the controller away with no word that the keyboard disappeared.
+        if areViewsAttached {
+            KeyboardHealthLog.shared.keyboardClosed()
+        }
+        detachViews()
+    }
+
+    private var areViewsAttached: Bool { keyboardView.superview != nil }
+
+    private func attachViews() {
+        guard !areViewsAttached else { return }
+        heightConstraint?.isActive = true
+        view.addSubview(keyboardView)
+        view.addSubview(suggestionBar)
         NSLayoutConstraint.activate([
             keyboardView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             keyboardView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             keyboardView.topAnchor.constraint(equalTo: view.topAnchor),
             keyboardView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            height,
         ])
     }
 
+    /// A closed keyboard holds no views: iOS may keep its controller a while, and what stayed in the root cost
+    /// 1.5 MB an opening.
+    private func detachViews() {
+        view.subviews.forEach { $0.removeFromSuperview() }
+        heightConstraint?.isActive = false
+    }
+
     /// The keys are drawn from the settings on this device at once; the settings kept in iCloud (asking for
-    /// them takes a third of a second) and the dictionary follow from a background queue.
+    /// them takes a third of a second) follow from a queue of their own, so the dictionary never waits behind them.
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         startsCounted += 1
         let start = startsCounted
+        attachViews()
         apply(KeyboardPreferences(localDefaults))
         guard hasFullAccess else { return }
-        startQueue.async { [weak self] in
+        Self.syncedSettingsQueue.async { [weak self] in
             let synced = KeyboardPreferences(SharedDefaults(canAccessCloud: true))
             DispatchQueue.main.async {
-                guard let self, start == self.startsCounted, synced != self.preferences else { return }
+                guard let self, self.areViewsAttached, start == self.startsCounted, synced != self.preferences else { return }
                 self.apply(synced)
             }
         }
     }
 
     private func apply(_ preferences: KeyboardPreferences) {
-        // Pictures outlive appearance changes, which come and go; a theme is changed for good.
-        if preferences.theme != self.preferences?.theme {
-            keyboardView.forgetPictures()
-        }
         self.preferences = preferences
         click.playsHaptics = preferences.playsHaptics && hasFullAccess
         click.playsSounds = preferences.playsSounds && hasFullAccess
-        let neededDictionary = preferences.showsSuggestions || preferences.wantsSwipeTyping ? preferences.dictionary : nil
-        if spellChecker?.dictionaryChoice != neededDictionary || spellChecker?.yevSpelling != preferences.yevSpelling {
-            spellChecker = nil
-        }
-        if !preferences.favorsLikelyLetters {
-            nextLetterOdds = nil
-        }
-        spellChecker?.forgetLatest()
+        resources.artwork.keepPictures(of: preferences.theme)
+        resources.keep(preferences.resourceNeeds) { [weak self] in self?.resourcesLoaded(for: preferences) }
+        resources.spellChecker?.forgetLatest()
         show(.show(.suggestions([])))
         suggestionBar.isHidden = !preferences.showsSuggestions
         session = nil
         followField()
-        loadDictionaryAndOdds(for: preferences, neededDictionary: neededDictionary)
     }
 
-    private func loadDictionaryAndOdds(for preferences: KeyboardPreferences, neededDictionary: SpellCheckDictionary?) {
-        let needsChecker = spellChecker == nil && neededDictionary != nil
-        let needsOdds = nextLetterOdds == nil && preferences.favorsLikelyLetters
-        guard needsChecker || needsOdds else { return }
-        let start = startsCounted
-        startQueue.async { [weak self] in
-            let checker = needsChecker ? neededDictionary.flatMap { SpellChecker(dictionary: $0, yevSpelling: preferences.yevSpelling) } : nil
-            assert(checker != nil || !needsChecker, "the chosen dictionary did not open")
-            let odds = needsOdds
-                ? Bundle(for: KeyboardViewController.self).url(forResource: "hy-letter-triples", withExtension: "tsv")
-                    .flatMap { try? String(contentsOf: $0, encoding: .utf8) }.map(NextLetterOdds.init(triplesTable:))
-                : nil
-            DispatchQueue.main.async {
-                guard let self, start == self.startsCounted, preferences == self.preferences else { return }
-                if let checker {
-                    self.spellChecker = checker
-                    self.session?.configuration.isSwipeTypingEnabled = preferences.wantsSwipeTyping && checker.canReadSwipes
-                    self.show(.suggest(SuggestionQuery(self.textDocumentProxy.documentContext)))
-                }
-                if let odds {
-                    self.nextLetterOdds = odds
-                    self.favorLikelyLetters()
-                }
-            }
-        }
+    private func resourcesLoaded(for preferences: KeyboardPreferences) {
+        guard preferences == self.preferences else { return }
+        session?.configuration.isSwipeTypingEnabled = canReadSwipes(preferences)
+        show(.suggest(SuggestionQuery(textDocumentProxy.documentContext)))
+        favorLikelyLetters()
+    }
+
+    private func canReadSwipes(_ preferences: KeyboardPreferences) -> Bool {
+        preferences.wantsSwipeTyping && resources.spellChecker?.canReadSwipes == true
     }
 
     private static let bandHeightWithoutSuggestions = 6.0
@@ -121,12 +122,21 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         gestureTimer?.invalidate()
         gestureTimer = nil
         keyboardView.endContact()
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        KeyboardHealthLog.shared.keyboardClosed()
         emoji.discardViews()
+        detachViews()
+        KeyboardProcessRenewal.keyboardClosed()
     }
 
     override func didReceiveMemoryWarning() {
         super.didReceiveMemoryWarning()
+        KeyboardHealthLog.shared.memoryWarned()
         emoji.discardWhatIsNotShown()
+        resources.artwork.forgetPictures()
     }
 
     /// iOS holds back a touch that starts beside the screen's left or right edge until it knows the touch is not
@@ -146,6 +156,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        attachViews()
+        KeyboardHealthLog.shared.keyboardOpened(hasFullAccess: hasFullAccess)
+        KeyboardProcessRenewal.keyboardOpened()
         takeTouchesAtTheScreenEdgesAtOnce()
     }
 
@@ -196,7 +209,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     }
 
     private func receive(_ answer: SwipeAnswer) {
-        guard var session else { return }
+        guard areViewsAttached, var session else { return }
         let context = textDocumentProxy.documentContext
         let outcome = session.receive(answer, context: context)
         self.session = session
@@ -213,7 +226,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         }
         let isAnswerUsed = outcome.swipeRequest?.purpose == .word || preferences?.showsSuggestions == true
         if let request = outcome.swipeRequest, isAnswerUsed, let layout = keyboardView.layout {
-            spellChecker?.read(request, over: layout.swipeKeys) { [weak self] answer in self?.receive(answer) }
+            resources.spellChecker?.read(request, over: layout.swipeKeys) { [weak self] answer in self?.receive(answer) }
         }
         showKeys()
         if let band = outcome.band {
@@ -231,7 +244,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
             band = session?.contextChanged(context)
         } else {
             var typing = preferences.typing
-            typing.isSwipeTypingEnabled = preferences.wantsSwipeTyping && spellChecker?.canReadSwipes == true
+            typing.isSwipeTypingEnabled = canReadSwipes(preferences)
             sessionDocument = document
             session = TypingSession(configuration: typing, field: field, context: context)
             band = .suggest(SuggestionQuery(context))
@@ -244,7 +257,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     }
 
     private func showKeys() {
-        guard let preferences, let session, view.bounds.width > 0 else { return }
+        guard areViewsAttached, let preferences, let session, view.bounds.width > 0 else { return }
         let screen = view.window?.screen ?? UIScreen.main
         let isLandscape = screen.bounds.width > screen.bounds.height
         var metrics = KeyMetrics.phone(isLandscape: isLandscape, keySize: preferences.keySize)
@@ -283,7 +296,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     }
 
     private func favorLikelyLetters() {
-        guard let nextLetterOdds, let session, let layout = keyboardView.layout else {
+        guard let nextLetterOdds = resources.nextLetterOdds, let session, let layout = keyboardView.layout else {
             keyboardView.tapBonuses = nil
             return
         }
@@ -291,14 +304,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     }
 
     private func show(_ band: BandUpdate) {
-        guard preferences?.showsSuggestions == true else { return }
+        guard areViewsAttached, preferences?.showsSuggestions == true else { return }
         switch band {
         case .show(let content):
-            spellChecker?.forgetLatest()
+            resources.spellChecker?.forgetLatest()
             suggestionBar.show(content)
             reportDrawnKeys()
         case .suggest(let query):
-            spellChecker?.ask(query) { [weak self] suggestions in
+            resources.spellChecker?.ask(query) { [weak self] suggestions in
                 self?.suggestionBar.show(.suggestions(suggestions))
                 self?.reportDrawnKeys()
             }
