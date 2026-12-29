@@ -178,7 +178,12 @@ public enum Layout: String, CaseIterable {
     case hmQwerty
     case typewriter
     case iosArmenian
-    
+
+    /// A value this version does not know, such as one a later version synced, reads as the default.
+    public init(storedValue: String) {
+        self = Layout(rawValue: storedValue) ?? Layout(rawValue: PreferenceKey.layout.defaultValue as! String)!
+    }
+
     public var name: String {
         switch self {
         case .phonetic:
@@ -212,15 +217,6 @@ public enum Theme: String, CaseIterable {
     /// A value this version does not know, such as one a later version synced, reads as the default.
     public init(storedValue: String) {
         self = Theme(rawValue: storedValue) ?? Theme(rawValue: PreferenceKey.keyboardTheme.defaultValue as! String)!
-    }
-
-    /// The themes are a ring: the first follows the last.
-    public var following: Theme { neighbour(1) }
-    public var preceding: Theme { neighbour(-1) }
-
-    private func neighbour(_ step: Int) -> Theme {
-        let themes = Theme.allCases
-        return themes[(themes.firstIndex(of: self)! + step + themes.count) % themes.count]
     }
 
     public var name: String {

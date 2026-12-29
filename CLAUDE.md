@@ -23,7 +23,8 @@ dictionary engine (`fastspell/`). Behaviour decisions and measurements are in `d
   runs queue rather than collide.
 - App and extension builds: the `xcode` MCP server (`BuildProject`), project `hayatar.xcodeproj`.
 - Device runs and captures: `tool/capture_input_states.sh`, `tool/capture_key_presses.sh` (simulator, on the builder);
-  `tool/capture_theme_picker.sh` screenshots the app's theme screen on every theme's page;
+  `tool/capture_picker.sh` screenshots the app's theme screen on every theme's page, and with `PICKER=layout` its
+  layout screen on every layout's;
   `tool/capture_emoji_keyboard.sh` records iOS's emoji keyboard on its own simulator «iPhone 18 Pro Emoji» (enabling
   the emoji keyboard turns every globe key into an emoji key, so it stays off the other simulators).
 - iOS Armenian's own layout: `tool/measure_ios_armenian_on_devices.sh` measures iOS's keys on every phone width and

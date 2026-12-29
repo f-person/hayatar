@@ -2,8 +2,9 @@ import HayatarKeyboardCore
 import SharedDefaults
 
 struct KeyboardPreferences: Equatable {
-    let settings: KeyboardSettings
-    let theme: KeyboardTheme
+    /// A picker's page shows the keyboard another layout or theme would give.
+    var settings: KeyboardSettings
+    var theme: KeyboardTheme
     let typing: TypingConfiguration
     let playsHaptics: Bool
     let playsSounds: Bool
@@ -17,8 +18,7 @@ struct KeyboardPreferences: Equatable {
     let favorsLikelyLetters: Bool
 
     init(_ defaults: SharedDefaults) {
-        let savedLayout = Layout(rawValue: defaults.layout.value)
-            ?? Layout(rawValue: PreferenceKey.layout.defaultValue as? String ?? "") ?? .phonetic
+        let savedLayout = Layout(storedValue: defaults.layout.value)
         settings = KeyboardSettings(
             letterLayout: savedLayout.letterLayout,
             vyunKey: defaults.vyunKeyTypesU.value ? .digraph : .letter,
@@ -58,7 +58,7 @@ struct KeyboardPreferences: Equatable {
     }
 }
 
-private extension Layout {
+extension Layout {
     var letterLayout: LetterLayout {
         switch self {
         case .phonetic: return .phonetic

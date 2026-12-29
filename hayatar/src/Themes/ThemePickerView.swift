@@ -16,17 +16,7 @@ struct ThemePickerView: View {
     var body: some View {
         VStack(spacing: 0) {
             ThemePager(defaults: defaults, shown: $shown)
-            VStack(spacing: 12) {
-                Text(shown.name).font(.headline)
-                Button(action: select) {
-                    Label(shown == chosen ? "Selected" : "Select", systemImage: shown == chosen ? "checkmark" : "paintpalette")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .disabled(shown == chosen)
-            }
-            .padding()
+            ChoiceSelectionBar(name: shown.name, isChosen: shown == chosen, systemImage: "paintpalette", select: select)
         }
         .background(Color(.systemGroupedBackground).ignoresSafeArea())
         .navigationTitle("Theme")

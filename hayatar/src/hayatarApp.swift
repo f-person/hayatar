@@ -19,6 +19,8 @@ struct hayatarApp: App {
                 InputStateCaptureView(request: captureRequest)
             } else if let themePickerCapture = ThemePickerCaptureView.fromLaunchArguments {
                 themePickerCapture
+            } else if let layoutPickerCapture = LayoutPickerCaptureView.fromLaunchArguments {
+                layoutPickerCapture
             } else {
                 AppView()
             }

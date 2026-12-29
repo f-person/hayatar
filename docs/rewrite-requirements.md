@@ -562,8 +562,9 @@ A setting, off by default ("«ու» key in place of «ւ»"), turns the key eve
 key, in the same place and size (`VyunKey`; HM QWERTY's two «ւ» keys both turn).
 
 - **A tap types «ու»**; under shift «Ու», and shift then goes off as after any letter; under caps lock «ՈՒ».
-  Caps lock capitalises every letter a key types, as it does a slid word; a letter whose capital is two letters,
-  as «և», stays.
+  Caps lock capitalises every letter a key types, as it does a slid word. «և», whose capital is two letters, shows
+  and types «Եւ» under shift and «ԵՒ» under caps lock, on its own key and where a held key offers it (owner,
+  2026-12-29: "in uppercase «և» isn't «Եւ» but should be"; iOS Armenian's key shows «Եւ» too). It stayed «և» before.
 - **Held, it offers «ու», «ւ», «եւ», «աւ», «իւ», «ըւ»**, so the bare letter stays one hold away; under caps lock
   «ՈՒ», «Ւ», «ԵՒ», «ԱՒ», «ԻՒ», «ԸՒ». With the setting off the «ւ» key keeps «ւ», «ու», «եւ», «աւ», «իւ», «ըւ». It
   shows no hint.
@@ -729,7 +730,7 @@ corresponding background as well as a gradient between the background."
 - Under the pages: the theme's name and one button, «Select» for any theme but the chosen one and a disabled
   «Selected» for that. The theme's place among the twelve is not shown (owner, 2026-12-29). Selecting stores the theme at once; leaving the screen without selecting changes
   nothing.
-- `bash tool/capture_theme_picker.sh [simulator]` screenshots the screen on every theme's page
+- `bash tool/capture_picker.sh [simulator]` screenshots the screen on every theme's page
   (`-themePickerShows <theme>` opens the app on it).
 
 ## The language mark on the space bar (owner, measured 2026-12-26)
@@ -1002,8 +1003,7 @@ Hayatar's taller size.
   fourth row are Hayatar's comma and colon keys (without a colon key the right shift takes its room), and the bottom
   row is emoji, «123», globe, space, «123».
 - **Not followed**: iOS's numbers page (its own characters in three rows of ten, nine and nine, no symbols page);
-  Hayatar's two pages stay, in rows of ten. Under shift iOS's «և» key shows «Եւ»; Hayatar's stays «և», as its rule for
-  a capital of two letters says. On an iPad iOS's dictation and hide-keyboard keys have no counterpart, and the
+  Hayatar's two pages stay, in rows of ten. On an iPad iOS's dictation and hide-keyboard keys have no counterpart, and the
   number pages still hold delete and return where a phone has them.
 - **13-inch iPads are not done.** iOS shows another arrangement there (measured, `ipad-air-13-inch-m4`,
   `ipad-pro-13-inch-m5`): seven more punctuation keys, tab, a key that switches to Latin letters, and a return key two
@@ -1016,4 +1016,31 @@ Hayatar's taller size.
   session and has only the core's test). Where the keyboard stands on the screen is not compared: Hayatar's band
   above the keys and iOS's 18 pt strip put its keys up to 9 pt higher on a phone upright with a medium bar, 2 pt on
   its side, and 3.5 to 5 pt lower on an iPad.
+
+## The layout screen (owner, 2026-12-29)
+
+The owner: "For the theme, there is a new screen for picking which colors to use, which has a very nice preview of
+keyboard with swiping to see what is on it. Use something similar for layout as well as for all other options which
+change the layout, such as the U letter."
+
+- **One screen, «Layout and keys» in the settings.** On top the user's own keyboard in a letter layout, swiped
+  through sideways as the themes are, round and round, with the name of the layout shown and a button that selects it.
+  It is drawn once, in the system's appearance and the chosen theme, where a theme's page draws it in light and in dark.
+- **Under it the settings that change what the keys are**: the «ու» key, hints, the emoji key, key size, the comma
+  and colon keys' characters and their held characters. Each change is stored and redraws the keyboards above at
+  once, on the page that was showing. They left the settings' form, which had them without a keyboard to look at.
+- **Left where they were**: the suggestion bar's height and whether suggestions show (Appearance and Suggestions in
+  the form). `displayColon`, which takes the colon key away, still has no control anywhere.
+- **One carousel for both screens** (`PageCarouselView`, which shows the pages of a `PageWindow` on a `PageRing`),
+  one page view (`KeyboardPreviewPageView`, a card per appearance asked for) and one bar with the name and the
+  button (`ChoiceSelectionBar`). Four layouts are fewer than the five pages the carousel holds, so a layout can stand
+  at both of its ends: the window follows the page in the middle by its slot, whatever page it shows.
+- **The settings are read when the screen opens and after each change on it**: SwiftUI builds the screen long before,
+  and a copy taken then showed the keyboard as it was before the last visit.
+- **A reformed dictionary reads the «և» key's capitals as «և»** (`Orthography.writingYev`): «Եւ» at a word's start
+  and «ԵՒ» anywhere, which the key types at a sentence's start and under caps lock since «և» has them. Without it
+  a sentence's first «Եւ» would be looked up as «եւ», which a reformed dictionary does not hold.
+- `PICKER=layout bash tool/capture_picker.sh [simulator]` screenshots the screen on every layout's page
+  (`-layoutPickerShows <layout>`). Seen on an iPhone 17e, 2026-12-29: every layout's page; hints going from the
+  keyboard and «ու» coming onto it as their switches are tapped; swipes on through all four layouts and back.
 

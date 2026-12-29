@@ -45,16 +45,14 @@ private struct PreferencesForm: View {
     @State private var tempSelectedLayout: SLayout
     @State private var tempSelectedTheme: Theme
     @State private var tempSelectedSuggestionBarHeight: SuggestionBarHeight
-    @State private var tempSelectedKeySize: KeySizePreference
     @State private var defaults: SharedDefaults
 
     init(defaults sharedDefaults: SharedDefaults) {
         defaults = sharedDefaults
         self.tempSelectedDictionary = SpellCheckDictionary(rawValue: sharedDefaults.spellCheckDictionary.value) ?? .hayatarReformed
-        self.tempSelectedLayout = SLayout(rawValue: sharedDefaults.layout.value) ?? .phonetic
+        self.tempSelectedLayout = SLayout(storedValue: sharedDefaults.layout.value)
         self.tempSelectedTheme = Theme(storedValue: sharedDefaults.keyboardTheme.value)
         self.tempSelectedSuggestionBarHeight = SuggestionBarHeight(storedValue: sharedDefaults.suggestionBarHeight.value)
-        self.tempSelectedKeySize = KeySizePreference(storedValue: sharedDefaults.keySize.value)
     }
 
     var body: some View {
@@ -85,39 +83,16 @@ private struct PreferencesForm: View {
                     .onChange(of: tempSelectedSuggestionBarHeight) {
                         defaults.suggestionBarHeight.value = $0.rawValue
                     }
-                    Picker("Key size", selection: $tempSelectedKeySize) {
-                        ForEach(KeySizePreference.allCases, id: \.self) { keySize in
-                            Text(keySize.name).tag(keySize)
-                        }
-                    }
-                    .onChange(of: tempSelectedKeySize) {
-                        defaults.keySize.value = $0.rawValue
-                    }
                 }
-                
-                Section(header: Text("Layout")) {
-                    Picker("Keyboard Layout", selection: $tempSelectedLayout) {
-                        // Temporarily hide hmQwerty until it's ready
-                        ForEach(Layout.allCases.filter {$0 != Layout.hmQwerty} , id: \.self) { layout in
-                            Text(layout.name).tag(layout.rawValue)
+
+                Section(header: Text("Layout"), footer: Text("Each choice is shown on your own keyboard.")) {
+                    NavigationLink(destination: LayoutPickerView(defaults: defaults, chosen: $tempSelectedLayout)) {
+                        HStack {
+                            Text("Layout and keys")
+                            Spacer()
+                            Text(tempSelectedLayout.name).foregroundColor(.secondary)
                         }
                     }
-                    .onChange(of: tempSelectedLayout) {
-                        defaults.layout.value = $0.rawValue
-                    }
-                    Toggle(isOn: defaults.vyunKeyTypesU.binding()) {
-                        Text("«ու» key in place of «ւ»")
-                    }
-                    Toggle(isOn: defaults.displayCalloutHints.binding()) {
-                        Text("Display callout hints")
-                    }
-                    Toggle(isOn: defaults.showEmojiKey.binding()) {
-                        Text("Emoji key next to the space bar")
-                    }
-                    LabelledTextField(title: "\",\" replacement (e.g. with \"և\")", text: defaults.commaReplacement.binding())
-                    LabelledTextField(title: "\"։\" replacement (e.g. with \"՞\")", text: defaults.colonReplacement.binding())
-                    LabelledTextField(title: "Callout characters for \",\"", text: defaults.commaCalloutCharacters.binding())
-                    LabelledTextField(title: "Callout characters for \"։\"", text: defaults.colonCalloutCharacters.binding())
                 }
                 
                 Section(header: Text("Behavior")) {
@@ -160,7 +135,7 @@ private struct PreferencesForm: View {
                         self.tempSelectedDictionary = SpellCheckDictionary(rawValue: defaults.spellCheckDictionary.value) ?? .hayatarReformed
                         self.tempSelectedTheme = Theme(storedValue: defaults.keyboardTheme.value)
                         self.tempSelectedSuggestionBarHeight = SuggestionBarHeight(storedValue: defaults.suggestionBarHeight.value)
-                        self.tempSelectedKeySize = KeySizePreference(storedValue: defaults.keySize.value)
+                        self.tempSelectedLayout = SLayout(storedValue: defaults.layout.value)
                     })
                 }
             }.navigationTitle("Preferences")
