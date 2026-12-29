@@ -194,11 +194,29 @@ final class HayatarLayoutTests: XCTestCase {
         ]
         for (shift, vyunMenu) in vyunMenus {
             let capitals = KeyboardLayout(request(shift: shift))
-            XCTAssertEqual(key("ե", in: capitals)?.heldAlternatives, ["և"])
+            XCTAssertEqual(key("ե", in: capitals)?.heldAlternatives, [shift == .once ? "Եւ" : "ԵՒ"])
             XCTAssertEqual(key("ւ", in: capitals)?.heldAlternatives, vyunMenu)
         }
         XCTAssertEqual(key("ժ", in: KeyboardLayout(request(.western)))?.heldAlternatives, ["և"])
         XCTAssertEqual(key("ղ", in: KeyboardLayout(request(.typewriter)))?.heldAlternatives, ["և"])
+    }
+
+    /// The owner, 2026-12-29: "in uppercase «և» isn't «Եւ» but should be."
+    func testTheYevKeyShowsAndTypesItsTwoLetterCapitalUnderShiftAndCapsLock() {
+        XCTAssertEqual(ShiftState.off.typedText("և", on: .letters), "և")
+        XCTAssertEqual(ShiftState.once.typedText("և", on: .letters), "Եւ")
+        XCTAssertEqual(ShiftState.locked.typedText("և", on: .letters), "ԵՒ")
+        XCTAssertEqual(ShiftState.once.typedText("ևս", on: .letters), "Եւս", "a slid word that starts a sentence")
+        XCTAssertEqual(ShiftState.locked.typedText("արև", on: .letters), "ԱՐԵՒ")
+        XCTAssertEqual(ShiftState.once.typedText("ու", on: .letters), "Ու")
+        XCTAssertEqual(ShiftState.locked.typedText("ու", on: .letters), "ՈՒ")
+        XCTAssertEqual(ShiftState.once.typedText("և", on: .numbers), "և")
+        XCTAssertEqual(ShiftState.once.typedText("", on: .letters), "")
+        for (shift, face) in [(ShiftState.off, "և"), (.once, "Եւ"), (.locked, "ԵՒ")] {
+            let yevKey = key("և", in: KeyboardLayout(request(.iosArmenian, shift: shift)))
+            XCTAssertEqual(yevKey?.face, .text(face))
+            XCTAssertEqual(yevKey?.role, .character("և"))
+        }
     }
 
     func testLettersWithOneAlternativeShowItAsAHintUnlessSwitchedOff() {
@@ -211,7 +229,7 @@ final class HayatarLayoutTests: XCTestCase {
         request.settings.showsHints = false
         layout = KeyboardLayout(request)
         XCTAssertNil(key("ե", in: layout)?.hint)
-        XCTAssertEqual(key("ե", in: layout)?.heldAlternatives, ["և"])
+        XCTAssertEqual(key("ե", in: layout)?.heldAlternatives, ["Եւ"])
         request.settings.showsHints = true
         request.state.page = .numbers
         XCTAssertTrue(KeyboardLayout(request).keys.allSatisfy { $0.hint == nil })

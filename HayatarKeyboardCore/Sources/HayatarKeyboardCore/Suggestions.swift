@@ -7,11 +7,19 @@ public enum Orthography: Hashable, Sendable {
 
     private static let ligature = "և"
     private static let twoLetters = "եւ"
+    private static let capitalAtAWordsStart = "Եւ"
+    private static let allCapitals = "ԵՒ"
 
-    /// «և» has no capital, so a capital «Եւ» stays as typed.
+    /// Reformed spelling reads the capitals the «և» key types as «և» too: «Եւ» at a word's start and «ԵՒ» anywhere.
     func writingYev(in word: String) -> String {
         switch self {
-        case .reformed: return word.replacingOccurrences(of: Self.twoLetters, with: Self.ligature)
+        case .reformed:
+            var reformed = word.replacingOccurrences(of: Self.twoLetters, with: Self.ligature)
+                .replacingOccurrences(of: Self.allCapitals, with: Self.ligature)
+            if reformed.hasPrefix(Self.capitalAtAWordsStart) {
+                reformed = Self.ligature + reformed.dropFirst(Self.capitalAtAWordsStart.count)
+            }
+            return reformed
         case .classical: return word.replacingOccurrences(of: Self.ligature, with: Self.twoLetters)
         }
     }
@@ -42,7 +50,7 @@ public struct SuggestionQuery: Hashable, Sendable {
         typed = word
     }
 
-    /// The typed word in the dictionary's spelling; its capitals stay, the dictionary reads them.
+    /// The typed word in the dictionary's spelling; capitals of single letters stay, the dictionary reads them.
     public func lookup(in dictionaryOrthography: Orthography) -> String {
         dictionaryOrthography.writingYev(in: typed)
     }

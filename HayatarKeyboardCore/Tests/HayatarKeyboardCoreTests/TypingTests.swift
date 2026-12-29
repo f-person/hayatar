@@ -221,6 +221,30 @@ final class TypingRuleTests: XCTestCase {
         XCTAssertEqual(typist.session.shift, .off)
     }
 
+    func testTheYevKeyStartsASentenceWithItsTwoLetterCapitalAndShiftGoesOff() {
+        var typist = typist()
+        XCTAssertEqual(typist.session.shift, .once)
+        typist.tap(.character("և"))
+        XCTAssertEqual(typist.document.text, "Եւ")
+        XCTAssertEqual(typist.session.shift, .off)
+        typist.tap(.character("և"))
+        XCTAssertEqual(typist.document.text, "Եւև")
+    }
+
+    func testUnderCapsLockTheYevKeyAndAHeldKeysYevTypeBothLettersCapital() {
+        var typist = typist()
+        typist.tap(.shift, pauseAfter: 0.1)
+        typist.tap(.shift)
+        XCTAssertEqual(typist.session.shift, .locked)
+        typist.tap(.character("և"))
+        XCTAssertEqual(typist.document.text, "ԵՒ")
+        typist.send(.pressed(.character("ե")))
+        typist.send(.alternativeChosen("ԵՒ"))
+        typist.send(.released(.character("ե")))
+        XCTAssertEqual(typist.document.text, "ԵՒԵՒ")
+        XCTAssertEqual(typist.session.shift, .locked)
+    }
+
     func testAReleaseAfterAChosenAlternativeAddsNothing() {
         var typist = typist()
         typist.send(.pressed(.character("ւ")))

@@ -36,10 +36,24 @@ final class SuggestionTests: XCTestCase {
 
     func testCapitalsReachTheDictionaryAsTyped() {
         for dictionaryOrthography in [Orthography.reformed, .classical] {
-            for word in ["Արցախ", "ԲԱՌ", "Եւրոպա", "ԵՒՍ"] {
+            for word in ["Արցախ", "ԲԱՌ"] {
                 XCTAssertEqual(query(word)?.lookup(in: dictionaryOrthography), word, "\(dictionaryOrthography)")
             }
         }
+        for word in ["Եւրոպա", "ԵՒՍ", "Եւ"] {
+            XCTAssertEqual(query(word)?.lookup(in: .classical), word)
+        }
+    }
+
+    /// The «և» key types «Եւ» at a sentence's start and «ԵՒ» under caps lock; a reformed dictionary spells both «և».
+    func testAReformedDictionaryReadsTheCapitalsOfYevAsYev() {
+        XCTAssertEqual(query("Եւ")?.lookup(in: .reformed), "և")
+        XCTAssertEqual(query("Եւս")?.lookup(in: .reformed), "ևս")
+        XCTAssertEqual(query("ԵՒ")?.lookup(in: .reformed), "և")
+        XCTAssertEqual(query("ԱՐԵՒ")?.lookup(in: .reformed), "ԱՐև")
+        XCTAssertEqual(query("ՆԱԵՒ")?.lookup(in: .reformed), "ՆԱև")
+        XCTAssertEqual(query("նաԵւ")?.lookup(in: .reformed), "նաԵւ", "a capital inside a word was typed with two keys")
+        XCTAssertEqual(query("Եւ")?.typed, "Եւ")
     }
 
     func testTheWordASessionAsksAboutIsLookedUpInEachDictionarysSpelling() {

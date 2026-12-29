@@ -434,8 +434,8 @@ final class SwipeTypingTests: XCTestCase {
         XCTAssertEqual(typist.session.shift, .locked)
         typist.slideWord("բառ", "բար")
         let outcome = typist.slideWord("արև", "բար")
-        XCTAssertEqual(typist.document.text, "ԲԱՌ ԱՐև")
-        XCTAssertEqual(outcome.band, .show(.suggestions([Suggestion(text: "ԲԱՐ", replacing: "ԱՐև", showsQuotes: false)])))
+        XCTAssertEqual(typist.document.text, "ԲԱՌ ԱՐԵՒ")
+        XCTAssertEqual(outcome.band, .show(.suggestions([Suggestion(text: "ԲԱՐ", replacing: "ԱՐԵՒ", showsQuotes: false)])))
         XCTAssertEqual(typist.session.shift, .locked)
     }
 
