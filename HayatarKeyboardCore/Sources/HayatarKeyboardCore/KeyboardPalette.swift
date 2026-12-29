@@ -20,6 +20,16 @@ public enum KeyboardAppearance: CaseIterable, Hashable, Sendable {
     case dark
 }
 
+extension KeyboardAppearance {
+    /// The keyboard background iOS 27 draws over a plain app: a white one in light, a black one in dark.
+    public var plainBackdrop: KeyboardColour {
+        switch self {
+        case .light: return 0xE2E3E8
+        case .dark: return 0x202020
+        }
+    }
+}
+
 /// 0xRRGGBB painted at `alpha`; below 1 the blurred backdrop iOS draws behind every keyboard shows through.
 public struct KeyboardColour: Hashable, Sendable, ExpressibleByIntegerLiteral {
     public var rgb: UInt32

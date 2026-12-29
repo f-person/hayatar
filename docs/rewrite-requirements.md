@@ -704,6 +704,34 @@ dark 20 to 58 ms of redrawing in the simulator, against 0.5 to 2 ms with the pic
 Captures: `THEME=brown bash tool/capture_input_states.sh` (or `darkRed`, `teal`, `pink`, `carrot`, `red`, `orange`, `yellow`, `green`, `blue`, `violet`), and the same for `tool/capture_key_presses.sh`; both set
 the theme on every run, Default when `THEME` is not given.
 
+### Choosing a theme in the app (owner, 2026-12-29)
+
+The owner: "they see the keyboards in various colors themes, and they can swipe through them. Everything on their
+keyboard is the same as they configured ... if it's not their chosen one, there is a button that says Select ... an
+infinite scrollable loop ... 2 keyboards, one above the other, one in dark mode, one in bright mode with their
+corresponding background as well as a gradient between the background."
+
+- Preferences → Theme opens a screen of pages, one per theme, opened on the chosen one. Swiping sideways goes to the
+  next or the previous theme, and the themes are a ring: after the last comes the first (`Theme.following`,
+  `Theme.preceding`).
+- A page draws the keyboard twice with the keyboard's own view (`KeyboardView`, compiled into the app too): light
+  above, dark below, each as it opens on an empty field with the user's layout, key size, hints, emoji key, comma and
+  colon keys, autocapitalisation and suggestion band (`KeyboardPreferences`, read once when the screen opens). The
+  band is empty, as over an empty field. The previews take no touches.
+- Each keyboard lies on its own rounded card in the background iOS draws for a keyboard over a plain app, `#E2E3E8`
+  in light and `#202020` in dark (`KeyboardAppearance.plainBackdrop`, measured), on the app's plain grouped background
+  (owner, 2026-12-29, in place of one background fading into the other: "the gradient isn't very nice").
+- A page is 24 pt narrower than the screen on each side, with 10 pt between pages, so 14 pt of the previous and of
+  the next theme's cards show at the edges and say the pages can be swiped (owner, 2026-12-29: "Neighbours peek in");
+  a swipe that starts on those edges turns the page too.
+- Both keyboards are laid out as wide as the window and scaled down together until they fit the page's width and two
+  fit its height with 12 pt above and below and at least 16 pt between.
+- Under the pages: the theme's name and one button, «Select» for any theme but the chosen one and a disabled
+  «Selected» for that. The theme's place among the twelve is not shown (owner, 2026-12-29). Selecting stores the theme at once; leaving the screen without selecting changes
+  nothing.
+- `bash tool/capture_theme_picker.sh [simulator]` screenshots the screen on every theme's page
+  (`-themePickerShows <theme>` opens the app on it).
+
 ## The language mark on the space bar (owner, measured 2026-12-26)
 
 The owner: "To the bottom right of the keyboard, add a small Ա symbol, similar to how native iOS armenian keyboard has

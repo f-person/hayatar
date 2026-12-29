@@ -70,3 +70,11 @@ final class KeyboardResources {
             .flatMap { try? String(contentsOf: $0, encoding: .utf8) }.map(NextLetterOdds.init(triplesTable:))
     }
 }
+
+extension KeyboardPreferences {
+    var resourceNeeds: KeyboardResources.Needs {
+        KeyboardResources.Needs(
+            dictionary: showsSuggestions || wantsSwipeTyping ? dictionary : nil, yevSpelling: yevSpelling,
+            wantsNextLetterOdds: favorsLikelyLetters)
+    }
+}

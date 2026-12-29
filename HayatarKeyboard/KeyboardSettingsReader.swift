@@ -42,10 +42,18 @@ struct KeyboardPreferences: Equatable {
             && Orthography(dictionary.orthography) == NextLetterOdds.countedTextOrthography
     }
 
-    var resourceNeeds: KeyboardResources.Needs {
-        KeyboardResources.Needs(
-            dictionary: showsSuggestions || wantsSwipeTyping ? dictionary : nil, yevSpelling: yevSpelling,
-            wantsNextLetterOdds: favorsLikelyLetters)
+    private static let bandHeightWithoutSuggestions = 6.0
+
+    /// `safeAreaSideInset` is the wider of the keyboard view's two side insets.
+    func layoutRequest(
+        keyboardWidth: Double, safeAreaSideInset: Double, isLandscape: Bool, scale: Double, state: KeyboardState,
+        showsNextKeyboardKey: Bool
+    ) -> LayoutRequest {
+        let bandHeight = showsSuggestions ? suggestionBarHeight.points : Self.bandHeightWithoutSuggestions
+        return LayoutRequest(
+            width: keyboardWidth, sideInset: safeAreaSideInset, scale: scale,
+            metrics: KeyMetrics.phone(isLandscape: isLandscape, keySize: keySize).withBand(height: bandHeight),
+            settings: settings, state: state, showsNextKeyboardKey: showsNextKeyboardKey)
     }
 }
 
@@ -69,7 +77,7 @@ private extension KeySizePreference {
     }
 }
 
-private extension Theme {
+extension Theme {
     var keyboardTheme: KeyboardTheme {
         switch self {
         case .standard: return .standard

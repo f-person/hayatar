@@ -17,6 +17,8 @@ struct hayatarApp: App {
         WindowGroup {
             if let captureRequest = InputStateCaptureRequest.fromLaunchArguments {
                 InputStateCaptureView(request: captureRequest)
+            } else if let themePickerCapture = ThemePickerCaptureView.fromLaunchArguments {
+                themePickerCapture
             } else {
                 AppView()
             }

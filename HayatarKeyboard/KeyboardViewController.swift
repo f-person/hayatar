@@ -115,8 +115,6 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         preferences.wantsSwipeTyping && resources.spellChecker?.canReadSwipes == true
     }
 
-    private static let bandHeightWithoutSuggestions = 6.0
-
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         gestureTimer?.invalidate()
@@ -260,20 +258,15 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         guard areViewsAttached, let preferences, let session, view.bounds.width > 0 else { return }
         let screen = view.window?.screen ?? UIScreen.main
         let isLandscape = screen.bounds.width > screen.bounds.height
-        var metrics = KeyMetrics.phone(isLandscape: isLandscape, keySize: preferences.keySize)
         let emojiSearchQuery = session.emojiSearchQuery
-        let bandHeight = emojiSearchQuery != nil ? EmojiSearchBarView.Metrics.height
-            : preferences.showsSuggestions ? preferences.suggestionBarHeight.points : Self.bandHeightWithoutSuggestions
-        metrics = metrics.withBand(height: bandHeight)
-        suggestionBar.frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: CGFloat(metrics.suggestionBandHeight))
-        let request = LayoutRequest(
-            width: Double(view.bounds.width),
-            sideInset: Double(max(view.safeAreaInsets.left, view.safeAreaInsets.right)),
-            scale: Double(screen.scale),
-            metrics: metrics,
-            settings: preferences.settings,
-            state: session.state,
-            showsNextKeyboardKey: needsInputModeSwitchKey)
+        var request = preferences.layoutRequest(
+            keyboardWidth: Double(view.bounds.width),
+            safeAreaSideInset: Double(max(view.safeAreaInsets.left, view.safeAreaInsets.right)),
+            isLandscape: isLandscape, scale: Double(screen.scale), state: session.state, showsNextKeyboardKey: needsInputModeSwitchKey)
+        if emojiSearchQuery != nil {
+            request.metrics = request.metrics.withBand(height: EmojiSearchBarView.Metrics.height)
+        }
+        suggestionBar.frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: CGFloat(request.metrics.suggestionBandHeight))
         let isDark = traitCollection.userInterfaceStyle == .dark || textDocumentProxy.keyboardAppearance == .dark
         let palette = KeyboardPalette(theme: preferences.theme, appearance: isDark ? .dark : .light)
         let showsEmojiPanel = request.state.surface == .emojiPanel

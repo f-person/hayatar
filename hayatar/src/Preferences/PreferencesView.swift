@@ -70,13 +70,12 @@ private struct PreferencesForm: View {
                 }
 
                 Section(header: Text("Appearance")) {
-                    Picker("Theme", selection: $tempSelectedTheme) {
-                        ForEach(Theme.allCases, id: \.self) { theme in
-                            Text(theme.name).tag(theme)
+                    NavigationLink(destination: ThemePickerView(defaults: defaults, chosen: $tempSelectedTheme)) {
+                        HStack {
+                            Text("Theme")
+                            Spacer()
+                            Text(tempSelectedTheme.name).foregroundColor(.secondary)
                         }
-                    }
-                    .onChange(of: tempSelectedTheme) {
-                        defaults.keyboardTheme.value = $0.rawValue
                     }
                     Picker("Suggestion bar height", selection: $tempSelectedSuggestionBarHeight) {
                         ForEach(SuggestionBarHeight.allCases, id: \.self) { height in

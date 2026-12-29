@@ -132,6 +132,15 @@ final class KeyboardThemeTests: XCTestCase {
         }
     }
 
+    func testThePlainBackdropsAreThoseMeasuredOverAWhiteAppInLightAndABlackOneInDark() throws {
+        let measured = try Reference.surfacesOverBackdrops()
+        for (appearance, appColour) in [(KeyboardAppearance.light, UInt32(0xFFFFFF)), (.dark, 0x000000)] {
+            let backdrops = Set(measured.filter { $0.appearance == appearance && $0.appColour == appColour }.map(\.background))
+            XCTAssertEqual(backdrops, [appearance.plainBackdrop.rgb], "\(appearance)")
+            XCTAssertEqual(appearance.plainBackdrop.alpha, 1)
+        }
+    }
+
     func testAddedThemesKeepToOneFamilyOfHues() {
         for theme in addedThemes {
             guard let family = hueFamily(of: theme) else { return XCTFail("\(theme) has no family of hues") }

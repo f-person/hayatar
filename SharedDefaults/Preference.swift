@@ -211,6 +211,15 @@ public enum Theme: String, CaseIterable {
         self = Theme(rawValue: storedValue) ?? Theme(rawValue: PreferenceKey.keyboardTheme.defaultValue as! String)!
     }
 
+    /// The themes are a ring: the first follows the last.
+    public var following: Theme { neighbour(1) }
+    public var preceding: Theme { neighbour(-1) }
+
+    private func neighbour(_ step: Int) -> Theme {
+        let themes = Theme.allCases
+        return themes[(themes.firstIndex(of: self)! + step + themes.count) % themes.count]
+    }
+
     public var name: String {
         switch self {
         case .standard:

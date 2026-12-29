@@ -7,6 +7,17 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0A5717F10000000000000024 /* ThemePickerCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F10000000000000014 /* ThemePickerCapture.swift */; };
+		0A5717F10000000000000020 /* KeyboardPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F10000000000000010 /* KeyboardPreviewView.swift */; };
+		0A5717F10000000000000021 /* ThemePageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F10000000000000011 /* ThemePageView.swift */; };
+		0A5717F10000000000000022 /* ThemePager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F10000000000000012 /* ThemePager.swift */; };
+		0A5717F10000000000000023 /* ThemePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F10000000000000013 /* ThemePickerView.swift */; };
+		0A5717F10000000000000030 /* KeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000021 /* KeyboardView.swift */; };
+		0A5717F10000000000000031 /* KeyArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000022 /* KeyArtwork.swift */; };
+		0A5717F10000000000000032 /* SwipeTrail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000072 /* SwipeTrail.swift */; };
+		0A5717F10000000000000033 /* SuggestionBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000052 /* SuggestionBarView.swift */; };
+		0A5717F10000000000000034 /* KeyboardSettingsReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000025 /* KeyboardSettingsReader.swift */; };
+		0A5717F10000000000000002 /* HayatarKeyboardCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0A5717F10000000000000001 /* HayatarKeyboardCore */; };
 		0A5717F00000000000000073 /* SwipeTrail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000072 /* SwipeTrail.swift */; };
 		0A5717F00000000000000081 /* EmojiLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000080 /* EmojiLibrary.swift */; };
 		0A5717F00000000000000083 /* EmojiPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000082 /* EmojiPanelView.swift */; };
@@ -115,6 +126,11 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0A5717F10000000000000014 /* ThemePickerCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemePickerCapture.swift; sourceTree = "<group>"; };
+		0A5717F10000000000000010 /* KeyboardPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPreviewView.swift; sourceTree = "<group>"; };
+		0A5717F10000000000000011 /* ThemePageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemePageView.swift; sourceTree = "<group>"; };
+		0A5717F10000000000000012 /* ThemePager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemePager.swift; sourceTree = "<group>"; };
+		0A5717F10000000000000013 /* ThemePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemePickerView.swift; sourceTree = "<group>"; };
 		0A5717F00000000000000072 /* SwipeTrail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeTrail.swift; sourceTree = "<group>"; };
 		0A5717F00000000000000080 /* EmojiLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiLibrary.swift; sourceTree = "<group>"; };
 		0A5717F00000000000000082 /* EmojiPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiPanelView.swift; sourceTree = "<group>"; };
@@ -189,6 +205,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				02485AAF29DFABCE00244E8F /* SharedDefaults.framework in Frameworks */,
+				0A5717F10000000000000002 /* HayatarKeyboardCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -267,6 +284,7 @@
 				022D42DF29CE69C5000F71B1 /* hayatarApp.swift */,
 				0A5717E20000000000000001 /* InputStates */,
 				0207FDB329FC869900D041B7 /* Preferences */,
+				0A5717F10000000000000003 /* Themes */,
 			);
 			path = src;
 			sourceTree = "<group>";
@@ -282,6 +300,18 @@
 				0A5717E00000000000000006 /* InputStateCapture.swift */,
 			);
 			path = InputStates;
+			sourceTree = "<group>";
+		};
+		0A5717F10000000000000003 /* Themes */ = {
+			isa = PBXGroup;
+			children = (
+				0A5717F10000000000000010 /* KeyboardPreviewView.swift */,
+				0A5717F10000000000000011 /* ThemePageView.swift */,
+				0A5717F10000000000000012 /* ThemePager.swift */,
+				0A5717F10000000000000013 /* ThemePickerView.swift */,
+				0A5717F10000000000000014 /* ThemePickerCapture.swift */,
+			);
+			path = Themes;
 			sourceTree = "<group>";
 		};
 		0207FDB329FC869900D041B7 /* Preferences */ = {
@@ -429,6 +459,9 @@
 				02485AAE29DFABCE00244E8F /* PBXTargetDependency */,
 			);
 			name = hayatar;
+			packageProductDependencies = (
+				0A5717F10000000000000001 /* HayatarKeyboardCore */,
+			);
 			productName = hayatar;
 			productReference = 022D42DC29CE69C5000F71B1 /* hayatar.app */;
 			productType = "com.apple.product-type.application";
@@ -577,6 +610,16 @@
 				02B121822A1D82D600A167BA /* ConditionalComponents.swift in Sources */,
 				022D42E029CE69C5000F71B1 /* hayatarApp.swift in Sources */,
 				02485ABE29DFBE2500244E8F /* LabelledTextField.swift in Sources */,
+				0A5717F10000000000000020 /* KeyboardPreviewView.swift in Sources */,
+				0A5717F10000000000000021 /* ThemePageView.swift in Sources */,
+				0A5717F10000000000000022 /* ThemePager.swift in Sources */,
+				0A5717F10000000000000023 /* ThemePickerView.swift in Sources */,
+				0A5717F10000000000000024 /* ThemePickerCapture.swift in Sources */,
+				0A5717F10000000000000030 /* KeyboardView.swift in Sources */,
+				0A5717F10000000000000031 /* KeyArtwork.swift in Sources */,
+				0A5717F10000000000000032 /* SwipeTrail.swift in Sources */,
+				0A5717F10000000000000033 /* SuggestionBarView.swift in Sources */,
+				0A5717F10000000000000034 /* KeyboardSettingsReader.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -988,6 +1031,10 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		0A5717F10000000000000001 /* HayatarKeyboardCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HayatarKeyboardCore;
+		};
 		0A5717F00000000000000041 /* fastspell */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = fastspell;

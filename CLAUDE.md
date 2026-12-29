@@ -23,6 +23,7 @@ dictionary engine (`fastspell/`). Behaviour decisions and measurements are in `d
   runs queue rather than collide.
 - App and extension builds: the `xcode` MCP server (`BuildProject`), project `hayatar.xcodeproj`.
 - Device runs and captures: `tool/capture_input_states.sh`, `tool/capture_key_presses.sh` (simulator, on the builder);
+  `tool/capture_theme_picker.sh` screenshots the app's theme screen on every theme's page;
   `tool/capture_emoji_keyboard.sh` records iOS's emoji keyboard on its own simulator «iPhone 18 Pro Emoji» (enabling
   the emoji keyboard turns every globe key into an emoji key, so it stays off the other simulators).
 - Two fingers: `tool/measure_caret_selection.sh` records what a second finger does while the first holds the space bar
@@ -38,6 +39,9 @@ dictionary engine (`fastspell/`). Behaviour decisions and measurements are in `d
   every opening and keeps the process: what is costly lives in `KeyboardResources`, a controller takes its views out
   of its root view (a plain `UIView`: UIKit never frees a `UIInputView`) when it closes, and `KeyboardProcessRenewal`
   ends a closed keyboard's process after 500 openings or when memory runs short. The simulator «Stress Phone» has Hayatar as its only keyboard.
+- The app compiles five of the extension's files for its theme screen: `KeyboardView`, `KeyArtwork`, `SwipeTrail`,
+  `SuggestionBarView` and `KeyboardSettingsReader`. They may use each other, the core and `SharedDefaults` only; what
+  needs anything else of the extension (as `resourceNeeds` does) lives in another file.
 - Subagent model: Opus.
 - HTML for the owner and anything an agent must keep goes under `misc/<task>/` (gitignored).
 - Never commit or stage; the working tree holds the owner's in-progress edits (`git status` at session start).
