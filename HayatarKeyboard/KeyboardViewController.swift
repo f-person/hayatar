@@ -262,7 +262,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         var request = preferences.layoutRequest(
             keyboardWidth: Double(view.bounds.width),
             safeAreaSideInset: Double(max(view.safeAreaInsets.left, view.safeAreaInsets.right)),
-            isLandscape: isLandscape, scale: Double(screen.scale), state: session.state, showsNextKeyboardKey: needsInputModeSwitchKey)
+            screen: DeviceScreen(width: Double(screen.bounds.width), height: Double(screen.bounds.height)), scale: Double(screen.scale),
+            onPad: traitCollection.userInterfaceIdiom == .pad, state: session.state, showsNextKeyboardKey: needsInputModeSwitchKey)
         if emojiSearchQuery != nil {
             request.metrics = request.metrics.withBand(height: EmojiSearchBarView.Metrics.height)
         }

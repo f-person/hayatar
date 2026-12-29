@@ -5,6 +5,7 @@
 #
 # Results: reference/keyboard/<simulator>-ios<version>/<keyboard>/metrics-<appearance>/<state>.tsv (tracked)
 #          .../<keyboard>/suggestion-bar-<appearance>/<state>.tsv: what is drawn above the keys (tracked)
+#          reference/keyboard/<simulator>-ios<version>/screen.tsv: the screen's width and height in points, pixels per point (tracked)
 #          misc/keyboard-metrics/<simulator>-ios<version>-<appearance>/index.html
 set -euo pipefail
 
@@ -19,7 +20,7 @@ ssh -o BatchMode=yes builder "bash -s -- $(printf "%q %q %q %q" \
   "$capture_directory" "$reference_directory" "$appearance" "$project_directory")" <<'REMOTE'
 set -euo pipefail
 capture_directory="$1" reference_directory="$2" appearance="$3" project_directory="$4"
-read -r screen_width _ < "$capture_directory/screen.tsv"
+read -r screen_width screen_height < "$capture_directory/screen.tsv"
 bitmap="$(mktemp -d)/screenshot.bmp"
 trap 'rm -rf "$(dirname "$bitmap")"' EXIT
 
@@ -36,12 +37,15 @@ while IFS=$'\t' read -r keyboard _ kind; do
     screenshot="$capture_directory/$keyboard/$state_id.png"
     sips -s format bmp "$screenshot" --out "$bitmap" >/dev/null
     pixel_width="$(sips -g pixelWidth "$screenshot" | awk '/pixelWidth/ { print $2 }')"
-    perl "$project_directory/tool/measure_keyboard_metrics.pl" "$bitmap" "$keys" "$((pixel_width / screen_width))" \
+    # A screen such as the iPhone 13 mini's shows 3 pixels a point on fewer pixels, so the ratio is no whole number.
+    pixels_per_point="$(awk -v pixels="$pixel_width" -v points="$screen_width" 'BEGIN { print pixels / points }')"
+    printf '%s\t%s\t%s\n' "$screen_width" "$screen_height" "$pixels_per_point" > "$reference_directory/screen.tsv"
+    perl "$project_directory/tool/measure_keyboard_metrics.pl" "$bitmap" "$keys" "$pixels_per_point" \
       > "$metrics_directory/$state_id.tsv"
     keyboard_top="$(awk -F'\t' -v id="$state_id" '$1 == id { print $2 }' "$capture_directory/$keyboard.tsv")"
     first_row_top="$(sort -t$'\t' -k4,4n "$keys" | head -1 | cut -f4)"
     [ -z "$keyboard_top" ] || [ -z "$first_row_top" ] || perl "$project_directory/tool/measure_suggestion_bar.pl" \
-      "$bitmap" "$keyboard_top" "$first_row_top" "$((pixel_width / screen_width))" > "$bar_directory/$state_id.tsv"
+      "$bitmap" "$keyboard_top" "$first_row_top" "$pixels_per_point" > "$bar_directory/$state_id.tsv"
   done
   echo "$keyboard: $(ls "$metrics_directory" | wc -l | tr -d ' ') states measured"
 done < "$capture_directory/keyboards.tsv"

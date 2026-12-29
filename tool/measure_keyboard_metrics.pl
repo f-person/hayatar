@@ -122,8 +122,9 @@ while (my $row = <$keys>) {
         }
 
         my ($glyph_left, $glyph_top, $glyph_right, $glyph_bottom, $glyph) = ($key_right, $key_bottom, $key_left, $key_top, $face);
+        # Columns stay clear of the corners, so rows need only clear the edge's blend: a glyph may fill a short key's height.
         my $inset = int(max(@radii)) + 1;
-        for my $y ($key_top + $inset .. $key_bottom - 1 - $inset) {
+        for my $y ($key_top + 3 .. $key_bottom - 1 - 3) {
             for my $x ($key_left + $inset .. $key_right - 1 - $inset) {
                 my $colour = pixel($x, $y);
                 next if distance_from_blends($colour, $background, $face) < 45;

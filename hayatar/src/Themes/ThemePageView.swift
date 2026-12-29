@@ -37,11 +37,11 @@ final class ThemePageView: UIView {
         super.layoutSubviews()
         guard let window, bounds.height > 0 else { return }
         let screen = window.screen
-        let isLandscape = screen.bounds.width > screen.bounds.height
         let emptyField = TypingSession(configuration: preferences.typing, field: FieldTraits(), context: HayatarKeyboardCore.DocumentContext())
         let request = preferences.layoutRequest(
-            keyboardWidth: Double(window.bounds.width), safeAreaSideInset: 0, isLandscape: isLandscape, scale: Double(screen.scale),
-            state: emptyField.state,
+            keyboardWidth: Double(window.bounds.width), safeAreaSideInset: 0,
+            screen: DeviceScreen(width: Double(screen.bounds.width), height: Double(screen.bounds.height)), scale: Double(screen.scale),
+            onPad: traitCollection.userInterfaceIdiom == .pad, state: emptyField.state,
             // A phone with a home button has no globe key of iOS's own under the keyboard.
             showsNextKeyboardKey: window.safeAreaInsets.bottom == 0)
         let layout = KeyboardLayout(request)

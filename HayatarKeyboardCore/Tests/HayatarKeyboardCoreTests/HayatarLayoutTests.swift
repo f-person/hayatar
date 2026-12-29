@@ -154,7 +154,7 @@ final class HayatarLayoutTests: XCTestCase {
     func testCompactKeysAreAsTallAsIOSArmenianKeys() throws {
         for (isLandscape, run) in [(false, Reference.phone), (true, Reference.phoneLandscape)] {
             let armenian = try Reference.measuredKeys(run, keyboard: "armenian", state: "keyboardType.default")
-            let metrics = KeyMetrics.phone(isLandscape: isLandscape, keySize: .compact)
+            let metrics = KeyMetrics.phone(on: isLandscape ? Fixture.screenOnItsSide : Fixture.screen, keySize: .compact)
             var request = request()
             request.metrics = metrics
             let rows = rows(KeyboardLayout(request))
@@ -168,8 +168,8 @@ final class HayatarLayoutTests: XCTestCase {
     }
 
     func testStandardKeysStayTheDefaultSize() {
-        XCTAssertEqual(KeyMetrics.phone(isLandscape: false, keySize: .standard), .phonePortrait)
-        XCTAssertEqual(KeyMetrics.phone(isLandscape: true, keySize: .standard), .phoneLandscape)
+        XCTAssertEqual(KeyMetrics.phone(on: Fixture.screen, keySize: .standard), .phonePortrait)
+        XCTAssertEqual(KeyMetrics.phone(on: Fixture.screenOnItsSide, keySize: .standard), .phoneLandscape)
     }
 
     func testLandscapeKeepsTheSidesClear() {

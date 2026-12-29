@@ -948,3 +948,72 @@ measured on a phone: the simulator sets no memory limit and may time a start dif
   ended at *every* close, 60 of 60 openings still showed Hayatar, 0.8 s and 0.4 s apart; with the limit at 20
   openings, 60 openings ran in three processes, all Hayatar. Not at every close: a start right after an ending
   took up to 2.8 s in those runs, too near the 4 to 5 s at which iOS gives up.
+
+## The iOS Armenian layout (owner, 2026-12-28)
+
+The owner: "Make a layout option that is exactly like the native iOS Armenian. Do measurements on various devices and
+ensure that it is indeed exactly like it. This keyboard has extra things, so this should still be included." Then:
+"also do iPad".
+
+A fifth letter layout, «iOS Armenian» (`LetterLayout.iosArmenian`, stored as `iosArmenian`). With compact keys it draws
+every letter, shift and delete where iOS Armenian 27.2 draws them; with standard keys it keeps the arrangement at
+Hayatar's taller size.
+
+- **Measured**: iOS Armenian's letters page on eight phones, one per screen width iOS 27.2 runs on (375 pt twice:
+  iPhone 13 mini and iPhone SE 3; 390, 393, 402, 414, 420, 430, 440), and on six iPads, each upright and on its side,
+  by `tool/measure_ios_armenian_on_devices.sh`. Tables: `reference/keyboard/<simulator>[-landscape]-ios27.2/`, with
+  the screen's size and pixels per point in `screen.tsv`. `IOSArmenianLayoutTests` places the layout on every one of
+  them and compares each key above the bottom row to the pixel (to 2 pixels on the iPhone 13 mini, whose screenshot
+  is scaled down from the 3 pixels a point iOS draws at).
+- **Letters**: «էթփձջևրչճժշ», «քոեռտըւիօպխ», «ասդֆգհյկլծ», «զղցվբնմ»: «և» has a key of its own, and «խ», «ծ», «շ»
+  sit where iOS has them, not where the phonetic layout does.
+- **A phone's rows share one grid of eleven columns** (`LetterGrid`): the third row's ten keys are centred on it, half
+  a key off the rows around it, and the fourth row's seven letters stand on columns 3 to 9. Shift and delete are 1.4
+  columns wide at the row's ends. The other layouts cut each row by its own keys, as before.
+- **Compact keys are iOS Armenian's on every phone, no longer the iPhone 18 Pro's on all** (`KeyMetrics.phoneCompact`).
+  iOS cuts the height it gives four rows of English into five: 216 pt on phones up to 402 pt wide, 224 pt from 414 pt,
+  225 pt on the iPhone 13 mini; on its side 160 pt, 167 pt on the mini. A row holds a key and 6 pt upright (5 pt on
+  its side), so rows are 43.2 pt and keys 37.2 pt on most phones, and each key's top and bottom go to whole pixels
+  separately: rows alternate between 37.33 and 37 pt, as iOS's do. On its side keys are 5 pt apart and rows start 3 pt
+  from where the keys' room starts (upright 6 pt and 3.5 pt). This holds for every letter layout with compact keys.
+- **On its side iOS keeps room beside the rows that no call reports**: 75.5 pt from the screen's edge, 117.5 pt on
+  phones 414 pt wide or more, 68.5 pt on a phone with a home button. It gives a keyboard extension a view centred on
+  the screen and a little wider than those rows (694 pt against 693 on an iPhone 17e, safe area 0), so `KeySpacing`
+  starts a phone's compact rows by the screen, half a point inside the view there. Found by comparing screenshots:
+  Hayatar's keys were 2.7 pt off and narrower before it. The classes of phone are one enum, `PhoneClass`.
+- **A half pixel goes up** (`snappedToPixels`): sums that should end on a half pixel end a hair under it for some
+  widths (430, 440 pt), and iOS's keys show the half went up.
+- **Glyph sizes are a metric** (`GlyphSizes`), where the key's height used to set them. iOS Armenian's are the same on
+  every phone whatever the key's height: a capital 16 pt tall and shift 20 pt wide upright (letters 21.7 pt, symbols
+  19 pt, «123» 17.3 pt), 12 pt and 19 pt on its side (16, 17.7 and 15 pt). Hayatar's compact keys drew capitals
+  14.7 pt tall. Standard keys keep their sizes. Across an iPad iOS's are the phone's upright and larger on its side
+  (a capital 19.5 pt tall: letters 26.5 pt). After the change Hayatar's capitals measure 16 pt and its shift
+  20 × 17.7 pt against iOS's 20 × 17.3 on an iPhone 17e; its letters are up to 0.7 pt narrower than iOS's.
+- **Across an iPad up to 11 inches the arrangement is iOS's own for an iPad** (`KeyboardForm.pad`, a keyboard at
+  least 500 pt wide on an iPad; the keyboard an iPad floats, `.floating`, is an upright phone's however the iPad is
+  held): delete ends the first row and return the
+  third, shift stands at both ends of the fourth beside two punctuation keys, and each row starts a quarter key
+  further in. Widths are columns of the first row's 12.25: delete 1.25, return 1.75, each shift 1.625. Spacing differs
+  by iPad and is a table by keyboard width (`KeyMetrics.padCompact`: rows 51 to 51.6 pt upright, 67.4 to 68.6 pt on
+  its side; the nearest measured width serves a width never measured, such as a split view's).
+- **What stays Hayatar's** ("extra things"): the bottom row (page key, globe, comma, emoji, space, colon, return, in
+  Hayatar's widths), hints and held alternatives (1 to 5 on «է» to «ջ», 6 to 0 on «ր» to «շ»; «և» has none), the «ու»
+  key setting, the language mark, the suggestion bar, slide typing. On an iPad iOS's two punctuation keys in the
+  fourth row are Hayatar's comma and colon keys (without a colon key the right shift takes its room), and the bottom
+  row is emoji, «123», globe, space, «123».
+- **Not followed**: iOS's numbers page (its own characters in three rows of ten, nine and nine, no symbols page);
+  Hayatar's two pages stay, in rows of ten. Under shift iOS's «և» key shows «Եւ»; Hayatar's stays «և», as its rule for
+  a capital of two letters says. On an iPad iOS's dictation and hide-keyboard keys have no counterpart, and the
+  number pages still hold delete and return where a phone has them.
+- **13-inch iPads are not done.** iOS shows another arrangement there (measured, `ipad-air-13-inch-m4`,
+  `ipad-pro-13-inch-m5`): seven more punctuation keys, tab, a key that switches to Latin letters, and a return key two
+  rows tall with a step in it, which Hayatar's rectangular keys cannot draw. Until then a 13-inch iPad gets the
+  11-inch arrangement at the widest measured spacing.
+- **On the device** `tool/compare_with_ios_armenian.sh` screenshots Hayatar with this layout and compact keys,
+  measures every key from the pixels and lists the distance to iOS's key of the same place. Run on 2026-12-28 and 29:
+  0.00 pt on every key above the bottom row, upright and on its side, on iPhone 13 mini, SE 3, 17e, 16, 11, Air,
+  16 Plus and 18 Pro Max and on iPad mini, Air 11-inch and Pro 11-inch (the iPhone 18 Pro was in use by another
+  session and has only the core's test). Where the keyboard stands on the screen is not compared: Hayatar's band
+  above the keys and iOS's 18 pt strip put its keys up to 9 pt higher on a phone upright with a medium bar, 2 pt on
+  its side, and 3.5 to 5 pt lower on an iPad.
+

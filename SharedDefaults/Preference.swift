@@ -177,6 +177,7 @@ public enum Layout: String, CaseIterable {
     case western
     case hmQwerty
     case typewriter
+    case iosArmenian
     
     public var name: String {
         switch self {
@@ -188,6 +189,8 @@ public enum Layout: String, CaseIterable {
             return "HM QWERTY"
         case .typewriter:
             return "Typewriter"
+        case .iosArmenian:
+            return "iOS Armenian"
         }
     }
 }

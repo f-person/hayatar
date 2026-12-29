@@ -21,8 +21,8 @@ final class LanguageMarkTests: XCTestCase {
 
     func testTheMarkSitsWhereIOSArmenianDrawsIt() throws {
         let runs: [(URL, [KeyMetrics])] = [
-            (Reference.phone, [.phonePortrait, .phonePortraitCompact]),
-            (Reference.phoneLandscape, [.phoneLandscape, .phoneLandscapeCompact]),
+            (Reference.phone, [.phonePortrait, .phoneCompact(on: Fixture.screen)]),
+            (Reference.phoneLandscape, [.phoneLandscape, .phoneCompact(on: Fixture.screenOnItsSide)]),
         ]
         for (run, metricsOfRun) in runs {
             let measured = try Reference.measuredLanguageMarks(run).filter { $0.spaceKey != nil }
@@ -52,7 +52,7 @@ final class LanguageMarkTests: XCTestCase {
 
     func testEveryPageShiftAndFieldShowsTheMarkInsideTheSpaceBarOverNoOtherKey() throws {
         let fieldKinds: [FieldKeyboardKind] = [.standard, .emailAddress, .numbersAndPunctuation]
-        let allMetrics: [KeyMetrics] = [.phonePortrait, .phonePortraitCompact, .phoneLandscape, .phoneLandscapeCompact]
+        let allMetrics: [KeyMetrics] = [.phonePortrait, .phoneCompact(on: Fixture.screen), .phoneLandscape, .phoneCompact(on: Fixture.screenOnItsSide)]
         for letterLayout in LetterLayout.allCases {
             for page in [KeyboardPage.letters, .numbers, .symbols] {
                 for shift in [ShiftState.off, .once, .locked] {

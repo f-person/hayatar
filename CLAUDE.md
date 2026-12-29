@@ -26,6 +26,11 @@ dictionary engine (`fastspell/`). Behaviour decisions and measurements are in `d
   `tool/capture_theme_picker.sh` screenshots the app's theme screen on every theme's page;
   `tool/capture_emoji_keyboard.sh` records iOS's emoji keyboard on its own simulator «iPhone 18 Pro Emoji» (enabling
   the emoji keyboard turns every globe key into an emoji key, so it stays off the other simulators).
+- iOS Armenian's own layout: `tool/measure_ios_armenian_on_devices.sh` measures iOS's keys on every phone width and
+  iPad (it prepares a new simulator's keyboard list and turns an iPad with `tool/turn_simulator.py`);
+  `tool/compare_with_ios_armenian.sh` screenshots Hayatar's «iOS Armenian» layout there and lists each key's distance
+  from iOS's. A simulator is addressed by identifier in Xcode's tools and shut down when a script is done with it:
+  the builder shuts down any left idle for 20 minutes.
 - Two fingers: `tool/measure_caret_selection.sh` records what a second finger does while the first holds the space bar
   (`tool/caret_selection/experiments.tsv`), through `tool/touch_injector`, which gives each finger its own timeline.
   Xcode's interaction tools (`mt`) put every finger down at the gesture's start, and take a simulator's identifier, not

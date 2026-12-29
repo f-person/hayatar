@@ -157,28 +157,25 @@ struct MarkPicture {
 
 /// Where a glyph is drawn, which sets its size.
 enum GlyphPlacement {
-    case key(height: Double)
-    case preview(keyHeight: Double)
+    case key(GlyphSizes)
+    case preview(GlyphSizes)
     case alternative
     case hint
 
     /// Text a key types is drawn at letter size; text naming a page («123», «ԱԲԳ», «#+=») at label size.
     func pointSize(of face: KeyFace, onKey role: KeyRole) -> CGFloat {
-        let base: CGFloat
-        switch (face, role) {
-        case (.text, .character): base = 23
-        case (.text, _): base = 16
-        case (.symbol, _): base = 18
-        case (.blank, _): return 0
-        }
-        func scaled(toKeyHeight height: Double) -> CGFloat {
-            base * max(CGFloat(height / KeyMetrics.phonePortrait.keyHeight), 0.82)
-        }
+        let sizes: GlyphSizes
         switch self {
-        case .key(let height): return scaled(toKeyHeight: height)
-        case .preview(let keyHeight): return scaled(toKeyHeight: keyHeight) * 1.5
-        case .alternative: return base
+        case .key(let keySizes): sizes = keySizes
+        case .preview(let keySizes): sizes = keySizes.scaled(by: 1.5)
+        case .alternative: sizes = KeyMetrics.phonePortrait.glyphSizes
         case .hint: return 10
+        }
+        switch (face, role) {
+        case (.text, .character): return CGFloat(sizes.letter)
+        case (.text, _): return CGFloat(sizes.label)
+        case (.symbol, _): return CGFloat(sizes.symbol)
+        case (.blank, _): return 0
         }
     }
 }

@@ -40,7 +40,7 @@ final class KeyboardView: UIView {
     func show(_ newLayout: KeyboardLayout, palette newPalette: KeyboardPalette, cornerRadius newCornerRadius: Double) {
         withoutAnimation {
             let paletteChanged = newPalette != palette
-            let looksChanged = paletteChanged || CGFloat(newCornerRadius) != cornerRadius
+            let looksChanged = paletteChanged || CGFloat(newCornerRadius) != cornerRadius || layout?.glyphSizes != newLayout.glyphSizes
             let blanksOrReturnsTheKeys = layout.map { ($0.surface == .caretTrackpad) != (newLayout.surface == .caretTrackpad) } ?? false
             let fadeDuration = blanksOrReturnsTheKeys ? TypingTiming.caretModeFadeDuration : nil
             if paletteChanged {
@@ -61,7 +61,8 @@ final class KeyboardView: UIView {
                 }
                 if keyLayer.key != key || looksChanged || fadeDuration != nil {
                     keyLayer.show(
-                        key, isPressed: false, on: newLayout.surface, palette: palette, cornerRadius: cornerRadius, artwork: artwork,
+                        key, isPressed: false, on: newLayout.surface, palette: palette, cornerRadius: cornerRadius,
+                        glyphSizes: newLayout.glyphSizes, artwork: artwork,
                         fadingOver: fadeDuration)
                 }
             }
@@ -201,19 +202,23 @@ final class KeyboardView: UIView {
         withoutAnimation {
             let pressedKeyID = layout?.surface == .keys ? activeKeyID : nil
             if let shownPressedKeyID, shownPressedKeyID != pressedKeyID, !showsCaretTrackpad,
-               let key = layout?.key(shownPressedKeyID), let keyLayer = keyLayers[shownPressedKeyID] {
-                keyLayer.show(key, isPressed: false, on: .keys, palette: palette, cornerRadius: cornerRadius, artwork: artwork)
+               let layout, let key = layout.key(shownPressedKeyID), let keyLayer = keyLayers[shownPressedKeyID] {
+                keyLayer.show(
+                    key, isPressed: false, on: .keys, palette: palette, cornerRadius: cornerRadius,
+                    glyphSizes: layout.glyphSizes, artwork: artwork)
             }
             shownPressedKeyID = pressedKeyID
-            guard let activeKeyID = pressedKeyID, let key = layout?.key(activeKeyID), alternatives == nil else {
+            guard let activeKeyID = pressedKeyID, let layout, let key = layout.key(activeKeyID), alternatives == nil else {
                 preview.hide()
                 return
             }
             if key.showsPreview {
-                preview.show(key, in: bounds, palette: palette, artwork: artwork)
+                preview.show(key, in: bounds, palette: palette, glyphSizes: layout.glyphSizes, artwork: artwork)
             } else {
                 preview.hide()
-                keyLayers[activeKeyID]?.show(key, isPressed: true, on: .keys, palette: palette, cornerRadius: cornerRadius, artwork: artwork)
+                keyLayers[activeKeyID]?.show(
+                    key, isPressed: true, on: .keys, palette: palette, cornerRadius: cornerRadius,
+                    glyphSizes: layout.glyphSizes, artwork: artwork)
             }
         }
     }
@@ -313,7 +318,7 @@ private final class KeyLayer: CALayer {
     /// Call with layer actions switched off; `fadingOver` animates the change between keys and the blank trackpad alone.
     func show(
         _ key: PlacedKey, isPressed: Bool, on surface: KeyboardSurface, palette: KeyboardPalette,
-        cornerRadius newCornerRadius: CGFloat, artwork: KeyArtwork, fadingOver fadeDuration: Double? = nil
+        cornerRadius newCornerRadius: CGFloat, glyphSizes: GlyphSizes, artwork: KeyArtwork, fadingOver fadeDuration: Double? = nil
     ) {
         self.key = key
         frame = key.drawn.cgRect
@@ -326,7 +331,7 @@ private final class KeyLayer: CALayer {
         case (.standard, _) where key.role == .returnKey && !isPressed: (faceColor, glyphColor) = (palette.plainReturnFace, palette.plainReturnGlyph)
         case (.standard, _): (faceColor, glyphColor) = (isPressed ? palette.pressedFace : palette.keyFace, palette.glyph)
         }
-        glyphLayer.show(artwork.picture(of: key.face, onKey: key.role, colour: glyphColor, placement: .key(height: key.drawn.height)))
+        glyphLayer.show(artwork.picture(of: key.face, onKey: key.role, colour: glyphColor, placement: .key(glyphSizes)))
         glyphLayer.position = CGPoint(x: bounds.midX, y: bounds.midY)
         hintLayer.show(key.hint.flatMap { artwork.picture(of: .text($0), onKey: key.role, colour: glyphColor, placement: .hint) })
         hintLayer.position = CGPoint(x: bounds.maxX - 3 - hintLayer.bounds.width / 2, y: 1 + hintLayer.bounds.height / 2)
@@ -385,7 +390,7 @@ private final class KeyPreview {
         layer.addSublayer(glyphLayer)
     }
 
-    func show(_ key: PlacedKey, in container: CGRect, palette: KeyboardPalette, artwork: KeyArtwork) {
+    func show(_ key: PlacedKey, in container: CGRect, palette: KeyboardPalette, glyphSizes: GlyphSizes, artwork: KeyArtwork) {
         let drawn = key.drawn.cgRect
         let fullSize = CGSize(width: drawn.width + 22, height: drawn.height + 14)
         let top = max(Self.margin, drawn.minY - fullSize.height - 4)
@@ -400,7 +405,7 @@ private final class KeyPreview {
         layer.lookLikePopup(palette)
         let glyphScale = max(0.75, Double(size.height / fullSize.height))
         glyphLayer.show(artwork.picture(
-            of: key.face, onKey: key.role, colour: palette.glyph, placement: .preview(keyHeight: key.drawn.height * glyphScale)))
+            of: key.face, onKey: key.role, colour: palette.glyph, placement: .preview(glyphSizes.scaled(by: glyphScale))))
         glyphLayer.position = CGPoint(x: size.width / 2, y: size.height / 2)
         layer.isHidden = false
     }

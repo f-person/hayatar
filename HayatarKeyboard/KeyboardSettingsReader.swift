@@ -46,14 +46,15 @@ struct KeyboardPreferences: Equatable {
 
     /// `safeAreaSideInset` is the wider of the keyboard view's two side insets.
     func layoutRequest(
-        keyboardWidth: Double, safeAreaSideInset: Double, isLandscape: Bool, scale: Double, state: KeyboardState,
+        keyboardWidth: Double, safeAreaSideInset: Double, screen: DeviceScreen, scale: Double, onPad: Bool, state: KeyboardState,
         showsNextKeyboardKey: Bool
     ) -> LayoutRequest {
+        let form = KeyboardForm(onPad: onPad, keyboardWidth: keyboardWidth)
         let bandHeight = showsSuggestions ? suggestionBarHeight.points : Self.bandHeightWithoutSuggestions
+        let spacing = KeySpacing(of: form, keyboardWidth: keyboardWidth, on: screen, keySize: keySize, safeAreaSideInset: safeAreaSideInset)
         return LayoutRequest(
-            width: keyboardWidth, sideInset: safeAreaSideInset, scale: scale,
-            metrics: KeyMetrics.phone(isLandscape: isLandscape, keySize: keySize).withBand(height: bandHeight),
-            settings: settings, state: state, showsNextKeyboardKey: showsNextKeyboardKey)
+            width: keyboardWidth, sideInset: spacing.sideInset, scale: scale, metrics: spacing.metrics.withBand(height: bandHeight),
+            settings: settings, state: state, showsNextKeyboardKey: showsNextKeyboardKey, form: form)
     }
 }
 
@@ -64,6 +65,7 @@ private extension Layout {
         case .western: return .western
         case .hmQwerty: return .hmQwerty
         case .typewriter: return .typewriter
+        case .iosArmenian: return .iosArmenian
         }
     }
 }

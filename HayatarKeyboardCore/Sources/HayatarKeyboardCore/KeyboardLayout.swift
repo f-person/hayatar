@@ -9,10 +9,11 @@ public struct LayoutRequest: Hashable, Sendable {
     public var settings: KeyboardSettings
     public var state: KeyboardState
     public var showsNextKeyboardKey: Bool
+    public var form: KeyboardForm
 
     public init(
         width: Double, sideInset: Double, scale: Double, metrics: KeyMetrics,
-        settings: KeyboardSettings, state: KeyboardState, showsNextKeyboardKey: Bool
+        settings: KeyboardSettings, state: KeyboardState, showsNextKeyboardKey: Bool, form: KeyboardForm = .phone
     ) {
         self.width = width
         self.sideInset = sideInset
@@ -21,6 +22,25 @@ public struct LayoutRequest: Hashable, Sendable {
         self.settings = settings
         self.state = state
         self.showsNextKeyboardKey = showsNextKeyboardKey
+        self.form = form
+    }
+}
+
+/// The keyboard iOS would show in this place: a phone's, the phone's keyboard an iPad floats, or an iPad's across its screen.
+public enum KeyboardForm: Hashable, Sendable {
+    case phone
+    case floating
+    case pad
+
+    /// iOS floats a keyboard 320 pt wide on an iPad; the narrowest across a screen is a split view's.
+    public static let narrowestPadWidth = 500.0
+
+    public init(onPad: Bool, keyboardWidth: Double) {
+        if !onPad {
+            self = .phone
+        } else {
+            self = keyboardWidth >= Self.narrowestPadWidth ? .pad : .floating
+        }
     }
 }
 
@@ -30,6 +50,7 @@ public struct KeyboardLayout: Hashable, Sendable {
     public let surface: KeyboardSurface
     public let width: Double
     public let height: Double
+    public let glyphSizes: GlyphSizes
     private let tapAttribution: TapAttribution
 
     public init(_ request: LayoutRequest) {
@@ -42,6 +63,7 @@ public struct KeyboardLayout: Hashable, Sendable {
         tapAttribution = TapAttribution(cells: keys.map(\.cell))
         width = request.width
         height = request.metrics.suggestionBandHeight + Double(rows.count) * request.metrics.rowHeight
+        glyphSizes = request.metrics.glyphSizes
     }
 
     /// `bonuses` are those of `tapBonuses(favouring:)` for this layout, or nil to go by position alone.
@@ -81,7 +103,8 @@ public enum LikelyLetterWeighting {
     public static let largestBoundaryShift = 8.0
 }
 
-func snappedToPixels(_ value: Double, scale: Double) -> Double { (value * scale + 0.5).rounded(.down) / scale }
+/// A half pixel goes up, as on iOS, also when the sums that led to it left it a hair under the half.
+func snappedToPixels(_ value: Double, scale: Double) -> Double { (value * scale + 0.5 + 1e-9).rounded(.down) / scale }
 
 struct KeySpecification {
     var role: KeyRole
@@ -98,11 +121,12 @@ enum RowShare {
 }
 
 enum KeyboardRow {
-    /// Keys of one width, no wider than a tenth of the row, centered.
-    case centered([KeySpecification])
+    /// Keys of one width, centered: a column of the grid, or without one no wider than a tenth of the row.
+    case centered([KeySpecification], grid: LetterGrid? = nil)
     /// Centered keys between one key at each edge of the row.
-    case flanked(leading: KeySpecification, center: [KeySpecification], trailing: KeySpecification)
-    case shared([(key: KeySpecification, share: RowShare)])
+    case flanked(leading: KeySpecification, center: [KeySpecification], trailing: KeySpecification, grid: LetterGrid? = nil)
+    /// A share without a key stays empty.
+    case shared([(key: KeySpecification?, share: RowShare)])
 
     static let columnsOfStandardRow = 10.0
 
@@ -125,13 +149,13 @@ enum KeyboardRow {
                 }
             }
             switch row {
-            case .centered(let keys):
-                let cell = min(standardCell, rowWidth / Double(keys.count))
+            case .centered(let keys, let grid):
+                let cell = grid.map { rowWidth / $0.columnCount } ?? min(standardCell, rowWidth / Double(keys.count))
                 appendRun(keys, from: rowLeft + (rowWidth - Double(keys.count) * cell) / 2, cell: cell)
-            case .flanked(let leading, let center, let trailing):
-                let cell = min(standardCell, rowWidth / Double(center.count + 2))
+            case .flanked(let leading, let center, let trailing, let grid):
+                let cell = grid.map { rowWidth / $0.columnCount } ?? min(standardCell, rowWidth / Double(center.count + 2))
                 let centerLeft = rowLeft + (rowWidth - Double(center.count) * cell) / 2
-                let flank = min(metrics.flankShareOfRow * rowWidth, centerLeft - rowLeft)
+                let flank = min(grid.map { $0.flankWidthInColumns * cell } ?? metrics.flankShareOfRow * rowWidth, centerLeft - rowLeft)
                 cells.append((leading, rowLeft, rowLeft + flank))
                 appendRun(center, from: centerLeft, cell: cell)
                 cells.append((trailing, rowRight - flank, rowRight))
@@ -152,7 +176,7 @@ enum KeyboardRow {
                     case .remainder: tenths = (columnsOfStandardRow - fixedTenths) / remainderCount
                     }
                     let right = left + tenths * standardCell
-                    cells.append((entry.key, left, right))
+                    if let key = entry.key { cells.append((key, left, right)) }
                     left = right
                 }
             }
@@ -160,6 +184,7 @@ enum KeyboardRow {
             for (column, cell) in cells.enumerated() {
                 let drawnLeft = snapped(cell.left + metrics.keySideInset)
                 let drawnRight = snapped(cell.right - metrics.keySideInset)
+                let drawnTop = snapped(rowTop + metrics.keyTopInset)
                 placedKeys.append(PlacedKey(
                     id: KeyID(page: page, row: rowIndex, column: column),
                     role: cell.key.role,
@@ -169,8 +194,8 @@ enum KeyboardRow {
                     heldAlternatives: cell.key.heldAlternatives,
                     hint: cell.key.hint,
                     drawn: KeyRectangle(
-                        x: drawnLeft, y: snapped(rowTop + metrics.keyTopInset),
-                        width: drawnRight - drawnLeft, height: metrics.keyHeight),
+                        x: drawnLeft, y: drawnTop, width: drawnRight - drawnLeft,
+                        height: snapped(rowTop + metrics.keyTopInset + metrics.keyHeight) - drawnTop),
                     cell: KeyRectangle(x: cell.left, y: rowTop, width: cell.right - cell.left, height: metrics.rowHeight)))
             }
         }
@@ -180,84 +205,158 @@ enum KeyboardRow {
 
 extension KeyboardRow {
     static func rows(for request: LayoutRequest) -> [KeyboardRow] {
-        let state = request.state
-        func character(_ text: String, heldAlternatives: [String]) -> KeySpecification {
-            KeySpecification(
-                role: .character(text), face: .text(state.shift.typedText(text, on: state.page)),
-                heldAlternatives: heldAlternatives.map { state.shift.typedText($0, on: state.page) })
-        }
+        let state = request.state, settings = request.settings
         let characterRows: [[KeySpecification]]
         let leading: KeySpecification
+        let grid: LetterGrid?
         switch state.page {
         case .letters:
-            let letterLayout = request.settings.letterLayout
-            characterRows = letterLayout.letterRows(vyunKey: request.settings.vyunKey).map { row in
-                row.map { letter in
-                    var key = character(letter, heldAlternatives: letterLayout.heldAlternatives(forLetter: letter))
-                    key.hint = request.settings.showsHints ? letterLayout.hint(forLetter: letter) : nil
-                    return key
-                }
+            switch (request.form, settings.letterLayout.padArrangement) {
+            case (.pad, .iosArmenian): return iosArmenianPadRows(for: request)
+            case (.pad, .asOnAPhone), (.phone, _), (.floating, _): break
             }
-            let shiftSymbol: KeySymbol
-            switch state.shift {
-            case .off: shiftSymbol = .shift
-            case .once: shiftSymbol = .shiftOnce
-            case .locked: shiftSymbol = .capsLock
-            }
-            leading = KeySpecification(role: .shift, face: .symbol(shiftSymbol))
+            grid = settings.letterLayout.sharedGrid
+            characterRows = letterKeys(for: request)
+            leading = shiftKey(state.shift)
         case .numbers, .symbols:
             let isNumbers = state.page == .numbers
+            grid = nil
             characterRows = (isNumbers ? SecondaryPages.numbers : SecondaryPages.symbols).map { row in
-                row.map { character($0, heldAlternatives: SecondaryPages.heldAlternatives(for: $0)) }
+                row.map { characterKey($0, heldAlternatives: SecondaryPages.heldAlternatives(for: $0), state: state) }
             }
             leading = isNumbers
                 ? KeySpecification(role: .pageSwitch(.symbols), face: .text("#+="))
-                : KeySpecification(role: .pageSwitch(.numbers), face: .text("123"))
+                : numbersPageKey
         }
-        var rows = characterRows.dropLast().map(KeyboardRow.centered)
-        rows.append(.flanked(
-            leading: leading, center: characterRows[characterRows.count - 1],
-            trailing: KeySpecification(role: .delete, face: .symbol(.delete))))
-        rows.append(bottomRow(for: request, character: character))
+        var rows = characterRows.dropLast().map { KeyboardRow.centered($0, grid: grid) }
+        rows.append(.flanked(leading: leading, center: characterRows[characterRows.count - 1], trailing: deleteKey, grid: grid))
+        rows.append(bottomRow(for: request))
         return rows
     }
 
-    private static func bottomRow(
-        for request: LayoutRequest, character: (String, [String]) -> KeySpecification
-    ) -> KeyboardRow {
-        let state = request.state
-        let settings = request.settings
-        let pageSwitch = state.page == .letters
-            ? KeySpecification(role: .pageSwitch(.numbers), face: .text("123"))
-            : KeySpecification(role: .pageSwitch(.letters), face: .text("ԱԲԳ"))
-        let space = KeySpecification(role: .space, face: .blank)
-        let returnKey = KeySpecification(
-            role: .returnKey, face: .symbol(state.returnKey.symbol),
-            style: state.returnKey.style, isEnabled: state.isReturnEnabled)
+    private static let deleteKey = KeySpecification(role: .delete, face: .symbol(.delete))
+    private static let spaceKey = KeySpecification(role: .space, face: .blank)
+    private static let emojiKey = KeySpecification(role: .emojiPanel, face: .symbol(.emoji))
+    private static let nextKeyboardKey = KeySpecification(role: .nextKeyboard, face: .symbol(.nextKeyboard))
+    private static let numbersPageKey = KeySpecification(role: .pageSwitch(.numbers), face: .text("123"))
 
-        var spaceWithEmojiKey: [(key: KeySpecification, share: RowShare)] = [(space, .remainder)]
-        if settings.showsEmojiKey {
-            spaceWithEmojiKey.insert((KeySpecification(role: .emojiPanel, face: .symbol(.emoji)), .tenths(1)), at: 0)
+    private static func characterKey(_ text: String, heldAlternatives: [String], state: KeyboardState) -> KeySpecification {
+        KeySpecification(
+            role: .character(text), face: .text(state.shift.typedText(text, on: state.page)),
+            heldAlternatives: heldAlternatives.map { state.shift.typedText($0, on: state.page) })
+    }
+
+    private static func letterKeys(for request: LayoutRequest) -> [[KeySpecification]] {
+        let letterLayout = request.settings.letterLayout
+        return letterLayout.letterRows(vyunKey: request.settings.vyunKey).map { row in
+            row.map { letter in
+                var key = characterKey(letter, heldAlternatives: letterLayout.heldAlternatives(forLetter: letter), state: request.state)
+                key.hint = request.settings.showsHints ? letterLayout.hint(forLetter: letter) : nil
+                return key
+            }
         }
-        var entries: [(key: KeySpecification, share: RowShare)] = []
+    }
+
+    private static func commaKey(for request: LayoutRequest) -> KeySpecification {
+        characterKey(request.settings.commaKey, heldAlternatives: request.settings.commaAlternatives, state: request.state)
+    }
+
+    private static func colonKey(for request: LayoutRequest) -> KeySpecification? {
+        request.settings.colonKey.map { characterKey($0, heldAlternatives: request.settings.colonAlternatives, state: request.state) }
+    }
+
+    private static func emailKeys(for request: LayoutRequest) -> [KeySpecification] {
+        ["@", "."].map { characterKey($0, heldAlternatives: [], state: request.state) }
+    }
+
+    private static func shiftKey(_ shift: ShiftState) -> KeySpecification {
+        let symbol: KeySymbol
+        switch shift {
+        case .off: symbol = .shift
+        case .once: symbol = .shiftOnce
+        case .locked: symbol = .capsLock
+        }
+        return KeySpecification(role: .shift, face: .symbol(symbol))
+    }
+
+    private static func returnKey(_ state: KeyboardState) -> KeySpecification {
+        KeySpecification(
+            role: .returnKey, face: .symbol(state.returnKey.symbol), style: state.returnKey.style, isEnabled: state.isReturnEnabled)
+    }
+
+    private static func bottomRow(for request: LayoutRequest) -> KeyboardRow {
+        let state = request.state
+        let pageSwitch = state.page == .letters
+            ? numbersPageKey : KeySpecification(role: .pageSwitch(.letters), face: .text("ԱԲԳ"))
+        var spaceWithEmojiKey: [(key: KeySpecification?, share: RowShare)] = [(spaceKey, .remainder)]
+        if request.settings.showsEmojiKey {
+            spaceWithEmojiKey.insert((emojiKey, .tenths(1)), at: 0)
+        }
+        var entries: [(key: KeySpecification?, share: RowShare)] = []
         if request.showsNextKeyboardKey {
             entries.append((pageSwitch, .tenths(1.25)))
-            entries.append((KeySpecification(role: .nextKeyboard, face: .symbol(.nextKeyboard)), .tenths(1.25)))
+            entries.append((nextKeyboardKey, .tenths(1.25)))
         } else {
             entries.append((pageSwitch, .tenths(1.5)))
         }
         if state.keyboardKind == .emailAddress {
             entries += spaceWithEmojiKey
-            entries.append((character("@", []), .tenths(1)))
-            entries.append((character(".", []), .tenths(1)))
+            entries += emailKeys(for: request).map { ($0, .tenths(1)) }
         } else {
-            entries.append((character(settings.commaKey, settings.commaAlternatives), .tenths(1)))
+            entries.append((commaKey(for: request), .tenths(1)))
             entries += spaceWithEmojiKey
-            if let colonKey = settings.colonKey {
-                entries.append((character(colonKey, settings.colonAlternatives), .tenths(1)))
+            if let colonKey = colonKey(for: request) {
+                entries.append((colonKey, .tenths(1)))
             }
         }
-        entries.append((returnKey, .tenths(request.metrics.returnKeyTenths)))
+        entries.append((returnKey(state), .tenths(request.metrics.returnKeyTenths)))
         return .shared(entries)
+    }
+
+    /// Widths iOS Armenian gives its keys across an iPad up to 11 inches, in letter keys: the first row holds 12.25.
+    private enum IOSArmenianPadWidth {
+        static let firstRow = 12.25
+        static let secondRowLead = 0.25
+        static let thirdRowLead = 0.5
+        static let shift = 1.625
+        static let pageKey = 1.375
+        static let emojiOrNextKeyboardKey = 1.08
+    }
+
+    private static func iosArmenianPadRows(for request: LayoutRequest) -> [KeyboardRow] {
+        typealias Width = IOSArmenianPadWidth
+        typealias Entry = (key: KeySpecification?, share: RowShare)
+        func letterKeysWide(_ width: Double) -> RowShare { .tenths(width * columnsOfStandardRow / Width.firstRow) }
+        func letterWide(_ keys: [KeySpecification]) -> [Entry] { keys.map { ($0, letterKeysWide(1)) } }
+        let letters = letterKeys(for: request).map(letterWide)
+        let shift = shiftKey(request.state.shift)
+
+        var fourthRow: [Entry] = [(shift, letterKeysWide(Width.shift))] + letters[3] + letterWide([commaKey(for: request)])
+        if let colonKey = colonKey(for: request) {
+            fourthRow += letterWide([colonKey])
+        }
+        fourthRow.append((shift, .remainder))
+
+        var bottomRow: [Entry] = []
+        if request.settings.showsEmojiKey {
+            bottomRow.append((emojiKey, letterKeysWide(Width.emojiOrNextKeyboardKey)))
+        }
+        bottomRow.append((numbersPageKey, letterKeysWide(Width.pageKey)))
+        if request.showsNextKeyboardKey {
+            bottomRow.append((nextKeyboardKey, letterKeysWide(Width.emojiOrNextKeyboardKey)))
+        }
+        bottomRow.append((spaceKey, .remainder))
+        if request.state.keyboardKind == .emailAddress {
+            bottomRow += letterWide(emailKeys(for: request))
+        }
+        bottomRow.append((numbersPageKey, letterKeysWide(Width.pageKey)))
+
+        return [
+            .shared(letters[0] + [(deleteKey, .remainder)]),
+            .shared([(nil, letterKeysWide(Width.secondRowLead))] + letters[1]),
+            .shared([(nil, letterKeysWide(Width.thirdRowLead))] + letters[2] + [(returnKey(request.state), .remainder)]),
+            .shared(fourthRow),
+            .shared(bottomRow),
+        ]
     }
 }

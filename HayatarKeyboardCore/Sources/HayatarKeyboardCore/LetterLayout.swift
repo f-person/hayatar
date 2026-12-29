@@ -3,6 +3,8 @@ public enum LetterLayout: CaseIterable, Sendable {
     case western
     case hmQwerty
     case typewriter
+    /// The letters of iOS Armenian, each where iOS puts it.
+    case iosArmenian
 
     /// Four rows; the last one sits between shift and delete.
     public func letterRows(vyunKey: VyunKey) -> [[String]] {
@@ -16,6 +18,8 @@ public enum LetterLayout: CaseIterable, Sendable {
             rows = ["1234567890", "ճւերտյւիոպ", "ասդֆգհձկլ", "զխծվբնմ"]
         case .typewriter:
             rows = ["՝ֆձ֊՞․՛)օէղ", "ճփբսմուկըթծց»", "ջվգեանիտհպր", "ժդչյզլքխշռ"]
+        case .iosArmenian:
+            rows = ["էթփձջևրչճժշ", "քոեռտըւիօպխ", "ասդֆգհյկլծ", "զղցվբնմ"]
         }
         return rows.map { row in
             row.map { character in
@@ -28,6 +32,21 @@ public enum LetterLayout: CaseIterable, Sendable {
     /// The one character a held letter gives, shown small in the corner of its key.
     func hint(forLetter letter: String) -> String? {
         singleHeldAlternative[letter]
+    }
+
+    /// Nil where each row is cut by its own keys.
+    var sharedGrid: LetterGrid? {
+        switch self {
+        case .phonetic, .western, .hmQwerty, .typewriter: return nil
+        case .iosArmenian: return LetterGrid(columnCount: 11, flankWidthInColumns: 1.4)
+        }
+    }
+
+    var padArrangement: PadArrangement {
+        switch self {
+        case .phonetic, .western, .hmQwerty, .typewriter: return .asOnAPhone
+        case .iosArmenian: return .iosArmenian
+        }
     }
 
     func heldAlternatives(forLetter letter: String) -> [String] {
@@ -48,6 +67,9 @@ public enum LetterLayout: CaseIterable, Sendable {
         case .typewriter:
             return ["՝": "1", "ֆ": "2", "ձ": "3", "֊": "4", "՞": "5", "․": "6",
                     "՛": "7", ")": "8", "օ": "9", "է": "0", "ղ": "և"]
+        case .iosArmenian:
+            return ["է": "1", "թ": "2", "փ": "3", "ձ": "4", "ջ": "5",
+                    "ր": "6", "չ": "7", "ճ": "8", "ժ": "9", "շ": "0"]
         }
     }
 }
@@ -121,4 +143,21 @@ public struct KeyboardSettings: Hashable, Sendable {
     /// The person types these texts freely in the app, and every character becomes a picture the keyboard holds.
     static let mostCharactersOnAKey = 4
     static let mostAlternatives = 16
+}
+
+/// One grid for every letter row, as on iOS Armenian: a shorter row is centred on it, so its keys sit half a
+/// column off the rows around it.
+struct LetterGrid: Hashable, Sendable {
+    /// The keys of the widest row.
+    let columnCount: Double
+    /// Of shift and of delete.
+    let flankWidthInColumns: Double
+}
+
+/// How a letter layout's letters page lies across an iPad.
+enum PadArrangement {
+    case asOnAPhone
+    /// Delete ends the first row and return the third; shift stands at both ends of the fourth, beside the comma and
+    /// colon keys; each row starts a quarter key further in than the one above.
+    case iosArmenian
 }

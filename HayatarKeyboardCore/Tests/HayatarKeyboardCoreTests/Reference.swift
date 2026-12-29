@@ -9,6 +9,29 @@ enum Reference {
     static let phone = keyboards.appendingPathComponent("iphone-18-pro-ios27.2")
     static let phoneLandscape = keyboards.appendingPathComponent("iphone-18-pro-landscape-ios27.2")
 
+    /// A simulator in one orientation on which iOS Armenian's keys were measured.
+    struct ArmenianRun {
+        let name: String
+        let folder: URL
+        let screen: DeviceScreen
+        let pixelsPerPoint: Double
+    }
+
+    /// Every run that recorded its screen: `screen.tsv` holds width, height and pixels per point.
+    static func armenianRuns() throws -> [ArmenianRun] {
+        try FileManager.default.contentsOfDirectory(at: keyboards, includingPropertiesForKeys: nil)
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+            .compactMap { folder in
+                let screenFile = folder.appendingPathComponent("screen.tsv")
+                let keysFile = folder.appendingPathComponent("armenian/metrics-light/keyboardType.default.tsv")
+                guard FileManager.default.fileExists(atPath: screenFile.path), FileManager.default.fileExists(atPath: keysFile.path),
+                      let screen = try rows(screenFile).first?.compactMap(Double.init), screen.count == 3 else { return nil }
+                return ArmenianRun(
+                    name: folder.lastPathComponent, folder: folder, screen: DeviceScreen(width: screen[0], height: screen[1]),
+                    pixelsPerPoint: screen[2])
+            }
+    }
+
     static func rows(_ file: URL) throws -> [[String]] {
         try String(contentsOf: file, encoding: .utf8)
             .split(separator: "\n", omittingEmptySubsequences: true)
@@ -189,14 +212,18 @@ enum Reference {
 let pixelTolerance = 1.0 / 3 + 0.01
 
 func assertSameBox(_ placed: KeyRectangle, _ measured: KeyRectangle, verticalOffset: Double, _ name: String,
-                   file: StaticString = #filePath, line: UInt = #line) {
-    XCTAssertEqual(placed.x, measured.x, accuracy: pixelTolerance, "\(name) x", file: file, line: line)
-    XCTAssertEqual(placed.width, measured.width, accuracy: pixelTolerance, "\(name) width", file: file, line: line)
-    XCTAssertEqual(placed.y + verticalOffset, measured.y, accuracy: pixelTolerance, "\(name) y", file: file, line: line)
-    XCTAssertEqual(placed.height, measured.height, accuracy: pixelTolerance, "\(name) height", file: file, line: line)
+                   accuracy tolerance: Double = pixelTolerance, file: StaticString = #filePath, line: UInt = #line) {
+    XCTAssertEqual(placed.x, measured.x, accuracy: tolerance, "\(name) x", file: file, line: line)
+    XCTAssertEqual(placed.width, measured.width, accuracy: tolerance, "\(name) width", file: file, line: line)
+    XCTAssertEqual(placed.y + verticalOffset, measured.y, accuracy: tolerance, "\(name) y", file: file, line: line)
+    XCTAssertEqual(placed.height, measured.height, accuracy: tolerance, "\(name) height", file: file, line: line)
 }
 
 enum Fixture {
+    /// The iPhone 18 Pro's, which most of the reference was measured on.
+    static let screen = DeviceScreen(width: 402, height: 874)
+    static let screenOnItsSide = DeviceScreen(width: 874, height: 402)
+
     /// The settings the app ships with.
     static func settings(
         _ letterLayout: LetterLayout = .phonetic, colonKey: String? = "։", vyunKey: VyunKey = .letter
