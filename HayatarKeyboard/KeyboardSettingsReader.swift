@@ -78,6 +78,12 @@ private extension Theme {
         case .teal: return .teal
         case .pink: return .pink
         case .carrot: return .carrot
+        case .red: return .red
+        case .orange: return .orange
+        case .yellow: return .yellow
+        case .green: return .green
+        case .blue: return .blue
+        case .violet: return .violet
         }
     }
 }

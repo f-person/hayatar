@@ -38,6 +38,6 @@ final class ThemeTests: XCTestCase {
     }
 
     func testTheThemesAreNamedForTheSettingsScreen() {
-        XCTAssertEqual(Theme.allCases.map(\.name), ["Default", "Brown", "Dark red", "Teal", "Pink", "Carrot"])
+        XCTAssertEqual(Theme.allCases.map(\.name), ["Default", "Brown", "Dark red", "Teal", "Pink", "Carrot", "Red", "Orange", "Yellow", "Green", "Blue", "Violet"])
     }
 }

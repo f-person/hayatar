@@ -199,6 +199,12 @@ public enum Theme: String, CaseIterable {
     case teal
     case pink
     case carrot
+    case red
+    case orange
+    case yellow
+    case green
+    case blue
+    case violet
 
     /// A value this version does not know, such as one a later version synced, reads as the default.
     public init(storedValue: String) {
@@ -219,6 +225,18 @@ public enum Theme: String, CaseIterable {
             return "Pink"
         case .carrot:
             return "Carrot"
+        case .red:
+            return "Red"
+        case .orange:
+            return "Orange"
+        case .yellow:
+            return "Yellow"
+        case .green:
+            return "Green"
+        case .blue:
+            return "Blue"
+        case .violet:
+            return "Violet"
         }
     }
 }

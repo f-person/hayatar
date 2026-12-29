@@ -535,7 +535,7 @@ final class EmojiSearchFieldView: UIView, UITextFieldDelegate {
         backgroundColor = UIColor(palette.emojiSearchField)
         magnifier.tintColor = UIColor(palette.emojiSearchPlaceholder)
         text.textColor = UIColor(palette.emojiSearchText)
-        text.tintColor = UIColor(palette.accentFace)
+        text.tintColor = UIColor(palette.emojiSearchCaret)
         text.attributedPlaceholder = NSAttributedString(
             string: Self.placeholder, attributes: [.foregroundColor: UIColor(palette.emojiSearchPlaceholder)])
     }
@@ -717,7 +717,7 @@ final class EmojiSkinToneMenu: UIView {
         bar.layer.shadowRadius = 6
         bar.layer.shadowOffset = CGSize(width: 0, height: 2)
         addSubview(bar)
-        highlight.backgroundColor = UIColor(palette.accentFace)
+        highlight.backgroundColor = UIColor(palette.selectedFace)
         highlight.layer.cornerRadius = 8
         bar.addSubview(highlight)
         for (index, option) in options.enumerated() {

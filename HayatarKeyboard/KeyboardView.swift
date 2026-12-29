@@ -323,6 +323,7 @@ private final class KeyLayer: CALayer {
         switch (key.style, key.isEnabled) {
         case (.accent, true): (faceColor, glyphColor) = (palette.accentFace, palette.accentGlyph)
         case (.accent, false): (faceColor, glyphColor) = (palette.disabledAccentFace, palette.accentGlyph)
+        case (.standard, _) where key.role == .returnKey && !isPressed: (faceColor, glyphColor) = (palette.plainReturnFace, palette.plainReturnGlyph)
         case (.standard, _): (faceColor, glyphColor) = (isPressed ? palette.pressedFace : palette.keyFace, palette.glyph)
         }
         glyphLayer.show(artwork.picture(of: key.face, onKey: key.role, colour: glyphColor, placement: .key(height: key.drawn.height)))
@@ -334,7 +335,7 @@ private final class KeyLayer: CALayer {
         setLook(of: [self, glyphLayer, hintLayer], fadingOver: fadeDuration) {
             backgroundColor = UIColor(isBlank ? palette.trackpadKeyFace : faceColor).cgColor
             opacity = isPressed && key.style == .accent ? 0.7 : 1
-            glyphLayer.opacity = isBlank ? 0 : key.isEnabled ? 1 : 0.5
+            glyphLayer.opacity = isBlank ? 0 : key.isEnabled ? 1 : Float(KeyboardPalette.disabledGlyphOpacity)
             hintLayer.opacity = isBlank ? 0 : Self.hintOpacity
             if let fadeDuration, isBlank {
                 // iOS drops the space bar's pressed look at once, then fades every key together.
@@ -435,7 +436,7 @@ private final class AlternativesMenu {
             let background = CALayer()
             background.frame = CGRect(x: 4 + CGFloat(index) * cellSize.width, y: 4, width: cellSize.width, height: cellSize.height)
             background.cornerRadius = 8
-            let glyphs = [palette.glyph, palette.accentGlyph].map { colour -> CALayer in
+            let glyphs = [palette.glyph, palette.selectedGlyph].map { colour -> CALayer in
                 let glyph = CALayer()
                 glyph.show(artwork.picture(of: .text(text), onKey: key.role, colour: colour, placement: .alternative))
                 glyph.position = CGPoint(x: cellSize.width / 2, y: cellSize.height / 2)
@@ -467,7 +468,7 @@ private final class AlternativesMenu {
     private func highlight() {
         for (index, cell) in cells.enumerated() {
             let isSelected = index == selectedIndex
-            cell.background.backgroundColor = isSelected ? UIColor(palette.accentFace).cgColor : nil
+            cell.background.backgroundColor = isSelected ? UIColor(palette.selectedFace).cgColor : nil
             cell.glyph.isHidden = isSelected
             cell.selectedGlyph.isHidden = !isSelected
         }

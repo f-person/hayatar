@@ -28,7 +28,7 @@ struct InputStateCaptureRequest {
 
     /// Lets a script switch keyboard settings before a run: `-inputStateCaptureSuggestions on|off`,
     /// `-inputStateCaptureLikelyLetters on|off`, `-inputStateCaptureSwipeTyping on|off`, `-inputStateCaptureEmojiKey on|off` and
-    /// `-inputStateCaptureTheme standard|brown|darkRed|teal|pink|carrot`,
+    /// `-inputStateCaptureTheme standard|brown|darkRed|teal|pink|carrot|red|orange|yellow|green|blue|violet`,
     /// `-inputStateCaptureSuggestionBarHeight compact|medium|tall` and `-inputStateCaptureKeySize standard|compact`.
     static func applySettingsLaunchArguments() {
         let arguments = UserDefaults.standard

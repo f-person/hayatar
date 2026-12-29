@@ -597,7 +597,8 @@ again (`DictionaryOverride`).
 
 ## Themes (owner, 2026-12-25; keys only since 2026-12-26)
 
-A setting, "Theme" under Appearance, picks the colours of the keys: Default, Brown, Dark red, Teal, Pink or Carrot
+A setting, "Theme" under Appearance, picks the colours of the keys: Default, Brown, Dark red, Teal, Pink, Carrot,
+or one of the six painted from Martiros Saryan's flag (below)
 (`KeyboardTheme`; stored as `keyboardTheme`, and a value this version does not know reads as Default).
 
 - **Default is iOS's look**, measured: light or dark, where a dark keyboard that a field asks for in a light app is
@@ -609,9 +610,9 @@ A setting, "Theme" under Appearance, picks the colours of the keys: Default, Bro
   behind and between the keys and joins the strips iOS draws around the extension's view. What lies on the
   backdrop (suggestions, their dividers, the slide highlight and its word, the slide trail) keeps Default's
   colours for the appearance, which are the ones measured to read there.
-- **A theme's keys look the same in light and dark** and are opaque. Each theme has four tones of one family
-  (`KeyTones`): the keys, a lighter tone for a held key and the popup, a pale one for letters and the return key,
-  and a deep one for the return key's symbol.
+- **A theme's keys look the same in light and dark** and are opaque. Each of the first five has four tones of one
+  family: the keys, a lighter tone for a held key and the popup, a pale one for letters and the return key, and a
+  deep one for the return key's symbol.
 
 | Role | Brown | Dark red | Teal | Pink | Carrot |
 | --- | --- | --- | --- | --- | --- |
@@ -621,7 +622,43 @@ A setting, "Theme" under Appearance, picks the colours of the keys: Default, Bro
 | letters and symbols, return key, selected alternative | `#FBF3EA` | `#FDEEEF` | `#EEFDF9` | `#FFF0F7` | `#FFF3E8` |
 | language mark on the space bar: the letters' tone at 30 % | `#FBF3EA` | `#FDEEEF` | `#EEFDF9` | `#FFF0F7` | `#FFF3E8` |
 
-The popup takes the held tone, lighter than the keys: with the keys' own tone a dark theme's popup was as dark as
+**Saryan's flag gives six more** (owner, 2026-12-28): Red, Orange, Yellow, Green, Blue and Violet, the six stripes of
+the rainbow flag Martiros Saryan painted for the Republic in 1919, the flag behind the keyboard on the app's icon. The
+owner: "take all red stripe's pixels, and derive one color from it. even better would be to derive something like key
+from darker while enter from brighter". The names are the painter's own, from his note on the sheet.
+
+- Every pixel of the cloth in the watercolour (`misc/flag-themes/source/saryan-1919.png`, the owner's scan) belongs to
+  the stripe its hue falls in. **The keys are the median colour of the stripe's darkest tenth, the return key the
+  median of its brightest tenth.** `python3 -I tool/flag_themes/build_saryan_preview.py` samples the painting, derives
+  every tone below, checks them and writes the page `misc/flag-themes/saryan.html`.
+- Letters are a pale or a deep tone of the stripe's hue, whichever reads better on the key: deep on Yellow, pale on the
+  rest. The return key's symbol is chosen the same way against the return key.
+- A painted shade on which neither tone reaches 4.5 for letters and 3 for hints is moved to the nearest tone of its hue
+  where one does (marked ≈): the middle of the brightness range carries neither pale nor deep letters.
+- A held key moves away from the letters (darker under pale letters, paler under deep ones), 1.7 from the resting key.
+  The popup is the keys' own tone, but Red's, which is its return key's: its keys are within 1.22 of a dark backdrop.
+  A disabled return key is the held tone where the return key's symbol reads on it, else halfway from the return key
+  back to the keys.
+- The return key takes its brighter shade in every field, where iOS and the other themes draw a return key that asks
+  for no action as a function key (`plainReturnFace`, `plainReturnGlyph`: the keys' own face and letters in the other
+  themes). Held, it takes the held tone like any function key.
+- The chosen alternative in a held key's menu, and the chosen skin tone, are the letters' tone under a letter in the
+  keys' tone (`selectedFace`, `selectedGlyph`; in the other themes these equal the return key and its symbol, in Default
+  iOS's blue under white). A return key a shade from the keys could not mark the choice.
+
+| Role | Red | Orange | Yellow | Green | Blue | Violet |
+| --- | --- | --- | --- | --- | --- | --- |
+| stripe's darkest tenth, median | `#7A2429` | `#B65617` | `#C9A92A` | `#428967` | `#44519C` | `#826383` |
+| stripe's brightest tenth, median | `#B05357` | `#E68C15` | `#E8D240` | `#6DC081` | `#7784BA` | `#B295A8` |
+| key face, blank keys of caret mode, selected alternative's letter | `#7A2429` | ≈ `#974813` | `#C9A92A` | ≈ `#346D52` | `#44519C` | ≈ `#735774` |
+| return key | ≈ `#95464A` | `#E68C15` | `#E8D240` | `#6DC081` | ≈ `#8F9CD3` | ≈ `#BB9EB1` |
+| return key's symbol | `#FFF7F8` | `#170D00` | `#171505` | `#0C170F` | `#0F1017` | `#171316` |
+| held key | `#361012` | `#612E0C` | `#ECDFAA` | `#224736` | `#29315F` | `#4A384B` |
+| disabled return key | `#361012` | `#BE6A14` | `#ECDFAA` | `#50966A` | `#6A76B8` | `#977A92` |
+| popup and alternatives menu | `#95464A` | `#974813` | `#C9A92A` | `#346D52` | `#44519C` | `#735774` |
+| letters and symbols, selected alternative; the language mark at 30 % | `#FFF7F8` | `#FFFAF7` | `#171303` | `#F7FFFB` | `#F7F8FF` | `#FFF7FF` |
+
+In the first five themes the popup takes the held tone, lighter than the keys: with the keys' own tone a dark theme's popup was as dark as
 iOS's dark backdrop (Dark red 1.01 against it) and no different from the keys it covers.
 
 What `KeyboardThemeTests` pins for every theme but Default, in light and in dark:
@@ -629,7 +666,9 @@ What `KeyboardThemeTests` pins for every theme but Default, in light and in dark
 - Every role off the keys equals Default's for the appearance; every key role differs from it and is the theme's
   tone, the same in both appearances.
 - Every key tone has a hue, within 15° to 40° for Brown, 343° to 3° for Dark red, 160° to 180° for Teal, 320° to
-  335° for Pink and 18° to 30° for Carrot (more saturated than Brown in the same hues).
+  335° for Pink and 18° to 30° for Carrot (more saturated than Brown in the same hues). The painted six: 350° to 360° for
+  Red, 20° to 36° for Orange, 45° to 56° for Yellow, 130° to 155° for Green, 225° to 236° for Blue and 294° to 323°
+  for Violet.
 - WCAG contrast of at least 4.5 for a letter on its key, a symbol on a held function key (function keys share the
   letters' face), the return key's symbol, a suggestion on the band and the likeliest slide word on its highlight.
   Hints (the key's glyph colour at 55 % opacity) need 3: Default's own, over every measured backdrop, are at least
@@ -641,6 +680,15 @@ What `KeyboardThemeTests` pins for every theme but Default, in light and in dark
   as Default's least over every measured backdrop: held from resting key 1.63 (Brown 1.91, Dark red 1.88, Teal
   1.86, Pink 1.88, Carrot 1.84), popup from the backdrop 1.22 (least, in dark: 2.32, 1.80, 2.42, 2.28, 2.40),
   selected alternative from the menu 2.42 (4.67, 5.88, 4.70, 4.75, 4.54).
+- The painted six, in the order Red, Orange, Yellow, Green, Blue, Violet: letters 9.43, 6.23, 8.13, 5.98, 6.83, 5.98;
+  hints 3.92, 3.02, 3.12, 3.00, 3.28, 3.03; the return key's symbol 6.12, 7.43, 11.98, 8.30, 7.11, 7.57; the language
+  mark 2.14, 1.86, 1.78, 1.90, 1.99, 1.91 and on a held space bar 2.54, 2.32, 1.92, 2.34, 2.45, 2.35; held from resting
+  key 1.70 to 1.71; popup from the backdrop, the least of light and dark, 1.84, 1.84, 1.29, 1.96, 1.65, 1.90; selected
+  alternative from the menu 6.12, 6.23, 8.13, 5.98, 6.83, 5.98. Their return key is brighter than their keys.
+- In every theme a letter on the popup and the chosen alternative's letter on its cell have 4.5, and a disabled return
+  key's symbol, drawn at 50 % (`KeyboardPalette.disabledGlyphOpacity`), shows at least as much as Default's.
+- The emoji search field's caret is iOS's blue in every theme (`emojiSearchCaret`): it lies on iOS's field, where the
+  earlier themes' pale return-key tone had about 1.1.
 - For Default itself: over every measured backdrop its least contrast for a letter on its key, a symbol on a held
   key and a suggestion on the band is iOS's own least, to the 3 % that its 1 to 3/255 differences from iOS move
   it: letters 19.57 against iOS's 19.60 in light and 7.23 against 7.23 in dark, held keys 9.12 against 9.34 and
@@ -653,7 +701,7 @@ included, and kept across appearance changes; the cache is emptied when the them
 colours at most, as before themes. Emptying it on every palette change instead cost each switch between light and
 dark 20 to 58 ms of redrawing in the simulator, against 0.5 to 2 ms with the pictures kept.
 
-Captures: `THEME=brown bash tool/capture_input_states.sh` (or `darkRed`, `teal`, `pink`, `carrot`), and the same for `tool/capture_key_presses.sh`; both set
+Captures: `THEME=brown bash tool/capture_input_states.sh` (or `darkRed`, `teal`, `pink`, `carrot`, `red`, `orange`, `yellow`, `green`, `blue`, `violet`), and the same for `tool/capture_key_presses.sh`; both set
 the theme on every run, Default when `THEME` is not given.
 
 ## The language mark on the space bar (owner, measured 2026-12-26)

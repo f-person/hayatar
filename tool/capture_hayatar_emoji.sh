@@ -5,7 +5,7 @@
 #
 # Settings (environment variables, all optional):
 #   APPEARANCE   light | dark system appearance            default: light
-#   THEME        standard | brown | darkRed | teal | pink | carrot keyboard theme   default: standard
+#   THEME        standard | brown | darkRed | teal | pink | carrot | red | orange | yellow | green | blue | violet keyboard theme   default: standard
 #   SKIP_BUILD   1 = use the hayatar build already installed
 #
 # Results: misc/hayatar-emoji/<simulator>[-<theme>]-<appearance>/<picture>.png and texts.tsv (the field's text after
