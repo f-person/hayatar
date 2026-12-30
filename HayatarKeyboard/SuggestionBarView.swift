@@ -5,6 +5,9 @@ import UIKit
 /// The band above the keys: up to three suggestions, the typed word on the left; during a slide, what it may spell.
 final class SuggestionBarView: UIView {
     var onChoose: ((Suggestion) -> Void)?
+    /// Room at the trailing end that the suggestions leave to what lies over the band there.
+    var trailingReserve: CGFloat = 0 { didSet { setNeedsLayout() } }
+    private var slotWidth: CGFloat { (bounds.width - trailingReserve) / CGFloat(labels.count) }
 
     private var suggestions: [Suggestion] = []
     private let labels = (0..<SuggestionBar.slotCount).map { _ in UILabel() }
@@ -90,7 +93,6 @@ final class SuggestionBarView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        let slotWidth = bounds.width / CGFloat(labels.count)
         for (index, label) in labels.enumerated() {
             label.frame = CGRect(x: CGFloat(index) * slotWidth, y: 0, width: slotWidth, height: contentHeight).insetBy(dx: 6, dy: 0)
         }
@@ -106,7 +108,7 @@ final class SuggestionBarView: UIView {
     }
 
     @objc private func tapped(_ recognizer: UITapGestureRecognizer) {
-        let slot = Int(recognizer.location(in: self).x / (bounds.width / CGFloat(labels.count)))
+        let slot = Int(recognizer.location(in: self).x / slotWidth)
         guard suggestions.indices.contains(slot) else { return }
         onChoose?(suggestions[slot])
     }

@@ -47,6 +47,10 @@
 		0A5717F00000000000000034 /* FieldReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000024 /* FieldReader.swift */; };
 		0A5717F00000000000000035 /* KeyboardSettingsReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000025 /* KeyboardSettingsReader.swift */; };
 		0A5717F00000000000000036 /* DrawnKeysReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000026 /* DrawnKeysReport.swift */; };
+		0A5717F000000000000000F6 /* VoiceCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F000000000000000F5 /* VoiceCapture.swift */; };
+		0A5717F000000000000000FC /* VoiceFileServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F000000000000000FB /* VoiceFileServer.swift */; };
+		0A5717F000000000000000FA /* VoicePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F000000000000000F9 /* VoicePage.swift */; };
+		0A5717F000000000000000F8 /* VoiceBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F000000000000000F7 /* VoiceBarView.swift */; };
 		0A5717F0000000000000000D /* HayatarKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0A5717F00000000000000002 /* HayatarKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		0A5717F0000000000000000E /* SharedDefaults.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 02485AA929DFABCE00244E8F /* SharedDefaults.framework */; };
 		0A5717F00000000000000011 /* HayatarKeyboardCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0A5717F00000000000000010 /* HayatarKeyboardCore */; };
@@ -66,12 +70,15 @@
 		02485ABC29DFAC2500244E8F /* SharedDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02485ABB29DFAC2500244E8F /* SharedDefaults.swift */; };
 		02485ABE29DFBE2500244E8F /* LabelledTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02485ABD29DFBE2500244E8F /* LabelledTextField.swift */; };
 		02485AC029DFC06700244E8F /* ResetSettingsButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02485ABF29DFC06700244E8F /* ResetSettingsButton.swift */; };
+		0A5717F100000000000000A6 /* VoiceSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F100000000000000A5 /* VoiceSettingsView.swift */; };
+		0A5717F100000000000000A4 /* VoiceDownload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F100000000000000A3 /* VoiceDownload.swift */; };
 		025FC95A29E0FE09008B7E6B /* SyncSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 025FC95929E0FE09008B7E6B /* SyncSettingsView.swift */; };
 		026C77C62A11493B00CDBE33 /* Settings.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 026C77C52A11493B00CDBE33 /* Settings.bundle */; };
 		0274E27D29EB5DC400AC6CB6 /* Preference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0274E27C29EB5DC400AC6CB6 /* Preference.swift */; };
 		0274E27F29EB632600AC6CB6 /* Storage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0274E27E29EB632500AC6CB6 /* Storage.swift */; };
 		0D1C7A0E0000000000000002 /* DictionaryOverride.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1C7A0E0000000000000001 /* DictionaryOverride.swift */; };
 		0A5717F000000000000000E8 /* KeyboardHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F000000000000000E7 /* KeyboardHealth.swift */; };
+		0A5717F100000000000000A2 /* VoiceFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717F100000000000000A1 /* VoiceFiles.swift */; };
 		02B121822A1D82D600A167BA /* ConditionalComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B121802A1D829E00A167BA /* ConditionalComponents.swift */; };
 		0A5717E10000000000000001 /* InputState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000001 /* InputState.swift */; };
 		0A5717E10000000000000002 /* InputStateCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5717E00000000000000002 /* InputStateCatalog.swift */; };
@@ -164,6 +171,10 @@
 		0A5717F00000000000000024 /* FieldReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldReader.swift; sourceTree = "<group>"; };
 		0A5717F00000000000000025 /* KeyboardSettingsReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardSettingsReader.swift; sourceTree = "<group>"; };
 		0A5717F00000000000000026 /* DrawnKeysReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawnKeysReport.swift; sourceTree = "<group>"; };
+		0A5717F000000000000000F5 /* VoiceCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCapture.swift; sourceTree = "<group>"; };
+		0A5717F000000000000000FB /* VoiceFileServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceFileServer.swift; sourceTree = "<group>"; };
+		0A5717F000000000000000F9 /* VoicePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoicePage.swift; sourceTree = "<group>"; };
+		0A5717F000000000000000F7 /* VoiceBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceBarView.swift; sourceTree = "<group>"; };
 		0A5717F00000000000000002 /* HayatarKeyboard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HayatarKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A5717F00000000000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		0A5717F00000000000000014 /* HayatarKeyboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HayatarKeyboard.entitlements; sourceTree = "<group>"; };
@@ -182,12 +193,15 @@
 		02485ABB29DFAC2500244E8F /* SharedDefaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedDefaults.swift; sourceTree = "<group>"; };
 		02485ABD29DFBE2500244E8F /* LabelledTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelledTextField.swift; sourceTree = "<group>"; };
 		02485ABF29DFC06700244E8F /* ResetSettingsButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResetSettingsButton.swift; sourceTree = "<group>"; };
+		0A5717F100000000000000A5 /* VoiceSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSettingsView.swift; sourceTree = "<group>"; };
+		0A5717F100000000000000A3 /* VoiceDownload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceDownload.swift; sourceTree = "<group>"; };
 		025FC95929E0FE09008B7E6B /* SyncSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncSettingsView.swift; sourceTree = "<group>"; };
 		026C77C52A11493B00CDBE33 /* Settings.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = Settings.bundle; sourceTree = "<group>"; };
 		0274E27C29EB5DC400AC6CB6 /* Preference.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preference.swift; sourceTree = "<group>"; };
 		0274E27E29EB632500AC6CB6 /* Storage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Storage.swift; sourceTree = "<group>"; };
 		0D1C7A0E0000000000000001 /* DictionaryOverride.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryOverride.swift; sourceTree = "<group>"; };
 		0A5717F000000000000000E7 /* KeyboardHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardHealth.swift; sourceTree = "<group>"; };
+		0A5717F100000000000000A1 /* VoiceFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceFiles.swift; sourceTree = "<group>"; };
 		02B121802A1D829E00A167BA /* ConditionalComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConditionalComponents.swift; sourceTree = "<group>"; };
 		02D494BB29D5F1C000C1D087 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		02EE490429DCC375003DDDD8 /* hayatar.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = hayatar.entitlements; sourceTree = "<group>"; };
@@ -279,6 +293,10 @@
 				0A5717F00000000000000024 /* FieldReader.swift */,
 				0A5717F00000000000000025 /* KeyboardSettingsReader.swift */,
 				0A5717F00000000000000026 /* DrawnKeysReport.swift */,
+				0A5717F000000000000000F5 /* VoiceCapture.swift */,
+				0A5717F000000000000000FB /* VoiceFileServer.swift */,
+				0A5717F000000000000000F9 /* VoicePage.swift */,
+				0A5717F000000000000000F7 /* VoiceBarView.swift */,
 				0A5717F00000000000000013 /* Info.plist */,
 				0A5717F00000000000000014 /* HayatarKeyboard.entitlements */,
 			);
@@ -351,6 +369,8 @@
 				022D42E129CE69C5000F71B1 /* PreferencesView.swift */,
 				02485ABD29DFBE2500244E8F /* LabelledTextField.swift */,
 				02485ABF29DFC06700244E8F /* ResetSettingsButton.swift */,
+				0A5717F100000000000000A5 /* VoiceSettingsView.swift */,
+				0A5717F100000000000000A3 /* VoiceDownload.swift */,
 				025FC95929E0FE09008B7E6B /* SyncSettingsView.swift */,
 				023DDEF92A2140D20085A3C5 /* Helpers.swift */,
 			);
@@ -426,6 +446,7 @@
 				0274E27E29EB632500AC6CB6 /* Storage.swift */,
 				0D1C7A0E0000000000000001 /* DictionaryOverride.swift */,
 				0A5717F000000000000000E7 /* KeyboardHealth.swift */,
+				0A5717F100000000000000A1 /* VoiceFiles.swift */,
 			);
 			path = SharedDefaults;
 			sourceTree = "<group>";
@@ -458,6 +479,7 @@
 				0A5717F00000000000000003 /* Sources */,
 				0A5717F00000000000000004 /* Frameworks */,
 				0A5717F00000000000000005 /* Resources */,
+				0A5717F100000000000000B1 /* Bundle the voice engine */,
 			);
 			buildRules = (
 			);
@@ -595,6 +617,24 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		0A5717F100000000000000B1 /* Bundle the voice engine */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Bundle the voice engine";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "bash \"$SRCROOT/tool/fetch_voice_engine.sh\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		0A5717F00000000000000003 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -617,6 +657,10 @@
 				0A5717F00000000000000034 /* FieldReader.swift in Sources */,
 				0A5717F00000000000000035 /* KeyboardSettingsReader.swift in Sources */,
 				0A5717F00000000000000036 /* DrawnKeysReport.swift in Sources */,
+				0A5717F000000000000000F6 /* VoiceCapture.swift in Sources */,
+				0A5717F000000000000000FC /* VoiceFileServer.swift in Sources */,
+				0A5717F000000000000000FA /* VoicePage.swift in Sources */,
+				0A5717F000000000000000F8 /* VoiceBarView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -630,6 +674,8 @@
 				0227F0512A0FC8D100C67168 /* InstructionsView.swift in Sources */,
 				023DDEFA2A2140D20085A3C5 /* Helpers.swift in Sources */,
 				02485AC029DFC06700244E8F /* ResetSettingsButton.swift in Sources */,
+				0A5717F100000000000000A6 /* VoiceSettingsView.swift in Sources */,
+				0A5717F100000000000000A4 /* VoiceDownload.swift in Sources */,
 				0207FDB629FC873F00D041B7 /* AppView.swift in Sources */,
 				0A5717E10000000000000001 /* InputState.swift in Sources */,
 				0A5717E10000000000000002 /* InputStateCatalog.swift in Sources */,
@@ -668,6 +714,7 @@
 				0274E27F29EB632600AC6CB6 /* Storage.swift in Sources */,
 				0D1C7A0E0000000000000002 /* DictionaryOverride.swift in Sources */,
 				0A5717F000000000000000E8 /* KeyboardHealth.swift in Sources */,
+				0A5717F100000000000000A2 /* VoiceFiles.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

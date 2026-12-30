@@ -14,6 +14,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     private var shownPalette: KeyboardPalette?
     private let keyboardView = KeyboardView(artwork: KeyboardResources.shared.artwork)
     private let suggestionBar = SuggestionBarView()
+    private let voiceBar = VoiceBarView()
+    private let voiceCapture = VoiceCapture()
     private let click = KeyClick()
     private var heightConstraint: NSLayoutConstraint?
     private var gestureTimer: Timer?
@@ -37,6 +39,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         suggestionBar.onChoose = { [weak self] suggestion in
             self?.send(.suggestionChosen(suggestion), at: ProcessInfo.processInfo.systemUptime)
         }
+        suggestionBar.trailingReserve = VoiceBarView.keyWidth
+        voiceBar.onToggle = { [weak self] in self?.toggleListening() }
+        voiceCapture.onText = { [weak self] text in self?.insertHeard(text) }
+        voiceCapture.onChange = { [weak self] state in
+            self?.voiceBar.show(state)
+            self?.suggestionBar.alpha = state == .idle ? 1 : 0
+        }
         let height = view.heightAnchor.constraint(equalToConstant: 0)
         height.priority = .required - 1
         heightConstraint = height
@@ -58,6 +67,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         heightConstraint?.isActive = true
         view.addSubview(keyboardView)
         view.addSubview(suggestionBar)
+        view.addSubview(voiceBar)
         NSLayoutConstraint.activate([
             keyboardView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             keyboardView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
@@ -120,6 +130,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         gestureTimer?.invalidate()
         gestureTimer = nil
         keyboardView.endContact()
+        voiceCapture.stop()
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -272,6 +283,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         let palette = KeyboardPalette(theme: preferences.theme, appearance: isDark ? .dark : .light)
         let showsEmojiPanel = request.state.surface == .emojiPanel
         suggestionBar.isHidden = !preferences.showsSuggestions || showsEmojiPanel || emojiSearchQuery != nil
+        voiceBar.frame = suggestionBar.frame
+        voiceBar.isHidden = suggestionBar.isHidden
         keyboardView.isHidden = showsEmojiPanel
         emoji.show(panelQuery: session.emojiPanelQuery, searchQuery: emojiSearchQuery, band: suggestionBar.frame, palette: palette, in: view)
         guard request != shownRequest || palette != shownPalette else {
@@ -286,7 +299,22 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         heightConstraint?.constant = CGFloat(showsTallPanel ? max(layout.height, EmojiPanelView.Metrics.heightInPortrait) : layout.height)
         keyboardView.show(layout, palette: palette, cornerRadius: request.metrics.cornerRadius)
         suggestionBar.apply(palette)
+        voiceBar.apply(palette)
         reportDrawnKeys()
+    }
+
+    private func toggleListening() {
+        if voiceCapture.state == .idle {
+            voiceCapture.start(in: view)
+        } else {
+            voiceCapture.finish()
+        }
+    }
+
+    private func insertHeard(_ text: String) {
+        let before = textDocumentProxy.documentContextBeforeInput ?? ""
+        let continuesText = before.last.map { !$0.isWhitespace } ?? false
+        textDocumentProxy.insertText(continuesText ? text : String(text.drop(while: { $0 == " " })))
     }
 
     private func favorLikelyLetters() {
@@ -317,7 +345,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         guard let layout = keyboardView.layout else { return }
         let suggestionBoxes: [DrawnKeysReport.NamedBox] = suggestionBar.isHidden ? [] : suggestionBar.shownSlotFrames.enumerated().map {
             ("suggestion\($0.offset + 1)", suggestionBar.convert($0.element, to: view))
-        }
+        } + (voiceBar.isHidden ? [] : [("microphone", voiceBar.convert(voiceBar.keyFrame, to: view))])
         DrawnKeysReport.write(keyboardView.isHidden ? [] : layout.keys, suggestionBoxes + emoji.drawnBoxes(in: view), in: view)
         #endif
     }

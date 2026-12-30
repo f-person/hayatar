@@ -125,6 +125,8 @@ private struct PreferencesForm: View {
                     .pickerStyle(conditionalNavigationPickerStyle)
                 }
                 
+                VoiceSettingsView()
+
                 SyncSettingsView(defaults: defaults)
                 
                 Section {
