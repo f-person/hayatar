@@ -4,8 +4,7 @@
 # and of the processes WebKit runs for the page that listens and recognises.
 # The builder has no audio device and WebKit moves no sound without one, so the page hears a recording in the
 # microphone's place: fails unless words came out of it. With AUDIO=microphone it fails unless the keyboard came to listen.
-# The model files are put where the app will download them to: the speech detector from the tinyasr
-# checkout, the model from the TinyASR one, both beside this project.
+# The model files are put where the app will download them to, from voice/model.
 # Usage: bash tool/check_voice_capture.sh [simulator name]
 #   AUDIO        a recording to hear, 16 kHz mono 16-bit little-endian without a header, or `microphone`
 #                default: the English sentence FluidVoice ships (the Armenian model makes Armenian letters of it)
@@ -48,7 +47,7 @@ drawn_keys="$container/drawn-keys.tsv"
 rm -f "$states" "$drawn_keys"
 rm -rf "$container/voice"
 mkdir -p "$container/voice"
-cp "$sources/tinyasr-runtime/models/silero_vad.onnx.gz" "$sources/TinyASR/models/ka-hy.tzf.gz" "$container/voice/"
+cp "$project_directory/voice/model/silero_vad.onnx.gz" "$project_directory/voice/model/ka-hy.tzf.gz" "$container/voice/"
 if [ "$audio" != microphone ]; then
   for ((round = 0; round < repeat; round++)); do cat "$audio"; head -c 25600 /dev/zero; done > "$container/voice/test-audio.pcm"
   [ "$pace" != speech ] || touch "$container/voice/test-at-speech-pace"

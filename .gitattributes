@@ -1,0 +1,2 @@
+voice/engine/*.wasm filter=lfs diff=lfs merge=lfs -text
+voice/model/*.gz filter=lfs diff=lfs merge=lfs -text
