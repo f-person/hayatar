@@ -50,10 +50,14 @@ dictionary engine (`fastspell/`). Behaviour decisions and measurements are in `d
   tinyasr (WebAssembly) with the Armenian model in WebKit's own process. Neither is in git: the keyboard's build fetches
   the engine (`tool/fetch_voice_engine.sh`, pinned by commit and checksum, kept in `HayatarKeyboard/Voice/`) and bundles it;
   the app downloads the model (`VoiceDownload`) into the shared container, pinned by checksum in `SharedDefaults/VoiceFiles.swift`.
-  `tool/check_voice_capture.sh` puts them there from the checkouts beside this project (`../tinyasr-runtime`, `../TinyASR`),
-  taps the key on a simulator and prints what was heard and the memory of the extension and of WebKit's processes. The
-  builder has no audio device and WebKit moves no sound without one, so the page hears a recording there; the
-  microphone itself and the page's memory limit are checked on a phone.
+  The page is loaded when the keyboard opens and the engine at the first dictation, on a thread of its own with one helper;
+  words are written into the field as they are heard and corrected in place (`DictationWriter` in the core).
+  `tool/check_voice_capture.sh` puts the model there from the checkouts beside this project (`../tinyasr-runtime`, `../TinyASR`),
+  taps the key on a simulator and prints what was heard, every change of the field and the memory of the extension and of
+  WebKit's processes; `REPEAT`, `PACE=speech` and `THREADS` make it a long dictation for stress and speed. The builder has no
+  audio device and WebKit moves no sound without one, so the page hears a recording there; the microphone itself and the
+  page's memory limit are checked on a phone. The script's tap reads the screen, which holds every script to the page back
+  about 1.3 s: time from tap to listening is only true when listening starts from inside the keyboard.
 - The app compiles five of the extension's files for its theme screen: `KeyboardView`, `KeyArtwork`, `SwipeTrail`,
   `SuggestionBarView` and `KeyboardSettingsReader`. They may use each other, the core and `SharedDefaults` only; what
   needs anything else of the extension (as `resourceNeeds` does) lives in another file.
