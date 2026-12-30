@@ -8,6 +8,8 @@ enum VoicePage {
     const language = new URLSearchParams(location.search).get('language');
     const samplesPerPiece = 640;
     let engine, models = 0, session = 0, stream, context, pieces = 0;
+    // What the microphone hears while the engine and the model are still being read; null once they are.
+    let heardEarly = [];
 
     const bytes = () => new Uint8Array(engine.memory.buffer);
     function text(pointer) {
@@ -56,21 +58,28 @@ enum VoicePage {
     function tell(events) {
       for (const event of JSON.parse(events)) {
         if (event.type === 'commit') say('commit', joined(event.words));
-        else if (event.type === 'partial') say('partial', joined(event.open.concat(event.tail)).trim());
+        else if (event.type === 'partial') say('partial', joined(event.open.concat(event.tail)));
       }
     }
     function hear(samples) {
+      if (++pieces % 3 == 0) say('level', samples.reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 0).toFixed(4));
+      if (heardEarly) heardEarly.push(samples);
       if (!session) return;
       const pointer = engine.tinyasr_alloc(samples.length * 4);
       new Float32Array(engine.memory.buffer, pointer, samples.length).set(samples);
       const events = text(engine.tinyasr_session_push(session, pointer, samples.length));
       engine.tinyasr_dealloc(pointer, samples.length * 4);
       tell(events);
-      if (++pieces % 3 == 0) say('level', samples.reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 0).toFixed(4));
     }
-    window.stopListening = () => {
+    function hearWhatCameEarly() {
+      const early = heardEarly;
+      heardEarly = null;
+      early.forEach(hear);
+    }
+    window.stopListening = async () => {
       stream?.getTracks().forEach(track => track.stop());
       context?.close();
+      await engineLoaded.catch(() => {});
       if (session) {
         tell(text(engine.tinyasr_session_finish(session)));
         engine.tinyasr_session_free(session);
@@ -99,24 +108,50 @@ enum VoicePage {
       context.createMediaStreamSource(stream).connect(node);
       if (context.state === 'suspended') await context.resume();
     }
+    // A timer would do, but WebKit slows the timers of a page nobody sees to one a second.
+    const untilMessagesAreRead = () => new Promise(resolve => {
+      const channel = new MessageChannel();
+      channel.port1.onmessage = resolve;
+      channel.port2.postMessage(0);
+    });
+    // `#recording-realtime` hears it at the pace of speech; otherwise as fast as the engine takes it.
     async function hearRecording() {
       const recording = new Int16Array(await (await file('test-audio.pcm')).arrayBuffer());
       const samples = Float32Array.from(recording, sample => sample / 32768);
-      for (let start = 0; start < samples.length; start += samplesPerPiece) {
+      const atSpeechPace = location.hash === '#recording-realtime', started = performance.now();
+      let slowestPiece = 0, furthestBehind = 0;
+      const progress = heardSeconds => say('progress', Math.round(heardSeconds) + ' s heard in ' + Math.round(performance.now() - started)
+        + ' ms, slowest piece ' + Math.round(slowestPiece) + ' ms, furthest behind ' + Math.round(furthestBehind) + ' ms, engine '
+        + Math.round(engine.memory.buffer.byteLength / 1048576) + ' MB');
+      for (let start = 0, piece = 1; start < samples.length; start += samplesPerPiece, piece++) {
+        const before = performance.now();
         hear(samples.subarray(start, start + samplesPerPiece));
-        if (start % (25 * samplesPerPiece) == 0) await new Promise(resolve => setTimeout(resolve));
+        slowestPiece = Math.max(slowestPiece, performance.now() - before);
+        const heardSeconds = (start + samplesPerPiece) / 16000;
+        if (piece % 1500 == 0) progress(heardSeconds);
+        const ahead = started + heardSeconds * 1000 - performance.now();
+        furthestBehind = Math.max(furthestBehind, -ahead);
+        if (atSpeechPace) { if (ahead > 0) await untilSpeechCatchesUp(started + heardSeconds * 1000); }
+        else if (piece % 25 == 0) await untilMessagesAreRead();
       }
+      progress(samples.length / 16000);
       window.stopListening();
     }
+    async function untilSpeechCatchesUp(time) {
+      while (performance.now() < time) await untilMessagesAreRead();
+    }
 
+    const started = performance.now();
+    const engineLoaded = loadEngine().then(() => {
+      say('loaded', Math.round(performance.now() - started) + ' ms, isolated ' + self.crossOriginIsolated + ', memory '
+          + Math.round(engine.memory.buffer.byteLength / 1048576) + ' MB');
+      hearWhatCameEarly();
+    });
     (async () => {
       try {
-        const started = performance.now();
-        await loadEngine();
-        say('loaded', Math.round(performance.now() - started) + ' ms, isolated ' + self.crossOriginIsolated + ', memory '
-          + Math.round(engine.memory.buffer.byteLength / 1048576) + ' MB');
-        if (location.hash === '#recording') { say('listening'); await hearRecording(); }
-        else { await hearMicrophone(); say('listening'); }
+        // The microphone opens at once and is heard from the first word; the engine catches up when it is read.
+        if (location.hash.startsWith('#recording')) { say('listening'); await engineLoaded; await hearRecording(); }
+        else { await hearMicrophone(); say('listening'); await engineLoaded; }
       } catch (error) {
         say('failed', (error.name ? error.name + ': ' : '') + error.message);
       }

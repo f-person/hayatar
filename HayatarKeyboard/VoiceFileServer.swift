@@ -10,8 +10,8 @@ final class VoiceFileServer: NSObject, WKURLSchemeHandler {
     private static let engineName = "tinyasr.wasm"
     private static let pageName = "page.html"
 
-    static func pageURL(language: String, hearsTestRecording: Bool) -> URL {
-        URL(string: "\(scheme)://keyboard/\(pageName)?language=\(language)\(hearsTestRecording ? "#recording" : "")")!
+    static func pageURL(language: String, testRecording: TestRecording?) -> URL {
+        URL(string: "\(scheme)://keyboard/\(pageName)?language=\(language)\(testRecording.map { "#" + $0.rawValue } ?? "")")!
     }
 
     private let store: VoiceFileStore
@@ -20,11 +20,18 @@ final class VoiceFileServer: NSObject, WKURLSchemeHandler {
         self.store = store
     }
 
-    var hasTestRecording: Bool {
+    /// How the page hears the recording a test script left in the folder, in the microphone's place.
+    enum TestRecording: String {
+        case asFastAsHeard = "recording"
+        case atSpeechPace = "recording-realtime"
+    }
+
+    var testRecording: TestRecording? {
         #if targetEnvironment(simulator)
-        FileManager.default.fileExists(atPath: store.directory.appendingPathComponent(Self.testRecordingName).path)
+        guard FileManager.default.fileExists(atPath: store.directory.appendingPathComponent(Self.testRecordingName).path) else { return nil }
+        return FileManager.default.fileExists(atPath: store.directory.appendingPathComponent("test-at-speech-pace").path) ? .atSpeechPace : .asFastAsHeard
         #else
-        false
+        return nil
         #endif
     }
 
@@ -60,7 +67,7 @@ final class VoiceFileServer: NSObject, WKURLSchemeHandler {
         if name == Self.engineName {
             return Bundle.main.url(forResource: name, withExtension: nil).flatMap { try? Data(contentsOf: $0, options: .mappedIfSafe) }
         }
-        guard VoiceFile(rawValue: name) != nil || (name == Self.testRecordingName && hasTestRecording) else { return nil }
+        guard VoiceFile(rawValue: name) != nil || (name == Self.testRecordingName && testRecording != nil) else { return nil }
         return try? Data(contentsOf: store.directory.appendingPathComponent(name), options: .mappedIfSafe)
     }
 }

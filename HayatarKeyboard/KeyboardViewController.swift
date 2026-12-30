@@ -16,6 +16,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     private let suggestionBar = SuggestionBarView()
     private let voiceBar = VoiceBarView()
     private let voiceCapture = VoiceCapture()
+    private var dictation = DictationWriter()
     private let click = KeyClick()
     private var heightConstraint: NSLayoutConstraint?
     private var gestureTimer: Timer?
@@ -41,7 +42,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         }
         suggestionBar.trailingReserve = VoiceBarView.keyWidth
         voiceBar.onToggle = { [weak self] in self?.toggleListening() }
-        voiceCapture.onText = { [weak self] text in self?.insertHeard(text) }
+        voiceCapture.onSettledText = { [weak self] text in self?.write { $0.settle(text, after: $1) } }
+        voiceCapture.onUnfinishedText = { [weak self] text in self?.write { $0.show(unfinished: text, after: $1) } }
         voiceCapture.onChange = { [weak self] state in
             self?.voiceBar.show(state)
             self?.suggestionBar.alpha = state == .idle ? 1 : 0
@@ -305,16 +307,17 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
     private func toggleListening() {
         if voiceCapture.state == .idle {
+            dictation = DictationWriter()
             voiceCapture.start(in: view)
         } else {
             voiceCapture.finish()
         }
     }
 
-    private func insertHeard(_ text: String) {
-        let before = textDocumentProxy.documentContextBeforeInput ?? ""
-        let continuesText = before.last.map { !$0.isWhitespace } ?? false
-        textDocumentProxy.insertText(continuesText ? text : String(text.drop(while: { $0 == " " })))
+    private func write(_ heard: (inout DictationWriter, String) -> TextEdit) {
+        let edit = heard(&dictation, textDocumentProxy.documentContextBeforeInput ?? "")
+        for _ in 0..<edit.deletions { textDocumentProxy.deleteBackward() }
+        if !edit.insertion.isEmpty { textDocumentProxy.insertText(edit.insertion) }
     }
 
     private func favorLikelyLetters() {

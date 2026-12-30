@@ -4,11 +4,10 @@ import WebKit
 
 enum VoiceCaptureState: Equatable {
     case idle
-    /// The page is reading the engine and the model and asking for the microphone.
+    /// The page is asking for the microphone.
     case starting
-    /// `level` is the loudest sample of the last tenth of a second, 0 to 1; `unfinished` the words the engine may
-    /// still change.
-    case listening(level: Float, unfinished: String)
+    /// The loudest sample of the last tenth of a second, 0 to 1.
+    case listening(level: Float)
     case failed(reason: String)
 }
 
@@ -18,7 +17,9 @@ enum VoiceCaptureState: Equatable {
 final class VoiceCapture: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate {
     var onChange: ((VoiceCaptureState) -> Void)?
     /// Words the engine will not change any more, each with the space before it.
-    var onText: ((String) -> Void)?
+    var onSettledText: ((String) -> Void)?
+    /// The engine's current reading of the words after the settled ones, which the next reading replaces.
+    var onUnfinishedText: ((String) -> Void)?
     private(set) var state = VoiceCaptureState.idle {
         didSet {
             guard state != oldValue else { return }
@@ -30,7 +31,7 @@ final class VoiceCapture: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavi
     private static let messageName = "voice"
     private static let language = "hy"
     private static let secondsToStart: TimeInterval = 30
-    private static let secondsToFinish: TimeInterval = 5
+    private static let secondsToFinish: TimeInterval = 15
 
     func start(in view: UIView) {
         guard webView == nil else { return }
@@ -62,7 +63,7 @@ final class VoiceCapture: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavi
         self.webView = webView
         state = .starting
         report("starting")
-        webView.load(URLRequest(url: VoiceFileServer.pageURL(language: Self.language, hearsTestRecording: files.hasTestRecording)))
+        webView.load(URLRequest(url: VoiceFileServer.pageURL(language: Self.language, testRecording: files.testRecording)))
         after(Self.secondsToStart, on: webView) { capture in
             if capture.state == .starting { capture.fail("the microphone did not start in \(Int(Self.secondsToStart)) s") }
         }
@@ -106,21 +107,17 @@ final class VoiceCapture: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavi
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard webView != nil, let body = message.body as? [String], body.count == 2 else { return }
         let detail = body[1]
-        var level: Float = 0, unfinished = ""
-        if case .listening(let knownLevel, let knownUnfinished) = state {
-            (level, unfinished) = (knownLevel, knownUnfinished)
-        }
         switch body[0] {
         case "loaded": report("loaded", detail)
+        case "progress": report("progress", detail)
         case "listening":
             report("listening")
-            state = .listening(level: 0, unfinished: "")
-        case "level": state = .listening(level: Float(detail) ?? 0, unfinished: unfinished)
-        case "partial": state = .listening(level: level, unfinished: detail)
+            state = .listening(level: 0)
+        case "level": if case .listening = state { state = .listening(level: Float(detail) ?? 0) }
+        case "partial": onUnfinishedText?(detail)
         case "commit":
             report("text", detail)
-            state = .listening(level: level, unfinished: "")
-            onText?(detail)
+            onSettledText?(detail)
         case "finished": stop()
         case "failed": fail(detail)
         default: break
