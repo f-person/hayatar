@@ -55,11 +55,9 @@ final class VoiceBarView: UIView {
         var heardLevel: Float?
         switch state {
         case .idle: status.text = nil
-        case .starting:
-            status.text = "Լսում եմ…"
-            heardLevel = 0
+        case .starting: status.text = nil
         case .listening(let level):
-            status.text = "Լսում եմ…"
+            status.text = "Ձայնագրվում է"
             heardLevel = level
         case .failed(let reason): status.text = reason
         }

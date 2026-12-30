@@ -132,7 +132,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         gestureTimer?.invalidate()
         gestureTimer = nil
         keyboardView.endContact()
-        voiceCapture.stop()
+        voiceCapture.close()
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -148,6 +148,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         KeyboardHealthLog.shared.memoryWarned()
         emoji.discardWhatIsNotShown()
         resources.artwork.forgetPictures()
+        if voiceCapture.state == .idle { voiceCapture.close() }
     }
 
     /// iOS holds back a touch that starts beside the screen's left or right edge until it knows the touch is not
@@ -170,6 +171,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         attachViews()
         KeyboardHealthLog.shared.keyboardOpened(hasFullAccess: hasFullAccess)
         KeyboardProcessRenewal.keyboardOpened()
+        voiceCapture.prepare(in: view)
         takeTouchesAtTheScreenEdgesAtOnce()
     }
 

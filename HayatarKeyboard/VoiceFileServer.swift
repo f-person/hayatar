@@ -7,11 +7,16 @@ import WebKit
 final class VoiceFileServer: NSObject, WKURLSchemeHandler {
     static let scheme = "hayatar-voice"
     static let testRecordingName = "test-audio.pcm"
-    private static let engineName = "tinyasr.wasm"
+    /// The engine built for one thread and for several, as the keyboard's build bundles them.
+    private static let engineNames: Set = ["tinyasr.wasm", "tinyasr-mt.wasm"]
     private static let pageName = "page.html"
+    private static let scripts = [
+        pageName: VoicePage.html, "engine.js": VoicePage.engineScript, "helper.js": VoicePage.helperScript,
+        "sleeper.js": VoicePage.sleeperScript,
+    ]
 
-    static func pageURL(language: String, testRecording: TestRecording?) -> URL {
-        URL(string: "\(scheme)://keyboard/\(pageName)?language=\(language)\(testRecording.map { "#" + $0.rawValue } ?? "")")!
+    static func pageURL(language: String, threads: Int, testRecording: TestRecording?) -> URL {
+        URL(string: "\(scheme)://keyboard/\(pageName)?language=\(language)&threads=\(threads)\(testRecording.map { "#" + $0.rawValue } ?? "")")!
     }
 
     private let store: VoiceFileStore
@@ -24,6 +29,16 @@ final class VoiceFileServer: NSObject, WKURLSchemeHandler {
     enum TestRecording: String {
         case asFastAsHeard = "recording"
         case atSpeechPace = "recording-realtime"
+    }
+
+    /// The number of threads a test script asks the engine to use, in a file it left in the folder.
+    var testThreads: Int? {
+        #if targetEnvironment(simulator)
+        return (try? String(contentsOf: store.directory.appendingPathComponent("test-threads"), encoding: .utf8))
+            .flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        #else
+        return nil
+        #endif
     }
 
     var testRecording: TestRecording? {
@@ -44,6 +59,7 @@ final class VoiceFileServer: NSObject, WKURLSchemeHandler {
         switch url.pathExtension {
         case "html": type = "text/html; charset=utf-8"
         case "wasm": type = "application/wasm"
+        case "js": type = "text/javascript; charset=utf-8"
         default: type = "application/octet-stream"
         }
         // The two policies isolate the page from other origins, which WebKit asks for before it gives a page threads.
@@ -63,8 +79,8 @@ final class VoiceFileServer: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
 
     private func body(named name: String) -> Data? {
-        if name == Self.pageName { return Data(VoicePage.html.utf8) }
-        if name == Self.engineName {
+        if let script = Self.scripts[name] { return Data(script.utf8) }
+        if Self.engineNames.contains(name) {
             return Bundle.main.url(forResource: name, withExtension: nil).flatMap { try? Data(contentsOf: $0, options: .mappedIfSafe) }
         }
         guard VoiceFile(rawValue: name) != nil || (name == Self.testRecordingName && testRecording != nil) else { return nil }
