@@ -722,9 +722,13 @@ corresponding background as well as a gradient between the background."
 - Each keyboard lies on its own rounded card in the background iOS draws for a keyboard over a plain app, `#E2E3E8`
   in light and `#202020` in dark (`KeyboardAppearance.plainBackdrop`, measured), on the app's plain grouped background
   (owner, 2026-12-29, in place of one background fading into the other: "the gradient isn't very nice").
-- A page is 24 pt narrower than the screen on each side, with 10 pt between pages, so 14 pt of the previous and of
-  the next theme's cards show at the edges and say the pages can be swiped (owner, 2026-12-29: "Neighbours peek in");
-  a swipe that starts on those edges turns the page too.
+- The carousel is given the share of its width a page takes, as Flutter's `PageView` is its
+  `viewportFraction` (owner, 2026-12-31): 0.9, with 10 pt of it between the cards, so about 14 pt of the previous and
+  of the next theme's cards show at the edges and say the pages can be swiped (owner, 2026-12-29: "Neighbours peek
+  in"); a swipe that starts on those edges turns the page too. Where the height is what shrinks the keyboards (a
+  short screen, large keys, the app's tab bar), the cards are narrower than that share and the pages stand as close
+  as the cards are wide, so more of the neighbours shows: pages of the full share kept the cards centred in them
+  and pushed the neighbours off the screen (iPhone 13 mini and SE, owner, 2026-12-31).
 - Both keyboards are laid out as wide as the window and scaled down together until they fit the page's width and two
   fit its height with 12 pt above and below and at least 16 pt between.
 - Under the pages: the theme's name and one button, «Select» for any theme but the chosen one and a disabled

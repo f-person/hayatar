@@ -38,7 +38,7 @@ struct LayoutPager: UIViewRepresentable {
         }
     }
 
-    private var pageMaker: (Int) -> UIView {
+    private var pageMaker: (Int) -> KeyboardPreviewPageView {
         let layouts = layouts, preferences = preferences, appearance = appearance
         return { index in
             var laidOut = preferences

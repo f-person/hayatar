@@ -35,9 +35,41 @@ final class KeyboardPreviewPageView: UIView {
         setNeedsLayout()
     }
 
+    /// As narrow as the cards come out in a page of `room`, so that a carousel can stand the next page's cards right beside them.
+    override func sizeThatFits(_ room: CGSize) -> CGSize {
+        guard let fitted = fittedKeyboard(in: room) else { return room }
+        return CGSize(width: fitted.cardSize.width, height: room.height)
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
-        guard let window, bounds.height > 0 else { return }
+        guard let fitted = fittedKeyboard(in: bounds.size) else { return }
+        let cardCount = CGFloat(previews.count)
+        let cardSize = fitted.cardSize
+        let roomForCards = fitted.roomForCards
+        // Several cards reach from the top edge to the bottom one, as the theme's two always did; one stands in the middle.
+        let step = cardCount > 1 ? (roomForCards - cardSize.height) / (cardCount - 1) : 0
+        let firstTop = cardCount > 1 ? Self.edgePadding : bounds.midY - cardSize.height / 2
+        for (index, (card, keyboard)) in previews.enumerated() {
+            let top = firstTop + CGFloat(index) * step
+            card.frame = CGRect(x: bounds.midX - cardSize.width / 2, y: top, width: cardSize.width, height: cardSize.height)
+            keyboard.show(fitted.layout, metrics: fitted.metrics)
+            keyboard.transform = CGAffineTransform(scaleX: fitted.scale, y: fitted.scale)
+            keyboard.center = CGPoint(x: cardSize.width / 2, y: (cardSize.height - Self.roomUnderKeys) / 2)
+        }
+    }
+
+    private struct FittedKeyboard {
+        let layout: KeyboardLayout
+        let metrics: KeyMetrics
+        let scale: CGFloat
+        let cardSize: CGSize
+        let roomForCards: CGFloat
+    }
+
+    /// The keyboard as wide as the window, scaled down until every card fits a page of `room`.
+    private func fittedKeyboard(in room: CGSize) -> FittedKeyboard? {
+        guard let window, room.height > 0 else { return nil }
         let screen = window.screen
         let emptyField = TypingSession(configuration: preferences.typing, field: FieldTraits(), context: HayatarKeyboardCore.DocumentContext())
         let request = preferences.layoutRequest(
@@ -48,19 +80,10 @@ final class KeyboardPreviewPageView: UIView {
             showsNextKeyboardKey: window.safeAreaInsets.bottom == 0)
         let layout = KeyboardLayout(request)
         let cardCount = CGFloat(previews.count)
-        let roomForCards = bounds.height - 2 * Self.edgePadding
+        let roomForCards = room.height - 2 * Self.edgePadding
         let roomForOne = (roomForCards - (cardCount - 1) * Self.leastGap) / cardCount - Self.roomUnderKeys
-        let scale = min(1, roomForOne / CGFloat(layout.height), bounds.width / CGFloat(layout.width))
+        let scale = min(1, roomForOne / CGFloat(layout.height), room.width / CGFloat(layout.width))
         let cardSize = CGSize(width: CGFloat(layout.width) * scale, height: CGFloat(layout.height) * scale + Self.roomUnderKeys)
-        // Several cards reach from the top edge to the bottom one, as the theme's two always did; one stands in the middle.
-        let step = cardCount > 1 ? (roomForCards - cardSize.height) / (cardCount - 1) : 0
-        let firstTop = cardCount > 1 ? Self.edgePadding : bounds.midY - cardSize.height / 2
-        for (index, (card, keyboard)) in previews.enumerated() {
-            let top = firstTop + CGFloat(index) * step
-            card.frame = CGRect(x: bounds.midX - cardSize.width / 2, y: top, width: cardSize.width, height: cardSize.height)
-            keyboard.show(layout, metrics: request.metrics)
-            keyboard.transform = CGAffineTransform(scaleX: scale, y: scale)
-            keyboard.center = CGPoint(x: cardSize.width / 2, y: (cardSize.height - Self.roomUnderKeys) / 2)
-        }
+        return FittedKeyboard(layout: layout, metrics: request.metrics, scale: scale, cardSize: cardSize, roomForCards: roomForCards)
     }
 }

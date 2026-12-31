@@ -1,29 +1,34 @@
 import HayatarKeyboardCore
 import UIKit
 
-/// Pages sideways through a ring of pages, round and round: after the last comes the first. Pages are narrower than
-/// the screen, so the edges of the previous and the next one show beside the one in the middle and say that there is
-/// more to swipe to. It holds the pages of a `PageWindow` and moves them along the ring whenever a swipe comes to rest.
+/// Pages sideways through a ring of pages, round and round: after the last comes the first. A page takes
+/// `viewportFraction` of the width, so the edges of the previous and the next one show beside the one in the middle
+/// and say that there is more to swipe to; pages that say they fit in less (`sizeThatFits`) stand that much closer.
+/// It holds the pages of a `PageWindow` and moves them along the ring whenever a swipe comes to rest.
 final class PageCarouselView: UIView, UIScrollViewDelegate {
     var onShow: ((Int) -> Void)?
+    /// The share of the carousel's width from one page's left edge to the next page's, at most.
+    let viewportFraction: CGFloat
     /// The ring's page in the middle of the screen.
     private(set) var shownPage: Int
 
     private var heldPages: PageWindow
-    private var makePage: (Int) -> UIView
+    private var makePage: (Int) -> KeyboardPreviewPageView
     private let scrollView = UIScrollView()
     /// One view per slot of the heldPages, from the left.
-    private var pageViews: [UIView] = []
+    private var pageViews: [KeyboardPreviewPageView] = []
     private var shownSlot: Int
     private var laidOutSize = CGSize.zero
+    /// From one page's left edge to the next page's.
+    private var pageStride: CGFloat = 0
     private static let pagesEachSide = 2
     private static let gap: CGFloat = 10
-    private static let peek: CGFloat = 14
 
     /// `makePage` builds one of the ring's pages, 0 to `pageCount` less one.
-    init(pageCount: Int, showing page: Int, makePage: @escaping (Int) -> UIView) {
+    init(pageCount: Int, showing page: Int, viewportFraction: CGFloat = 0.9, makePage: @escaping (Int) -> KeyboardPreviewPageView) {
         heldPages = PageWindow(ring: PageRing(pageCount: pageCount), showing: page, pagesEachSide: Self.pagesEachSide)
         self.makePage = makePage
+        self.viewportFraction = viewportFraction
         shownPage = page
         shownSlot = heldPages.middleSlot
         super.init(frame: .zero)
@@ -50,25 +55,33 @@ final class PageCarouselView: UIView, UIScrollViewDelegate {
     }
 
     /// For pages that would now come out different; the page shown stays.
-    func remakePages(with makePage: @escaping (Int) -> UIView) {
+    func remakePages(with makePage: @escaping (Int) -> KeyboardPreviewPageView) {
         self.makePage = makePage
         show(shownPage)
     }
 
-    private func pageView(for page: Int) -> UIView {
+    private func pageView(for page: Int) -> KeyboardPreviewPageView {
         let view = makePage(page)
         scrollView.addSubview(view)
         return view
     }
 
-    /// From one page's left edge to the next page's.
-    private var pageStride: CGFloat { bounds.width - 2 * Self.peek - Self.gap }
     private var restingOffset: CGFloat { pageStride * CGFloat(heldPages.middleSlot) }
+
+    /// A page fits itself to its window's screen.
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        setNeedsLayout()
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        guard bounds.size != laidOutSize, pageStride > 0 else { return }
+        let pageRoom = CGSize(width: bounds.width * viewportFraction - Self.gap, height: bounds.height)
+        guard pageRoom.width > 0 else { return }
+        let fittedStride = (pageViews.map { $0.sizeThatFits(pageRoom).width }.max() ?? pageRoom.width) + Self.gap
+        guard bounds.size != laidOutSize || fittedStride != pageStride else { return }
         laidOutSize = bounds.size
+        pageStride = fittedStride
         scrollView.frame = CGRect(x: (bounds.width - pageStride) / 2, y: 0, width: pageStride, height: bounds.height)
         scrollView.contentSize = CGSize(width: pageStride * CGFloat(pageViews.count), height: bounds.height)
         placePages()
